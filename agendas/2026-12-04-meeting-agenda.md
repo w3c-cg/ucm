@@ -4,4 +4,4 @@
 
 # Issue Discussion
 
-* Consent and Identity https://github.com/w3c-cg/ucm/pull/66 https://github.com/w3c-cg/ucm/issues/37
+* Consent and Identity pull: https://github.com/w3c-cg/ucm/pull/66 issue: https://github.com/w3c-cg/ucm/issues/37
