@@ -1,5 +1,10 @@
 # Plan: generalized consent concepts for the Unified Care Model
 
+> **Note (2026-12-10):** on the `rrivilis-consent-identity` branch this plan is background.
+> The model implemented there is the scaled-back proposal in
+> [consent-minimal-model.md](consent-minimal-model.md). Terms below that it defers are not in
+> the spec files.
+
 ## 1. Goal
 
 Add a small set of consent concepts to UCM that are general enough to represent,

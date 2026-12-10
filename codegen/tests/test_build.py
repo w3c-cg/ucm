@@ -83,7 +83,7 @@ def test_report_flags_a_regressed_spec(regressed_compilation):
     assert build_failed(regressed_compilation, outputs, strict=True) == [
         # namespace-drift, undeclared-term, range-mismatch
         "3 lint warnings (--strict), 1 of them namespace drift between spec files",
-        "110 SHACL warnings in the examples (--strict) (likely caused by the namespace drift)",
+        "14 SHACL warnings in the examples (--strict) (likely caused by the namespace drift)",
     ]
 
 
@@ -110,12 +110,12 @@ def test_build_command_fails_strict_but_still_reports(tmp_path, regressed_source
 def test_report_summarizes_the_vocabularies(compilation):
     html = outputs_for(compilation).files["report.html"]
     overview = html[html.index('id="overview"'):html.index('id="changes"')]
-    for scheme in ["ClosureReason", "CommitmentStatus", "HandoffStatus", "HandshakeFulfillment",
-                   "LifecycleState", "ReferralDisposition"]:
+    for scheme in ["ClosureReason", "CommitmentStatus", "ConsentInteractionType", "ConsentScope", "HandoffStatus",
+                   "HandshakeFulfillment", "LifecycleState", "ReferralDisposition"]:
         assert f"<b>{scheme}</b>" in overview
     assert '<span class="mono">hasClosureReason</span> <span class="muted">on ucm:CoordinationRequest</span>' in overview
     assert "No property uses this scheme" not in html
-    assert "<tr><th>Concepts</th><td>182</td></tr>" in html
+    assert "<tr><th>Concepts</th><td>39</td></tr>" in html
     vocabularies = html[html.index('id="vocabularies"'):html.index('id="openapi"')]
     assert vocabularies.index("<b>ClosedNotConnected</b>") < vocabularies.index("<b>OutOfArea</b>")  # parent first
     assert "2 levels" in vocabularies
@@ -129,8 +129,9 @@ def test_summary_for_ci(tmp_path):
     assert result.exit_code == 0, result.output
     text = summary.read_text(encoding="utf-8")
     assert text.startswith("earlier step\n### UCM reference build: passed")  # appended, like $GITHUB_STEP_SUMMARY
-    assert "| Concepts | 182 |" in text
+    assert "| Concepts | 39 |" in text
     assert "| ClosureReason | 10 | 2 | `hasClosureReason` on ucm:CoordinationRequest |" in text
+    assert "| ConsentScope | 2 | 1 | `hasConsentScope` on ucm:ConsentDirective |" in text
     assert "#### Lint findings" not in text
 
 
@@ -149,7 +150,7 @@ def test_lint_names_a_missing_vocabulary(tmp_path):
     ontology, shapes, shapes_lint = export_ir(tmp_path, ONTOLOGY_TTL[:1])
     findings = compile_ir([ontology], [shapes], [shapes_lint]).findings
     (finding,) = [f for f in findings if f.code == "no-concept-schemes"]
-    assert finding.message.startswith("33 properties take skos:Concept values (achievedAAL, ")
+    assert finding.message.startswith("10 properties take skos:Concept values (coversInformation, ")
     assert "listed under ontology in ucm-build.yaml" in finding.message
 
 
