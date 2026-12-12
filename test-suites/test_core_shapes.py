@@ -30,7 +30,6 @@ PFX = """
 @prefix fhir: <http://hl7.org/fhir/> .
 @prefix hmis: <http://example.org/hmis#> .
 @prefix cco:  <https://www.commoncoreontologies.org/AgentOntology#> .
-@prefix dpv:  <https://w3id.org/dpv#> .
 """
 
 def shapes_graph(mutate=None):
@@ -104,6 +103,27 @@ print(f"   results with OWL RL inference (baseline + extension): {sorted(ext_owl
 failures += bool(ext_owl)
 
 # ------------------------------------------------------------------ 3
+# A cross-client consent with a ten-year validity period, so the proxy's end is the only thing that lapses
+LONG_CONSENT = (
+    "ex:ci-long a ucm:ConsentInteraction ; ucm:hasConsentInteractionType ucm:ConsentGrant ; ucm:occursDuring ex:t-dana-grant . "
+    "ex:p-long-grantor a ucm:Participation ; ucm:participatingEntity ex:dana ; ucm:occursWithin ex:ci-long ; "
+    "ucm:assumesRole ex:role-consent-grantor . "
+    "ex:p-long-proxy a ucm:Participation ; ucm:participatingEntity ex:dana ; ucm:occursWithin ex:ci-long ; "
+    "ucm:assumesRole ex:role-consent-proxy ; ucm:consentOnBehalfOf ex:eli ; "
+    'ucm:validTo "2031-04-10T00:00:00-07:00"^^xsd:dateTimeStamp . '
+    "ex:cd-long a ucm:ConsentDirective ; ucm:recordsConsentFrom ex:ci-long ; "
+    "ucm:consentSubject ex:p-dana-subject , ex:p-eli-subject ; ucm:permitsRecipient ex:org-shelter ; ucm:validDuring ex:t-long . "
+    'ex:t-long a time:ProperInterval ; time:hasBeginning [ time:inXSDDateTimeStamp "2026-12-02T15:00:00-08:00"^^xsd:dateTimeStamp ] ; '
+    'time:hasEnd [ time:inXSDDateTimeStamp "2036-12-02T00:00:00-08:00"^^xsd:dateTimeStamp ] . '
+)
+ACT_IN_2031 = (
+    "ex:req-later a ucm:CoordinationRequest ; ucm:hasActivityFocus ex:focus-1 ; ucm:authorizedByConsent ex:cd-long ; "
+    "ucm:occursDuring ex:t-2031 . "
+    "ex:p-later a ucm:Participation ; ucm:participatingEntity ex:{person} ; ucm:occursWithin ex:req-later ; "
+    "ucm:assumesRole ex:role-consent-client . "
+    'ex:t-2031 a time:Instant ; time:inXSDDateTimeStamp "2031-06-01T09:00:00-07:00"^^xsd:dateTimeStamp .'
+)
+
 CASES = [
  ("D01 two participating entities",
   "ex:p-x a ucm:Participation ; ucm:participatingEntity ex:cm-1, ex:org-ecm ; ucm:occursWithin ex:req-1 .",
@@ -206,133 +226,6 @@ CASES = [
   "hmis:Cancelled a skos:Concept ; skos:inScheme hmis:ReferralStatus ; skos:exactMatch ucm:ReferralWithdrawn . "
   "ex:hs-x a ucm:Handshake ; ucm:negotiates ex:req-x ; ucm:hasHandshakeFulfillment ucm:FulfillmentConfirmed .",
   {(W, "FulfillmentAfterDeclineShape", "hs-x")}),
- # ---- consent and identity ----
- ("C01 directive with no decision",
-  "ex:cd-x a ucm:ConsentDirective ; ucm:consentSubject ex:p-sarah-subj ; ucm:recordsConsentFrom ex:ci-sarah ; ucm:validDuring ex:t-roi .",
-  {(V, "ConsentDirective-decision", "cd-x")}),
- ("C02 directive with no subject",
-  "ex:cd-x a ucm:ConsentDirective ; ucm:hasConsentDecision ucm:Permit ; ucm:recordsConsentFrom ex:ci-sarah ; ucm:validDuring ex:t-roi .",
-  {(V, "ConsentDirective-subject", "cd-x")}),
- ("C03 provision with no decision",
-  "ex:prov-sarah-part2 ucm:hasProvision ex:prov-x . ex:prov-x a ucm:ConsentProvision ; ucm:coversSensitivity ucm:HIV .",
-  {(V, "ConsentProvision-decision", "prov-x")}),
- ("C04 provision with the same decision as its parent directive",
-  "ex:cd-madison ucm:hasProvision ex:prov-x . ex:prov-x a ucm:ConsentProvision ; ucm:hasConsentDecision ucm:Permit .",
-  {(V, "ProvisionAlternationShape", "prov-x")}),
- ("C05 nested provision with the same decision as its parent provision",
-  "ex:prov-sarah-part2 ucm:hasProvision ex:prov-x . ex:prov-x a ucm:ConsentProvision ; ucm:hasConsentDecision ucm:Deny .",
-  {(V, "ProvisionAlternationShape", "prov-x")}),
- ("C06 provision cycle",
-  "ex:prov-sarah-part2-tx ucm:hasProvision ex:prov-sarah-part2 .",
-  {(V, "ProvisionAcyclicShape", "prov-sarah-part2"), (V, "ProvisionAcyclicShape", "prov-sarah-part2-tx")}),
- ("C07 supersedes cycle",
-  "ex:cd-jameson-2023 ucm:supersedes ex:cd-jameson .",
-  {(V, "SupersedesAcyclicShape", "cd-jameson"), (V, "SupersedesAcyclicShape", "cd-jameson-2023")}),
- ("C08 two consent statuses",
-  "ex:cd-madison dpv:hasConsentStatus ucm:ConsentDraft .",
-  {(V, "ConsentStatus-single", "cd-madison")}),
- ("C09 birth date as free text",
-  'ex:madison ucm:birthDate "Feb 2017" .',
-  {(V, "Person-birthDate", "madison")}),
- ("C10 identifier with no value",
-  "ex:idf-x a ucm:Identifier ; ucm:hasIdentifierType ucm:MedicaidID .",
-  {(V, "Identifier-value", "idf-x")}),
- ("C11 retention period as a number",
-  'ex:cd-madison ucm:retentionPeriod 7 .',
-  {(V, "RetentionPeriod-value", "cd-madison")}),
- ("C12 local consent status, unmapped",
-  "ex:cd-madison dpv:hasConsentStatus ex:OnHold . ex:OnHold a skos:Concept ; skos:inScheme ex:LocalStatuses . ",
-  {(V, "ConsentStatus-single", "cd-madison"), (W, "ConsentStatus-anchored", "cd-madison")}),
- ("C13 sensitivity concept from the wrong scheme",
-  "ex:prov-youth-ut ucm:coversSensitivity ucm:HousingInformation .",
-  {(W, "SensitivityCategory-anchored", "prov-youth-ut")}),
- ("C14 directive with no validity period",
-  "ex:cd-x a ucm:ConsentDirective ; ucm:consentSubject ex:p-sarah-subj ; ucm:recordsConsentFrom ex:ci-sarah ; ucm:hasConsentDecision ucm:Permit .",
-  {(W, "ConsentDirective-validity", "cd-x")}),
- ("C15 directive whose interaction has no grantor",
-  "ex:cd-x a ucm:ConsentDirective ; ucm:consentSubject ex:p-liaison-verifier ; ucm:recordsConsentFrom ex:ci-youth-verify ; "
-  "ucm:hasConsentDecision ucm:Permit ; ucm:validDuring ex:t-roi .",
-  {(W, "ConsentGrantorShape", "cd-x")}),
- ("C16 someone else grants without a proxy role",
-  "ex:p-ruth-g a ucm:Participation ; ucm:occursWithin ex:ci-sarah ; ucm:participatingEntity ex:ruth ; ucm:assumesRole ex:role-grantor .",
-  {(W, "ProxyGrantorShape", "cd-sarah")}),
- ("C17 a 14-year-old self-consents; the rule in force needs 16",
-  'ex:youth2 a ucm:Person ; ucm:birthDate "2012-05-01"^^xsd:date . '
-  "ex:ci-y2 a ucm:ConsentInteraction ; ucm:occursDuring ex:t-ci-youth ; dpv:hasJurisdiction ex:ExampleCountyD . "
-  "ex:p-y2-g a ucm:Participation ; ucm:occursWithin ex:ci-y2 ; ucm:participatingEntity ex:youth2 ; ucm:assumesRole ex:role-grantor . "
-  "ex:p-y2-s a ucm:Participation ; ucm:occursWithin ex:ci-y2 ; ucm:participatingEntity ex:youth2 ; ucm:assumesRole ex:role-csubject . "
-  "ex:cd-y2 a ucm:ConsentDirective ; ucm:recordsConsentFrom ex:ci-y2 ; ucm:consentSubject ex:p-y2-s ; ucm:hasConsentDecision ucm:Permit ; "
-  "ucm:governedByPolicy ex:rule-state-d-housing ; dpv:hasJurisdiction ex:ExampleCountyD ; ucm:validDuring ex:t-roi .",
-  {(W, "SelfConsentBasisShape", "cd-y2")}),
- ("C18 partial birth year read conservatively: may still be under the rule's minimum",
-  'ex:youth ucm:birthDate "2010"^^xsd:gYear .',  # a second, later birth date: 15 at the latest
-  {(V, "Person-birthDate", "youth"), (W, "SelfConsentBasisShape", "cd-youth")}),
- ("C20 withdrawn with no revocation recorded",
-  "ex:cd-madison dpv:hasConsentStatus dpv:ConsentWithdrawn .",
-  {(V, "ConsentStatus-single", "cd-madison"), (W, "RevokedHasRevocationShape", "cd-madison")}),
- ("C20b revoked by another party with no revocation recorded",
-  "ex:cd-madison dpv:hasConsentStatus dpv:ConsentRevoked .",
-  {(V, "ConsentStatus-single", "cd-madison"), (W, "RevokedHasRevocationShape", "cd-madison")}),
- ("C21 active directive whose period has ended",
-  "ex:cd-jameson-2023 dpv:hasConsentStatus ucm:ConsentActive .",
-  {(V, "ConsentStatus-single", "cd-jameson-2023"), (W, "ActiveNotExpiredShape", "cd-jameson-2023")}),
- ("C22 process cites a revoked consent",
-  "ex:req-1 ucm:authorizedByConsent ex:cd-a-2025 .",
-  {(W, "AuthorizedByActiveConsentShape", "req-1")}),
- ("C23 policy requires IAL3, grantor proofed only to IAL2",
-  "ex:policy-coc-e ucm:requiresIAL ucm:IAL3 .",
-  {(W, "ConsentIdentityAssuranceShape", "cd-jameson"), (W, "ConsentIdentityAssuranceShape", "cd-madison"),
-   (W, "ConsentIdentityAssuranceShape", "cd-thomson-hh")}),
- ("C24 policy requires AAL3",
-  "ex:policy-coc-e ucm:requiresAAL ucm:AAL3 .",
-  {(W, "ConsentIdentityAssuranceShape", "cd-jameson"), (W, "ConsentIdentityAssuranceShape", "cd-madison"),
-   (W, "ConsentIdentityAssuranceShape", "cd-thomson-hh")}),
- ("C25 applicant reference is also the applicant's consent proxy",
-  "ex:p-liaison-proxy a ucm:Participation ; ucm:occursWithin ex:ci-youth ; ucm:participatingEntity ex:liaison ; ucm:assumesRole ex:role-proxy .",
-  {(W, "ApplicantReferenceShape", "proof-youth")}),
- ("C26 jurisdiction cycle",
-  "ex:jur-us ucm:withinJurisdiction ex:ExampleStateA .",
-  {(V, "JurisdictionAcyclicShape", "jur-us"), (V, "JurisdictionAcyclicShape", "ExampleStateA")}),
- ("C27 data period that ends before it begins",
-  "ex:prov-sarah-part2-tx ucm:dataPeriod ex:t-bad2 . ex:t-bad2 a time:ProperInterval ; "
-  'time:hasBeginning [ time:inXSDDateTimeStamp "2026-09-05T12:00:00-07:00"^^xsd:dateTimeStamp ] ; '
-  'time:hasEnd [ time:inXSDDateTimeStamp "2026-09-05T11:00:00-07:00"^^xsd:dateTimeStamp ] .',
-  {(V, "TemporalOrderShape", "t-bad2")}),
- ("C28 untyped jurisdiction",
-  "ex:cd-madison ucm:processingLocation ex:somewhere .",
-  {(W, "ProcessingLocationTypeShape/processingLocation", "cd-madison")}),
- ("C29 household ROI whose proxy acts for only one of the two minors",
-  "ex:ci-hh2 a ucm:ConsentInteraction ; ucm:occursDuring ex:t-ci-thomson . "
-  "ex:p-hh2-s a ucm:Participation ; ucm:occursWithin ex:ci-hh2 ; ucm:participatingEntity ex:hh-thomson ; ucm:assumesRole ex:role-csubject . "
-  "ex:p-hh2-proxy a ucm:Participation ; ucm:occursWithin ex:ci-hh2 ; ucm:participatingEntity ex:ruth ; "
-  "ucm:assumesRole ex:role-proxy ; ucm:consentOnBehalfOf ex:jameson . "
-  "ex:cd-hh2 a ucm:ConsentDirective ; ucm:recordsConsentFrom ex:ci-hh2 ; ucm:consentSubject ex:p-hh2-s ; "
-  "ucm:hasConsentDecision ucm:Permit ; dpv:hasConsentStatus ucm:ConsentActive ; ucm:validDuring ex:t-roi .",
-  {(W, "HouseholdMinorProxyShape", "cd-hh2")}),
- ("C30 proxy names a minor who is not the one in the household",
-  "ex:p-on-behalf a ucm:Participation ; ucm:occursWithin ex:ci-thomson-hh ; ucm:participatingEntity ex:sarah ; "
-  "ucm:assumesRole ex:role-grantor ; ucm:consentOnBehalfOf ex:youth .",
-  {(W, "OnBehalfOfProxyShape", "p-on-behalf")}),
- ("C31 a non-member grants for the household without a proxy role",
-  "ex:p-liaison-hh a ucm:Participation ; ucm:occursWithin ex:ci-thomson-hh ; ucm:participatingEntity ex:liaison ; ucm:assumesRole ex:role-grantor .",
-  {(W, "ProxyGrantorShape", "cd-thomson-hh")}),
- ("C32 a new minor joins the household with no proxy",
-  'ex:baby a ucm:Person ; ucm:birthDate "2025-01-15"^^xsd:date ; ucm:memberOf ex:hh-thomson .',
-  {(W, "HouseholdMinorProxyShape", "cd-thomson-hh")}),
- ("N08 adopter decision concept mapped to ucm:Deny still alternates correctly",
-  "ex:cd-madison ucm:hasProvision ex:prov-x . ex:prov-x a ucm:ConsentProvision ; ucm:hasConsentDecision fhir:deny . "
-  "fhir:deny a skos:Concept ; skos:inScheme fhir:ConsentProvisionType ; skos:exactMatch ucm:Deny .",
-  set()),
- ("N10 household minor covered by a proxy acting for them",
-  'ex:baby a ucm:Person ; ucm:birthDate "2025-01-15"^^xsd:date ; ucm:memberOf ex:hh-thomson . '
-  "ex:p-ruth-proxy-hh ucm:consentOnBehalfOf ex:baby .",
-  set()),
- ("N11 household member with no birth date is not judged",
-  "ex:guest a ucm:Person ; ucm:memberOf ex:hh-thomson .",
-  set()),
- ("N09 withdrawal method as a link written as text",
-  'ex:cd-madison ucm:withdrawalMethod "https://example.org/revoke" .',
-  set()),
  # ---- controls: must stay silent ----
  ("N01 handshake chain grounded in a focused process",
   "ex:hs-c a ucm:Handshake ; ucm:negotiates ex:hs-1 .",
@@ -362,6 +255,93 @@ CASES = [
  ("N07 closure reason selected at the top level",
   "ex:req-x a ucm:CoordinationRequest ; ucm:hasActivityFocus ex:focus-1 ; "
   "ucm:hasReferralDisposition ucm:ReferralAccepted ; ucm:hasClosureReason ucm:ClosedNotConnected .",
+  set()),
+ # ---- consent (minimal model) ----
+ ("C01 directive with no subject",
+  "ex:cd-x a ucm:ConsentDirective ; ucm:recordsConsentFrom ex:ci-jamie-grant ; "
+  "ucm:validDuring ex:t-jamie-validity-1 ; ucm:permitsRecipient ex:org-clinic .",
+  {(V, "ConsentDirective-subject", "cd-x"), (W, "GrantorIsSubjectOrProxyShape", "cd-x")}),
+ ("C02 directive version from two interactions",
+  "ex:cd-jamie-1 ucm:recordsConsentFrom ex:ci-jamie-amend .",
+  {(V, "ConsentDirective-interaction", "cd-jamie-1")}),
+ ("C03 recipient as a literal",
+  'ex:cd-jamie-1 ucm:permitsRecipient "County clinic" .',
+  {(V, "ConsentDirective-recipientKind", "cd-jamie-1")}),
+ ("C04 purpose as a literal",
+  'ex:cd-jamie-1 ucm:permitsPurpose "care coordination" .',
+  {(V, "ConsentDirective-purpose", "cd-jamie-1")}),
+ ("C05 directive with no validity period and no recipient",
+  "ex:cd-x a ucm:ConsentDirective ; ucm:recordsConsentFrom ex:ci-jamie-grant ; ucm:consentSubject ex:p-jamie-subject .",
+  {(W, "ConsentDirective-validity", "cd-x"), (W, "ConsentDirective-recipient", "cd-x")}),
+ ("C06 two validity periods on one version",
+  "ex:cd-jamie-1 ucm:validDuring ex:t-dana-validity .",
+  {(V, "ConsentDirective-validitySingle", "cd-jamie-1")}),
+ ("C07 interaction typed as both grant and renewal",
+  "ex:ci-jamie-grant ucm:hasConsentInteractionType ucm:ConsentRenewal .",
+  {(V, "ConsentInteraction-type", "ci-jamie-grant")}),
+ ("C08 local interaction type, unmapped",
+  "ex:ci-x a ucm:ConsentInteraction ; ucm:hasConsentInteractionType ex:Reaffirmed ; ucm:occursDuring ex:t-jamie-grant . "
+  "ex:Reaffirmed a skos:Concept ; skos:inScheme ex:LocalConsentEvents .",
+  {(W, "ConsentInteractionType-anchored", "ci-x")}),
+ ("C09 scope concept from another scheme",
+  "ex:cd-jamie-1 ucm:hasConsentScope ucm:ConsentGrant .",
+  {(W, "ConsentScope-anchored", "cd-jamie-1")}),
+ ("C10 grant with no grantor",
+  "ex:ci-x a ucm:ConsentInteraction ; ucm:hasConsentInteractionType ucm:ConsentGrant ; ucm:occursDuring ex:t-jamie-grant .",
+  {(W, "ConsentGrantorShape", "ci-x")}),
+ ("C11 someone else grants without a proxy role",
+  "ex:p-x a ucm:Participation ; ucm:participatingEntity ex:dana ; ucm:occursWithin ex:ci-jamie-grant ; "
+  "ucm:assumesRole ex:role-consent-grantor .",
+  {(W, "GrantorIsSubjectOrProxyShape", "cd-jamie-1")}),
+ ("C12 proxy acts for someone the directive does not cover",
+  "ex:p-x a ucm:Participation ; ucm:participatingEntity ex:dana ; ucm:occursWithin ex:ci-jamie-grant ; "
+  "ucm:assumesRole ex:role-consent-proxy ; ucm:consentOnBehalfOf ex:eli .",
+  {(W, "GrantorIsSubjectOrProxyShape", "cd-jamie-1")}),
+ ("C13 acts on someone's behalf without a proxy role",
+  "ex:p-dana-grantor ucm:consentOnBehalfOf ex:eli .",
+  {(W, "OnBehalfOfProxyShape", "p-dana-grantor")}),
+ ("C14 interaction revokes a directive but is typed as an amendment",
+  "ex:ci-jamie-amend ucm:revokes ex:cd-jamie-1 .",
+  {(W, "RevocationShape", "ci-jamie-amend")}),
+ ("C15 revocation that names no directive",
+  "ex:ci-x a ucm:ConsentInteraction ; ucm:hasConsentInteractionType ucm:ConsentRevocation ; ucm:occursDuring ex:t-jamie-revoke .",
+  {(W, "RevocationShape", "ci-x")}),
+ ("C16 version chain that loops",  # the loop also makes version 2 superseded before the handshake
+  "ex:cd-jamie-1 ucm:supersedes ex:cd-jamie-2 .",
+  {(V, "SupersedesAcyclicShape", "cd-jamie-1"), (V, "SupersedesAcyclicShape", "cd-jamie-2"),
+   (W, "ConsentEndedBeforeUseShape", "hs-jamie")}),
+ ("C17 act before the consent's validity period begins",
+  "ex:req-x a ucm:CoordinationRequest ; ucm:hasActivityFocus ex:focus-1 ; ucm:authorizedByConsent ex:cd-jamie-1 ; "
+  'ucm:occursDuring ex:t-x . ex:t-x a time:Instant ; time:inXSDDateTimeStamp "2026-11-20T09:00:00-08:00"^^xsd:dateTimeStamp .',
+  {(W, "ConsentInForceShape", "req-x")}),
+ ("C18 act after the consent's validity period ends",
+  "ex:req-x a ucm:CoordinationRequest ; ucm:hasActivityFocus ex:focus-1 ; ucm:authorizedByConsent ex:cd-dana ; "
+  'ucm:occursDuring ex:t-x . ex:t-x a time:Instant ; time:inXSDDateTimeStamp "2028-01-10T09:00:00-08:00"^^xsd:dateTimeStamp .',
+  {(W, "ConsentInForceShape", "req-x")}),
+ ("C19 act after the version it cites was revoked",
+  "ex:hs-x a ucm:Handshake ; ucm:negotiates ex:req-jamie ; ucm:authorizedByConsent ex:cd-jamie-2 ; "
+  'ucm:occursDuring ex:t-x . ex:t-x a time:Instant ; time:inXSDDateTimeStamp "2027-07-01T09:00:00-07:00"^^xsd:dateTimeStamp .',
+  {(W, "ConsentEndedBeforeUseShape", "hs-x")}),
+ ("C20 act cites a version that was already superseded",
+  "ex:hs-x a ucm:Handshake ; ucm:negotiates ex:req-jamie ; ucm:authorizedByConsent ex:cd-jamie-1 ; "
+  "ucm:occursDuring ex:t-jamie-handshake .",
+  {(W, "ConsentEndedBeforeUseShape", "hs-x")}),
+ ("C21 act about Eli after he turns 18, under consent his parent gave as proxy",
+  LONG_CONSENT + ACT_IN_2031.format(person="eli"),
+  {(W, "ProxyAuthorityEndedShape", "req-later")}),
+ # ---- controls: must stay silent ----
+ ("N08 revocation with an adopter's mapped event type leaves earlier acts authorized",
+  "ex:ci-x a ucm:ConsentInteraction ; ucm:hasConsentInteractionType hmis:ROIRevoked ; ucm:revokes ex:cd-dana ; "
+  'ucm:occursDuring ex:t-x . ex:t-x a time:Instant ; time:inXSDDateTimeStamp "2027-05-01T09:00:00-07:00"^^xsd:dateTimeStamp . '
+  "hmis:ROIRevoked a skos:Concept ; skos:inScheme hmis:ROIEvents ; skos:exactMatch ucm:ConsentRevocation .",
+  set()),
+ ("N09 act about the parent herself after the proxy's authority for her son ends",
+  LONG_CONSENT + ACT_IN_2031.format(person="dana"),
+  set()),
+ ("N10 act about Eli after he turns 18, when he also consented for himself",
+  LONG_CONSENT + ACT_IN_2031.format(person="eli") +
+  " ex:p-eli-grantor a ucm:Participation ; ucm:participatingEntity ex:eli ; ucm:occursWithin ex:ci-long ; "
+  "ucm:assumesRole ex:role-consent-grantor .",
   set()),
 ]
 hdr(f"3. SEEDED DEFECTS AND CONTROLS  ({len(CASES)} cases)")

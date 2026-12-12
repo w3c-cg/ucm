@@ -65,16 +65,8 @@ def bundle(adapter, spec):
     return bundle
 
 
-# R4 limits the examples run into, each reported rather than written wrongly
-EXPECTED_WARNINGS = [
-    # Sarah's directive cites two regulatory bases; R4 Consent.policyRule holds one
-    "http://example.org/ucm/cd-sarah Consent.policyRule: FHIR allows one value here; kept the first of 2",
-    # a household-wide directive: R4 Consent.patient takes only a Patient (R5 subject allows a Group)
-    "http://example.org/ucm/cd-thomson-hh Consent.patient: http://example.org/ucm/hh-thomson maps to Group; "
-    "FHIR R4 allows only Patient here",
-    # Ruth is proxy for two minors; R4 Provenance.agent.onBehalfOf holds one
-    "http://example.org/ucm/ci-thomson-hh Provenance.agent.onBehalfOf: FHIR allows one value here; kept the first of 2",
-]
+# R4 limits the examples run into, each reported rather than written wrongly (none in the example)
+EXPECTED_WARNINGS = []
 
 
 def iri_of(resource):
@@ -134,16 +126,12 @@ def test_resource_types_and_identity(bundle):
         "enc-1": "Encounter",
         "req-1": "Task",
         "stmt-1": "Observation",   # HousingEligibilityStatement via HousingStatement
-        # consent and identity examples: people, households, organizations, a location
-        **{p: "Patient" for p in ("ruth", "jameson", "madison", "sarah", "youth", "liaison", "proofer")},
-        **{o: "Organization" for o in ("org-assessor", "org-clinic", "org-csp", "org-lead-agency", "org-state-e")},
-        "hh-thomson": "Group",
-        "loc-intake": "Location",
-        # one Provenance per consent interaction
-        **{i: "Provenance" for i in ("ci-a-2025", "ci-a-revoke", "ci-a-verbal", "ci-sarah", "ci-thomson",
-                                     "ci-thomson-2023", "ci-thomson-hh", "ci-youth", "ci-youth-verify")},
-        **{d: "Consent" for d in ("cd-a-2025", "cd-a-verbal", "cd-jameson", "cd-jameson-2023",
-                                  "cd-madison", "cd-sarah", "cd-thomson-hh", "cd-youth")},
+        # consent examples: people, organizations, the requests that cite consent
+        **{p: "Patient" for p in ("jamie", "dana", "eli")},
+        **{o: "Organization" for o in ("org-clinic", "org-housing", "org-shelter")},
+        **{r: "Task" for r in ("req-jamie", "req-eli")},
+        # one Provenance per consent interaction; directives are not exported as Consent (yet)
+        **{i: "Provenance" for i in ("ci-jamie-grant", "ci-jamie-amend", "ci-jamie-revoke", "ci-dana-grant")},
     }
     assert found["req-1"]["meta"]["tag"] == [{"system": "https://www.w3.org/ns/ucm#", "code": "CoordinationRequest"}]
 
@@ -293,112 +281,74 @@ def url_of(bundle, local):
     return next(e["fullUrl"] for e in bundle["entry"] if iri_of(e["resource"]) == EX + local)
 
 
-def test_consent_from_directive(bundle):
-    consent = resources(bundle)["cd-sarah"]
-    assert consent["status"] == "active"
+def by_identifier(element):
+    return element["identifier"]["value"]
+
+
+def test_directives_are_not_exported_as_consent(bundle):
+    """R4 requires Consent.status; the minimal model derives status as of a time, which the
+    adapter cannot compute, so directives travel only as Provenance targets (by identifier)"""
+    assert not [e for e in bundle["entry"] if e["resource"]["resourceType"] == "Consent"]
+
+
+# A test-only Consent mapping: exercises the mapping options (via, multi-hop paths, a code
+# in another system, one-way, resource-types) on the minimal model. Not shipped: its
+# constant status would be wrong for a revoked or superseded directive.
+TEST_CONSENT = {"ConsentDirective": {"resource": "Consent", "constants": {"status": "active"}, "fields": {
+    "scope": {"property": "hasConsentScope", "transform": "code", "one-way": True,
+              "system": "http://terminology.hl7.org/CodeSystem/consentscope",
+              "map": {"CrossProviderConsent": "patient-privacy", "CrossClientConsent": "patient-privacy"}},
+    "category": {"property": "hasConsentScope", "transform": "concept-coding", "list": True},
+    "patient": {"property": ["consentSubject", "participatingEntity"], "transform": "reference",
+                "resource-types": ["Patient"]},
+    "dateTime": {"property": ["recordsConsentFrom", "occursDuring", "time:inXSDDateTimeStamp"]},
+    "performer": {"via": "recordsConsentFrom", "inverse": "occursWithin", "class": "Participation",
+                  "roles": ["ConsentGrantorRole"], "property": "participatingEntity",
+                  "transform": "reference", "list": True},
+    "provision.period.start": {"property": ["validDuring", "time:hasBeginning", "time:inXSDDateTimeStamp"]},
+    "provision.period.end": {"property": ["validDuring", "time:hasEnd", "time:inXSDDateTimeStamp"]},
+}}}
+
+
+@pytest.fixture(scope="module")
+def consent_adapter(tmp_path_factory, compilation, profile):
+    shipped = load_yaml_safe(FHIR_MAPPING)
+    mapping = FhirMapping.model_validate({**shipped, "resources": {**shipped["resources"], **TEST_CONSENT}})
+    api = SpecBuilder(compilation.ir, profile)
+    source = Generator().generate_fhir_adapter(FhirCompiler(compilation.ir, mapping, api).compile())
+    path = tmp_path_factory.mktemp("consent") / "adapter_consent.py"
+    path.write_text(source, encoding="utf-8")
+    spec = importlib.util.spec_from_file_location("adapter_consent", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_mapping_options_on_a_consent_directive(consent_adapter, spec):
+    bundle, warnings = consent_adapter.to_fhir_bundle(example_nodes(spec) + time_nodes())
+    # a cross-client directive has two subjects; R4 Consent.patient holds one
+    assert warnings == [f"{EX}cd-dana Consent.patient: FHIR allows one value here; kept the first of 2"]
+    Bundle.model_validate(bundle)
+    consent = resources(bundle)["cd-jamie-1"]
     assert consent["scope"]["coding"][0] == {
         "system": "http://terminology.hl7.org/CodeSystem/consentscope", "code": "patient-privacy"}
-    assert consent["category"] == [{"coding": [{"system": UCM_CODES, "code": "ReleaseOfInformation"}]}]
-    assert consent["patient"]["reference"] == url_of(bundle, "sarah")
-    assert [p["reference"] for p in consent["performer"]] == [url_of(bundle, "sarah")]
-    # R4 has no top-level decision: the directive is the root provision
-    root = consent["provision"]
-    assert root["type"] == "permit"
-    deny = root["provision"][0]
-    assert deny["type"] == "deny"
-    assert deny["securityLabel"] == [{"system": UCM_CODES, "code": "Part2Protected"}]  # a bare Coding
-    # Actions reused from DPV are coded in DPV's namespace; UCM's own in UCM's
-    assert sorted(deny["action"], key=str) == [
-        {"coding": [{"system": "https://w3id.org/dpv#", "code": "Disclose"}]},
-        {"coding": [{"system": UCM_CODES, "code": "RediscloseAction"}]},
-    ]
-    assert deny["data"][0]["meaning"] == "instance"
-    permit = deny["provision"][0]
-    assert permit["type"] == "permit"
-    assert permit["purpose"] == [{"system": UCM_CODES, "code": "Treatment"}]
-    assert permit["actor"][0]["reference"]["reference"] == url_of(bundle, "org-clinic")
-    assert permit["actor"][0]["role"]["coding"][0]["code"] == "InformationRecipientRole"
-
-
-def test_proxy_is_the_performer(bundle):
-    consent = resources(bundle)["cd-jameson"]
-    assert consent["patient"]["reference"] == url_of(bundle, "jameson")
-    assert [p["reference"] for p in consent["performer"]] == [url_of(bundle, "ruth")]
-    assert consent["organization"][0]["reference"] == url_of(bundle, "org-lead-agency")
-    assert consent["policy"] == [{"uri": EX + "policy-coc-e", "extension": [
-        {"url": "https://www.w3.org/ns/ucm#fhirNode", "valueUri": EX + "policy-coc-e"}]}]
-
-
-def test_shared_status_code_keeps_the_exact_concept(adapter, bundle):
-    consent = resources(bundle)["cd-jameson-2023"]
-    assert consent["status"] == "inactive"
-    assert consent["_status"]["extension"][0]["valueUri"] == UCM_CODES + "ConsentSuperseded"
-    back = facts(adapter.from_fhir_bundle(bundle), adapter.KEYS)
-    assert (EX + "cd-jameson-2023", "hasConsentStatus", "ConsentSuperseded") in back
-    assert (EX + "cd-jameson-2023", "hasConsentStatus", "ConsentInactive") not in back
-
-
-def test_consent_round_trip(adapter, bundle):
-    back = facts(adapter.from_fhir_bundle(bundle), adapter.KEYS)
+    assert consent["category"] == [{"coding": [{"system": UCM_CODES, "code": "CrossProviderConsent"}]}]
+    assert consent["patient"]["reference"] == url_of(bundle, "jamie")              # two hops
+    assert consent["dateTime"] == "2026-12-01T10:00:00-08:00"                      # three hops
+    assert [p["reference"] for p in consent["performer"]] == [url_of(bundle, "jamie")]  # via
+    assert consent["provision"]["period"] == {"start": "2026-12-01T10:00:00-08:00", "end": "2027-12-01T00:00:00-08:00"}
+    back = facts(consent_adapter.from_fhir_bundle(bundle), consent_adapter.KEYS)
     assert {
-        (EX + "cd-sarah", "hasConsentStatus", "ConsentActive"),
-        (EX + "cd-sarah", "hasConsentCategory", "ReleaseOfInformation"),
-        (EX + "cd-sarah", "hasConsentDecision", "Permit"),
-        (EX + "cd-sarah", "consentSubject", EX + "p-sarah-subj"),
-        (EX + "p-sarah-subj", "participatingEntity", EX + "sarah"),
-        (EX + "cd-sarah", "hasProvision", EX + "prov-sarah-part2"),
-        (EX + "prov-sarah-part2", "@type", "ConsentProvision"),
-        (EX + "prov-sarah-part2", "hasConsentDecision", "Deny"),
-        (EX + "prov-sarah-part2", "governsAction", "RediscloseAction"),
-        (EX + "prov-sarah-part2", "governsAction", "Disclose"),
-        (EX + "prov-sarah-part2", "coversSensitivity", "Part2Protected"),
-        (EX + "prov-sarah-part2", "coversInstance", EX + "doc-sud-note"),
-        (EX + "prov-sarah-part2", "hasProvision", EX + "prov-sarah-part2-tx"),
-        (EX + "prov-sarah-part2-tx", "hasPurpose", "Treatment"),
-        (EX + "prov-sarah-part2-tx", "coversDataCategory", "BehavioralHealthInformation"),
-        (EX + "prov-sarah-part2-tx", "provisionActor", EX + "p-clinic-recipient"),
-        (EX + "p-clinic-recipient", "participatingEntity", EX + "org-clinic"),
-        (EX + "p-clinic-recipient", "assumesRole", EX + "role-recipient"),
-        (EX + "cd-jameson", "governedByPolicy", EX + "policy-coc-e"),
+        (EX + "cd-jamie-1", "hasConsentScope", "CrossProviderConsent"),
+        (EX + "cd-jamie-1", "consentSubject", EX + "p-jamie-subject"),
+        (EX + "p-jamie-subject", "participatingEntity", EX + "jamie"),
     } <= back
-
-
-def test_consent_dates_and_shared_labels(adapter):
-    """Time nodes, when present, give dateTime and periods; two schemes share securityLabel"""
-    nodes = [
-        {"@id": EX + "cd-t", "@type": "ConsentDirective", "hasConsentStatus": "ConsentActive",
-         "hasConsentCategory": "ConsentToShare", "hasConsentDecision": "Permit",
-         "recordsConsentFrom": [EX + "ci-t"], "validDuring": [EX + "t-valid"], "hasProvision": [EX + "pr-t"]},
-        {"@id": EX + "ci-t", "@type": "ConsentInteraction", "occursDuring": [EX + "t-signed"]},
-        {"@id": EX + "p-t", "@type": "Participation", "occursWithin": [EX + "ci-t"],
-         "participatingEntity": [EX + "pat"], "assumesRole": [EX + "r-g"]},
-        {"@id": EX + "r-g", "@type": "ConsentGrantorRole"},
-        {"@id": EX + "pat", "@type": "Person"},
-        {"@id": EX + "t-signed", "time:inXSDDateTimeStamp": {"@value": "2026-10-05T10:00:00-05:00"}},
-        {"@id": EX + "t-valid", "time:hasBeginning": {"@id": EX + "t-b"}, "time:hasEnd": {"@id": EX + "t-e"}},
-        {"@id": EX + "t-b", "time:inXSDDateTimeStamp": "2026-10-05T00:00:00-05:00"},
-        {"@id": EX + "t-e", "time:inXSDDateTimeStamp": "2029-10-05T00:00:00-05:00"},
-        {"@id": EX + "pr-t", "@type": "ConsentProvision", "hasConsentDecision": "Deny",
-         "coversSensitivity": ["HIV"], "coversConfidentiality": ["ConfidentialityRestricted"]},
-    ]
-    bundle, warnings = adapter.to_fhir_bundle(nodes)
-    assert warnings == []
-    consent = bundle["entry"][0]["resource"]
-    assert consent["dateTime"] == "2026-10-05T10:00:00-05:00"
-    assert consent["provision"]["period"] == {"start": "2026-10-05T00:00:00-05:00", "end": "2029-10-05T00:00:00-05:00"}
-    assert [c["code"] for c in consent["provision"]["provision"][0]["securityLabel"]] == [
-        "HIV", "ConfidentialityRestricted"]
-    Bundle.model_validate(bundle)
-    back = facts(adapter.from_fhir_bundle(bundle), adapter.KEYS)
-    assert (EX + "pr-t", "coversSensitivity", "HIV") in back
-    assert (EX + "pr-t", "coversConfidentiality", "ConfidentialityRestricted") in back
-    assert (EX + "pr-t", "coversSensitivity", "ConfidentialityRestricted") not in back
 
 
 @pytest.mark.parametrize("field, message", [
     ({"via": "recordsConsentFrom", "property": "participatingEntity"}, "via needs inverse"),
-    ({"property": "hasConsentStatus", "transform": "code", "coding": True}, "coding applies only to transform concept-coding"),
-    ({"property": "hasConsentStatus", "transform": "concept-coding", "system": "http://x"}, "system applies only to transform code"),
+    ({"property": "hasConsentScope", "transform": "code", "coding": True}, "coding applies only to transform concept-coding"),
+    ({"property": "hasConsentScope", "transform": "concept-coding", "system": "http://x"}, "system applies only to transform code"),
     ({"property": "consentSubject", "transform": "reference", "resource-types": ["Human"]}, "'Human' is not a FHIR R4 resource type"),
 ], ids=["via", "coding", "system", "resource-types"])
 def test_consent_options_are_checked(compilation, profile, field, message):
@@ -411,32 +361,31 @@ def test_consent_options_are_checked(compilation, profile, field, message):
 # ---------- Provenance for the consent interaction ----------
 
 def test_provenance_from_interaction(bundle):
-    prov = resources(bundle)["ci-sarah"]
+    prov = resources(bundle)["ci-jamie-grant"]
     assert prov["resourceType"] == "Provenance"
-    assert [t["reference"] for t in prov["target"]] == [url_of(bundle, "cd-sarah")]
-    assert prov["recorded"] == "2026-10-05T10:00:00-05:00"
+    assert [by_identifier(t) for t in prov["target"]] == [EX + "cd-jamie-1"]
+    assert prov["recorded"] == "2026-12-01T10:00:00-08:00"
     assert prov["activity"] == {"coding": [{"system": UCM_CODES, "code": "ConsentGrant"}]}
-    # the grantor is an agent; the subject and the recipient are not agents of the act
-    assert [a["who"]["reference"] for a in prov["agent"]] == [url_of(bundle, "sarah")]
+    # the grantor is an agent; the subject is not an agent of the act
+    assert [a["who"]["reference"] for a in prov["agent"]] == [url_of(bundle, "jamie")]
     assert prov["agent"][0]["role"][0]["coding"][0]["code"] == "ConsentGrantorRole"
 
 
-def test_provenance_target_includes_a_revoked_directive(bundle):
-    """The revoking interaction is not what recorded the directive; revokedBy points the other way"""
-    prov = resources(bundle)["ci-a-revoke"]
-    assert [t["reference"] for t in prov["target"]] == [url_of(bundle, "cd-a-2025")]
-    assert prov["activity"]["coding"][0]["code"] == "ConsentRevocation"
-    assert [a["who"]["reference"] for a in prov["agent"]] == [url_of(bundle, "person-a")]
+def test_provenance_of_an_amendment_and_a_revocation(bundle):
+    amend = resources(bundle)["ci-jamie-amend"]
+    assert [by_identifier(t) for t in amend["target"]] == [EX + "cd-jamie-2"]   # the version it produced
+    assert amend["activity"]["coding"][0]["code"] == "ConsentAmendment"
+    revoke = resources(bundle)["ci-jamie-revoke"]
+    assert [by_identifier(t) for t in revoke["target"]] == [EX + "cd-jamie-2"]  # the version it ended
+    assert revoke["activity"]["coding"][0]["code"] == "ConsentRevocation"
+    assert [a["who"]["reference"] for a in revoke["agent"]] == [url_of(bundle, "jamie")]
 
 
-def test_provenance_names_the_notice_seen_and_the_proxy_principal(bundle):
-    prov = resources(bundle)["ci-a-verbal"]
-    assert prov["entity"][0]["role"] == "source"
-    assert prov["entity"][0]["what"]["identifier"]["value"] == EX + "notice-coc-e"  # no FHIR resource for a notice
-    household = resources(bundle)["ci-thomson-hh"]
-    proxy = next(a for a in household["agent"] if "ConsentProxyRole" in
-                 [c["coding"][0]["code"] for c in a["role"]])
-    assert proxy["onBehalfOf"]["reference"] in (url_of(bundle, "jameson"), url_of(bundle, "madison"))
+def test_provenance_names_the_proxy_principal(bundle):
+    prov = resources(bundle)["ci-dana-grant"]
+    proxy = next(a for a in prov["agent"] if "ConsentProxyRole" in [c["coding"][0]["code"] for c in a["role"]])
+    assert proxy["who"]["reference"] == url_of(bundle, "dana")
+    assert proxy["onBehalfOf"]["reference"] == url_of(bundle, "eli")
 
 
 def test_provenance_needs_a_time(adapter):
@@ -462,12 +411,11 @@ def test_provenance_needs_a_time(adapter):
 
 def test_provenance_round_trip(adapter):
     nodes = [
-        {"@id": EX + "cd-t", "@type": "ConsentDirective", "recordsConsentFrom": [EX + "ci-t"],
-         "revokedBy": [EX + "ci-r"]},
+        {"@id": EX + "cd-t", "@type": "ConsentDirective", "recordsConsentFrom": [EX + "ci-t"]},
         {"@id": EX + "ci-t", "@type": "ConsentInteraction", "hasConsentInteractionType": "ConsentGrant",
          "occursDuring": [EX + "t-1"]},
         {"@id": EX + "ci-r", "@type": "ConsentInteraction", "hasConsentInteractionType": "ConsentRevocation",
-         "occursDuring": [EX + "t-2"]},
+         "revokes": [EX + "cd-t"], "occursDuring": [EX + "t-2"]},
         {"@id": EX + "t-1", "time:inXSDDateTimeStamp": {"@value": "2026-10-05T10:00:00-05:00"}},
         {"@id": EX + "t-2", "time:inXSDDateTimeStamp": {"@value": "2026-11-05T10:00:00-05:00"}},
         {"@id": EX + "p-t", "@type": "Participation", "occursWithin": [EX + "ci-t"],
@@ -481,7 +429,7 @@ def test_provenance_round_trip(adapter):
     back = facts(adapter.from_fhir_bundle(bundle), adapter.KEYS)
     assert {
         (EX + "cd-t", "recordsConsentFrom", EX + "ci-t"),
-        (EX + "cd-t", "revokedBy", EX + "ci-r"),
+        (EX + "ci-r", "revokes", EX + "cd-t"),
         (EX + "ci-t", "hasConsentInteractionType", "ConsentGrant"),
         (EX + "ci-r", "hasConsentInteractionType", "ConsentRevocation"),
         (EX + "p-t", "occursWithin", EX + "ci-t"),
