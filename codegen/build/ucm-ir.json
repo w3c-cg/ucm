@@ -8,15 +8,15 @@
   "sources": [
     {
       "file": "ucm-ontology.jsonld",
-      "digest": "sha256:a713a4085c0c1c7ff568062211c8e5dbb150efdf6198b296ca3330a1e91903f2",
-      "triples": 694,
-      "content": "sha256:d8228e714da6db8423a50c91df423ea5e3cd0176dafe2115006799c175afe403"
+      "digest": "sha256:d102c2c9c60e7cc86b05db5b6aa604bb66b4636c202b6de9b29da909ef13742c",
+      "triples": 821,
+      "content": "sha256:77a19421aba22568c8d20a61b9a83cfd2033b415300d3d043933fbfd5ce90c1a"
     },
     {
       "file": "ucm-shapes.jsonld",
-      "digest": "sha256:4b0748714ef584d8e0441eb8b612b1438dbc0abb1894a75b6b9c7ec3bd54bb75",
-      "triples": 471,
-      "content": "sha256:73e815968e3840b07cde58f1c0b899d9d0020e565b98a5ec974e6e4c342ce4fa"
+      "digest": "sha256:3d9a41cf26a3aa402e2980efd828d57134f64ed433f4604975e54b51b989bf93",
+      "triples": 685,
+      "content": "sha256:084e503a8f7029476989f906ff63ba7bc81da85b495b5830d996e6dbf39ea8dd"
     }
   ],
   "classes": {
@@ -183,6 +183,46 @@
       "comment": null,
       "superclasses": [
         "https://www.w3.org/ns/ucm#SocialGroupEntity"
+      ],
+      "equivalent_classes": []
+    },
+    "https://www.w3.org/ns/ucm#ConsentDirective": {
+      "iri": "https://www.w3.org/ns/ucm#ConsentDirective",
+      "term": "ConsentDirective",
+      "label": "Consent Directive",
+      "comment": "One version of a recorded grant of consent: whose information and coordination it covers, which recipients may act, for what purposes, on what information, and for how long (ucm:validDuring).",
+      "superclasses": [
+        "https://www.w3.org/ns/ucm#InformationArtifact"
+      ],
+      "equivalent_classes": []
+    },
+    "https://www.w3.org/ns/ucm#ConsentGrantorRole": {
+      "iri": "https://www.w3.org/ns/ucm#ConsentGrantorRole",
+      "term": "ConsentGrantorRole",
+      "label": "Consent Grantor Role",
+      "comment": "The role of a person who grants, renews, amends or revokes consent.",
+      "superclasses": [
+        "https://www.w3.org/ns/ucm#Role"
+      ],
+      "equivalent_classes": []
+    },
+    "https://www.w3.org/ns/ucm#ConsentInteraction": {
+      "iri": "https://www.w3.org/ns/ucm#ConsentInteraction",
+      "term": "ConsentInteraction",
+      "label": "Consent Interaction",
+      "comment": "The act of granting, renewing, amending or revoking consent, at a time (ucm:occursDuring), with its participants.",
+      "superclasses": [
+        "https://www.w3.org/ns/ucm#Process"
+      ],
+      "equivalent_classes": []
+    },
+    "https://www.w3.org/ns/ucm#ConsentProxyRole": {
+      "iri": "https://www.w3.org/ns/ucm#ConsentProxyRole",
+      "term": "ConsentProxyRole",
+      "label": "Consent Proxy Role",
+      "comment": "The role of a person who grants or revokes consent on behalf of another (ucm:consentOnBehalfOf), such as a parent for a minor or a guardian.",
+      "superclasses": [
+        "https://www.w3.org/ns/ucm#ConsentGrantorRole"
       ],
       "equivalent_classes": []
     },
@@ -648,6 +688,46 @@
       "range": "https://www.w3.org/ns/ucm#Role",
       "superproperties": []
     },
+    "https://www.w3.org/ns/ucm#authorizedByConsent": {
+      "iri": "https://www.w3.org/ns/ucm#authorizedByConsent",
+      "term": "authorizedByConsent",
+      "label": "authorized by consent",
+      "comment": "Relates a coordination act, such as a request, a handshake or a disclosure, to the consent directive version it relied on. The act is judged as of its own time.",
+      "kind": "object",
+      "domain": "https://www.w3.org/ns/ucm#Process",
+      "range": "https://www.w3.org/ns/ucm#ConsentDirective",
+      "superproperties": []
+    },
+    "https://www.w3.org/ns/ucm#consentOnBehalfOf": {
+      "iri": "https://www.w3.org/ns/ucm#consentOnBehalfOf",
+      "term": "consentOnBehalfOf",
+      "label": "consent on behalf of",
+      "comment": "Relates a proxy's participation in a consent interaction to the person the proxy acts for, such as a minor or a person under guardianship. The proxy's authority ends when the participation's validity ends.",
+      "kind": "object",
+      "domain": "https://www.w3.org/ns/ucm#Participation",
+      "range": "https://www.w3.org/ns/ucm#Entity",
+      "superproperties": []
+    },
+    "https://www.w3.org/ns/ucm#consentSubject": {
+      "iri": "https://www.w3.org/ns/ucm#consentSubject",
+      "term": "consentSubject",
+      "label": "consent subject",
+      "comment": "Relates a consent directive to the participation of a person whose information and coordination it covers. A directive with several subjects is a cross-client consent.",
+      "kind": "object",
+      "domain": "https://www.w3.org/ns/ucm#ConsentDirective",
+      "range": "https://www.w3.org/ns/ucm#Participation",
+      "superproperties": []
+    },
+    "https://www.w3.org/ns/ucm#coversInformation": {
+      "iri": "https://www.w3.org/ns/ucm#coversInformation",
+      "term": "coversInformation",
+      "label": "covers information",
+      "comment": "Relates a consent directive to a category of information it lets the recipients share, a concept from an external vocabulary such as a DPV personal-data category or an HL7 sensitivity code.",
+      "kind": "object",
+      "domain": "https://www.w3.org/ns/ucm#ConsentDirective",
+      "range": "http://www.w3.org/2004/02/skos/core#Concept",
+      "superproperties": []
+    },
     "https://www.w3.org/ns/ucm#definedByArtifact": {
       "iri": "https://www.w3.org/ns/ucm#definedByArtifact",
       "term": "definedByArtifact",
@@ -737,6 +817,26 @@
       "comment": "Relates a care commitment to whether it is binding on its participants.",
       "kind": "object",
       "domain": "https://www.w3.org/ns/ucm#CareCommitment",
+      "range": "http://www.w3.org/2004/02/skos/core#Concept",
+      "superproperties": []
+    },
+    "https://www.w3.org/ns/ucm#hasConsentInteractionType": {
+      "iri": "https://www.w3.org/ns/ucm#hasConsentInteractionType",
+      "term": "hasConsentInteractionType",
+      "label": "has consent interaction type",
+      "comment": "Relates a consent interaction to what it did: a grant, renewal, amendment or revocation.",
+      "kind": "object",
+      "domain": "https://www.w3.org/ns/ucm#ConsentInteraction",
+      "range": "http://www.w3.org/2004/02/skos/core#Concept",
+      "superproperties": []
+    },
+    "https://www.w3.org/ns/ucm#hasConsentScope": {
+      "iri": "https://www.w3.org/ns/ucm#hasConsentScope",
+      "term": "hasConsentScope",
+      "label": "has consent scope",
+      "comment": "Relates a consent directive to the kinds of sharing it covers: across providers, across clients, or both.",
+      "kind": "object",
+      "domain": "https://www.w3.org/ns/ucm#ConsentDirective",
       "range": "http://www.w3.org/2004/02/skos/core#Concept",
       "superproperties": []
     },
@@ -942,6 +1042,26 @@
       "range": "https://www.w3.org/ns/ucm#SemanticContext",
       "superproperties": []
     },
+    "https://www.w3.org/ns/ucm#permitsPurpose": {
+      "iri": "https://www.w3.org/ns/ucm#permitsPurpose",
+      "term": "permitsPurpose",
+      "label": "permits purpose",
+      "comment": "Relates a consent directive to a purpose its recipients may act for, a concept from an external vocabulary such as a DPV purpose or an HL7 purpose of use code.",
+      "kind": "object",
+      "domain": "https://www.w3.org/ns/ucm#ConsentDirective",
+      "range": "http://www.w3.org/2004/02/skos/core#Concept",
+      "superproperties": []
+    },
+    "https://www.w3.org/ns/ucm#permitsRecipient": {
+      "iri": "https://www.w3.org/ns/ucm#permitsRecipient",
+      "term": "permitsRecipient",
+      "label": "permits recipient",
+      "comment": "Relates a consent directive to an organization or person it lets receive the subject's information and take part in coordinating their care.",
+      "kind": "object",
+      "domain": "https://www.w3.org/ns/ucm#ConsentDirective",
+      "range": "https://www.w3.org/ns/ucm#Entity",
+      "superproperties": []
+    },
     "https://www.w3.org/ns/ucm#qualifiesForMembership": {
       "iri": "https://www.w3.org/ns/ucm#qualifiesForMembership",
       "term": "qualifiesForMembership",
@@ -950,6 +1070,26 @@
       "kind": "object",
       "domain": "https://www.w3.org/ns/ucm#Entity",
       "range": "https://www.w3.org/ns/ucm#MembershipCriteria",
+      "superproperties": []
+    },
+    "https://www.w3.org/ns/ucm#recordsConsentFrom": {
+      "iri": "https://www.w3.org/ns/ucm#recordsConsentFrom",
+      "term": "recordsConsentFrom",
+      "label": "records consent from",
+      "comment": "Relates a consent directive version to the interaction that produced it: the grant, renewal or amendment.",
+      "kind": "object",
+      "domain": "https://www.w3.org/ns/ucm#ConsentDirective",
+      "range": "https://www.w3.org/ns/ucm#ConsentInteraction",
+      "superproperties": []
+    },
+    "https://www.w3.org/ns/ucm#revokes": {
+      "iri": "https://www.w3.org/ns/ucm#revokes",
+      "term": "revokes",
+      "label": "revokes",
+      "comment": "Relates a revocation to the consent directive version it ends. The directive stops authorizing acts from the revocation's time; acts before it stay authorized.",
+      "kind": "object",
+      "domain": "https://www.w3.org/ns/ucm#ConsentInteraction",
+      "range": "https://www.w3.org/ns/ucm#ConsentDirective",
       "superproperties": []
     },
     "https://www.w3.org/ns/ucm#scopedBy": {
@@ -970,6 +1110,16 @@
       "kind": "object",
       "domain": "https://www.w3.org/ns/ucm#Statement",
       "range": "https://www.w3.org/ns/ucm#Participation",
+      "superproperties": []
+    },
+    "https://www.w3.org/ns/ucm#supersedes": {
+      "iri": "https://www.w3.org/ns/ucm#supersedes",
+      "term": "supersedes",
+      "label": "supersedes",
+      "comment": "Relates a consent directive version to the earlier version it replaces, through an amendment or renewal. The earlier version stops authorizing acts from the time of the interaction that produced the later one.",
+      "kind": "object",
+      "domain": "https://www.w3.org/ns/ucm#ConsentDirective",
+      "range": "https://www.w3.org/ns/ucm#ConsentDirective",
       "superproperties": []
     },
     "https://www.w3.org/ns/ucm#validDuring": {
@@ -1176,6 +1326,76 @@
           "label": "Suspended",
           "alt_labels": [],
           "definition": "The commitment is agreed but temporarily not binding.",
+          "broader": [],
+          "mappings": {}
+        }
+      ]
+    },
+    "https://www.w3.org/ns/ucm#ConsentInteractionType": {
+      "iri": "https://www.w3.org/ns/ucm#ConsentInteractionType",
+      "term": "ConsentInteractionType",
+      "label": "Consent Interaction Type",
+      "description": "What did this consent interaction do?",
+      "concepts": [
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentAmendment",
+          "term": "ConsentAmendment",
+          "label": "Amendment",
+          "alt_labels": [],
+          "definition": "Changed the terms of a directive, such as removing a recipient. The result is a new version that supersedes the earlier one.",
+          "broader": [],
+          "mappings": {}
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentGrant",
+          "term": "ConsentGrant",
+          "label": "Grant",
+          "alt_labels": [],
+          "definition": "Gave consent for the first time, producing a directive.",
+          "broader": [],
+          "mappings": {}
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentRenewal",
+          "term": "ConsentRenewal",
+          "label": "Renewal",
+          "alt_labels": [],
+          "definition": "Extended a directive's validity on the same terms. The result is a new version that supersedes the earlier one.",
+          "broader": [],
+          "mappings": {}
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentRevocation",
+          "term": "ConsentRevocation",
+          "label": "Revocation",
+          "alt_labels": [],
+          "definition": "Ended a directive from the revocation's time (ucm:revokes). Acts before it stay authorized.",
+          "broader": [],
+          "mappings": {}
+        }
+      ]
+    },
+    "https://www.w3.org/ns/ucm#ConsentScope": {
+      "iri": "https://www.w3.org/ns/ucm#ConsentScope",
+      "term": "ConsentScope",
+      "label": "Consent Scope",
+      "description": "Which kinds of sharing does this consent cover?",
+      "concepts": [
+        {
+          "iri": "https://www.w3.org/ns/ucm#CrossClientConsent",
+          "term": "CrossClientConsent",
+          "label": "Cross-client",
+          "alt_labels": [],
+          "definition": "The consent covers more than one person, or is given by one person for others: a household, a family, a parent and a minor, a guardian.",
+          "broader": [],
+          "mappings": {}
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#CrossProviderConsent",
+          "term": "CrossProviderConsent",
+          "label": "Cross-provider",
+          "alt_labels": [],
+          "definition": "The consent lets several providers share the subject's information and coordinate their care.",
           "broader": [],
           "mappings": {}
         }
@@ -1658,6 +1878,379 @@
       "sparql": []
     },
     {
+      "iri": "https://www.w3.org/ns/ucm#ConsentDirectiveShape",
+      "severity": "Violation",
+      "tier": null,
+      "message": null,
+      "target_classes": [
+        "https://www.w3.org/ns/ucm#ConsentDirective"
+      ],
+      "target_subjects_of": [],
+      "target_objects_of": [],
+      "node_kind": null,
+      "properties": [
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentDirective-subject",
+          "severity": "Violation",
+          "tier": "Definitional",
+          "message": "A consent directive names at least one subject, as a participation.",
+          "paths": [
+            "https://www.w3.org/ns/ucm#consentSubject"
+          ],
+          "inverse": false,
+          "min_count": 1,
+          "max_count": null,
+          "node_kind": "BlankNodeOrIRI",
+          "datatypes": [],
+          "classes": []
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentDirective-subjectType",
+          "severity": "Warning",
+          "tier": "Recommended",
+          "message": "Consent subject is not typed as ucm:Participation.",
+          "paths": [
+            "https://www.w3.org/ns/ucm#consentSubject"
+          ],
+          "inverse": false,
+          "min_count": null,
+          "max_count": null,
+          "node_kind": null,
+          "datatypes": [],
+          "classes": [
+            "https://www.w3.org/ns/ucm#Participation"
+          ]
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentDirective-information",
+          "severity": "Violation",
+          "tier": "Definitional",
+          "message": "A covered information category is a concept identified by IRI.",
+          "paths": [
+            "https://www.w3.org/ns/ucm#coversInformation"
+          ],
+          "inverse": false,
+          "min_count": null,
+          "max_count": null,
+          "node_kind": "IRI",
+          "datatypes": [],
+          "classes": []
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentDirective-scope",
+          "severity": "Violation",
+          "tier": "Definitional",
+          "message": "A consent scope is a concept identified by IRI.",
+          "paths": [
+            "https://www.w3.org/ns/ucm#hasConsentScope"
+          ],
+          "inverse": false,
+          "min_count": null,
+          "max_count": null,
+          "node_kind": "IRI",
+          "datatypes": [],
+          "classes": []
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentDirective-purpose",
+          "severity": "Violation",
+          "tier": "Definitional",
+          "message": "A permitted purpose is a concept identified by IRI.",
+          "paths": [
+            "https://www.w3.org/ns/ucm#permitsPurpose"
+          ],
+          "inverse": false,
+          "min_count": null,
+          "max_count": null,
+          "node_kind": "IRI",
+          "datatypes": [],
+          "classes": []
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentDirective-recipient",
+          "severity": "Warning",
+          "tier": "Recommended",
+          "message": "Consent directive names no recipient, so it permits no sharing.",
+          "paths": [
+            "https://www.w3.org/ns/ucm#permitsRecipient"
+          ],
+          "inverse": false,
+          "min_count": 1,
+          "max_count": null,
+          "node_kind": null,
+          "datatypes": [],
+          "classes": []
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentDirective-recipientKind",
+          "severity": "Violation",
+          "tier": "Definitional",
+          "message": "A permitted recipient is an entity, not a literal.",
+          "paths": [
+            "https://www.w3.org/ns/ucm#permitsRecipient"
+          ],
+          "inverse": false,
+          "min_count": null,
+          "max_count": null,
+          "node_kind": "BlankNodeOrIRI",
+          "datatypes": [],
+          "classes": []
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentDirective-interaction",
+          "severity": "Violation",
+          "tier": "Definitional",
+          "message": "A consent directive version comes from exactly one consent interaction.",
+          "paths": [
+            "https://www.w3.org/ns/ucm#recordsConsentFrom"
+          ],
+          "inverse": false,
+          "min_count": 1,
+          "max_count": 1,
+          "node_kind": "BlankNodeOrIRI",
+          "datatypes": [],
+          "classes": []
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentDirective-interactionType",
+          "severity": "Warning",
+          "tier": "Recommended",
+          "message": "The interaction a directive comes from is not typed as ucm:ConsentInteraction.",
+          "paths": [
+            "https://www.w3.org/ns/ucm#recordsConsentFrom"
+          ],
+          "inverse": false,
+          "min_count": null,
+          "max_count": null,
+          "node_kind": null,
+          "datatypes": [],
+          "classes": [
+            "https://www.w3.org/ns/ucm#ConsentInteraction"
+          ]
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentDirective-supersedesType",
+          "severity": "Warning",
+          "tier": "Recommended",
+          "message": "A superseded version is not typed as ucm:ConsentDirective.",
+          "paths": [
+            "https://www.w3.org/ns/ucm#supersedes"
+          ],
+          "inverse": false,
+          "min_count": null,
+          "max_count": null,
+          "node_kind": null,
+          "datatypes": [],
+          "classes": [
+            "https://www.w3.org/ns/ucm#ConsentDirective"
+          ]
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentDirective-validity",
+          "severity": "Warning",
+          "tier": "Recommended",
+          "message": "Consent directive has no validity period: with no end, only a revocation can stop it.",
+          "paths": [
+            "https://www.w3.org/ns/ucm#validDuring"
+          ],
+          "inverse": false,
+          "min_count": 1,
+          "max_count": null,
+          "node_kind": null,
+          "datatypes": [],
+          "classes": []
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentDirective-validitySingle",
+          "severity": "Violation",
+          "tier": "Definitional",
+          "message": "A consent directive version has at most one validity period.",
+          "paths": [
+            "https://www.w3.org/ns/ucm#validDuring"
+          ],
+          "inverse": false,
+          "min_count": null,
+          "max_count": 1,
+          "node_kind": null,
+          "datatypes": [],
+          "classes": []
+        }
+      ],
+      "sparql": []
+    },
+    {
+      "iri": "https://www.w3.org/ns/ucm#ConsentEndedBeforeUseShape",
+      "severity": "Warning",
+      "tier": "Recommended",
+      "message": null,
+      "target_classes": [],
+      "target_subjects_of": [
+        "https://www.w3.org/ns/ucm#authorizedByConsent"
+      ],
+      "target_objects_of": [],
+      "node_kind": null,
+      "properties": [],
+      "sparql": [
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentEndedBeforeUseShape",
+          "severity": "Warning",
+          "tier": "Recommended",
+          "message": "Act relies on a consent version that was revoked or superseded before the act.",
+          "select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this ?value WHERE {\n                $this ucm:authorizedByConsent ?value ;\n                      ucm:occursDuring/((time:hasBeginning/(time:inXSDDateTimeStamp|time:inXSDDateTime))|time:inXSDDateTimeStamp|time:inXSDDateTime) ?t .\n                { ?ending ucm:revokes ?value }\n                UNION\n                { ?later ucm:supersedes ?value ; ucm:recordsConsentFrom ?ending }\n                ?ending ucm:occursDuring/((time:hasBeginning/(time:inXSDDateTimeStamp|time:inXSDDateTime))|time:inXSDDateTimeStamp|time:inXSDDateTime) ?ended .\n                FILTER (xsd:dateTime(STR(?ended)) <= xsd:dateTime(STR(?t)))\n            }"
+        }
+      ]
+    },
+    {
+      "iri": "https://www.w3.org/ns/ucm#ConsentGrantorShape",
+      "severity": "Warning",
+      "tier": "Recommended",
+      "message": null,
+      "target_classes": [
+        "https://www.w3.org/ns/ucm#ConsentInteraction"
+      ],
+      "target_subjects_of": [],
+      "target_objects_of": [],
+      "node_kind": null,
+      "properties": [],
+      "sparql": [
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentGrantorShape",
+          "severity": "Warning",
+          "tier": "Recommended",
+          "message": "Grant, renewal or amendment has no participant in a consent grantor role.",
+          "select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this WHERE {\n                $this ucm:hasConsentInteractionType/(skos:exactMatch|^skos:exactMatch)* ?type .\n                FILTER (?type IN (ucm:ConsentGrant, ucm:ConsentRenewal, ucm:ConsentAmendment))\n                FILTER NOT EXISTS {\n                    { ?p ucm:occursWithin $this } UNION { $this ucm:hasParticipant ?p }\n                    ?p ucm:assumesRole/a/rdfs:subClassOf* ucm:ConsentGrantorRole .\n                }\n            }"
+        }
+      ]
+    },
+    {
+      "iri": "https://www.w3.org/ns/ucm#ConsentInForceShape",
+      "severity": "Warning",
+      "tier": "Recommended",
+      "message": null,
+      "target_classes": [],
+      "target_subjects_of": [
+        "https://www.w3.org/ns/ucm#authorizedByConsent"
+      ],
+      "target_objects_of": [],
+      "node_kind": null,
+      "properties": [],
+      "sparql": [
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentInForceShape",
+          "severity": "Warning",
+          "tier": "Recommended",
+          "message": "Act falls outside the validity period of the consent version it cites.",
+          "select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this ?value WHERE {\n                $this ucm:authorizedByConsent ?value ;\n                      ucm:occursDuring/((time:hasBeginning/(time:inXSDDateTimeStamp|time:inXSDDateTime))|time:inXSDDateTimeStamp|time:inXSDDateTime) ?t .\n                ?value ucm:validDuring ?validity .\n                OPTIONAL { ?validity time:hasBeginning/(time:inXSDDateTimeStamp|time:inXSDDateTime) ?b }\n                OPTIONAL { ?validity time:hasEnd/(time:inXSDDateTimeStamp|time:inXSDDateTime) ?e }\n                FILTER ((BOUND(?b) && xsd:dateTime(STR(?t)) < xsd:dateTime(STR(?b)))\n                     || (BOUND(?e) && xsd:dateTime(STR(?t)) > xsd:dateTime(STR(?e))))\n            }"
+        }
+      ]
+    },
+    {
+      "iri": "https://www.w3.org/ns/ucm#ConsentInteractionShape",
+      "severity": "Violation",
+      "tier": null,
+      "message": null,
+      "target_classes": [
+        "https://www.w3.org/ns/ucm#ConsentInteraction"
+      ],
+      "target_subjects_of": [],
+      "target_objects_of": [],
+      "node_kind": null,
+      "properties": [
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentInteraction-type",
+          "severity": "Violation",
+          "tier": "Definitional",
+          "message": "A consent interaction is exactly one of grant, renewal, amendment or revocation, identified by IRI.",
+          "paths": [
+            "https://www.w3.org/ns/ucm#hasConsentInteractionType"
+          ],
+          "inverse": false,
+          "min_count": 1,
+          "max_count": 1,
+          "node_kind": "IRI",
+          "datatypes": [],
+          "classes": []
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentInteraction-time",
+          "severity": "Warning",
+          "tier": "Recommended",
+          "message": "Consent interaction has no time, so acts cannot be judged as of it.",
+          "paths": [
+            "https://www.w3.org/ns/ucm#occursDuring"
+          ],
+          "inverse": false,
+          "min_count": 1,
+          "max_count": null,
+          "node_kind": null,
+          "datatypes": [],
+          "classes": []
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentInteraction-revokesType",
+          "severity": "Warning",
+          "tier": "Recommended",
+          "message": "A revoked version is not typed as ucm:ConsentDirective.",
+          "paths": [
+            "https://www.w3.org/ns/ucm#revokes"
+          ],
+          "inverse": false,
+          "min_count": null,
+          "max_count": null,
+          "node_kind": null,
+          "datatypes": [],
+          "classes": [
+            "https://www.w3.org/ns/ucm#ConsentDirective"
+          ]
+        }
+      ],
+      "sparql": []
+    },
+    {
+      "iri": "https://www.w3.org/ns/ucm#ConsentInteractionType-anchored",
+      "severity": "Warning",
+      "tier": "Recommended",
+      "message": null,
+      "target_classes": [],
+      "target_subjects_of": [
+        "https://www.w3.org/ns/ucm#hasConsentInteractionType"
+      ],
+      "target_objects_of": [],
+      "node_kind": null,
+      "properties": [],
+      "sparql": [
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentInteractionType-anchored",
+          "severity": "Warning",
+          "tier": "Recommended",
+          "message": "Consent interaction type is neither in ucm:ConsentInteractionType nor SKOS-mapped to a concept that is.",
+          "select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this ?value WHERE {\n                $this ucm:hasConsentInteractionType ?value .\n                FILTER NOT EXISTS { ?value skos:inScheme ucm:ConsentInteractionType }\n                FILTER NOT EXISTS {\n                    ?value (skos:exactMatch|skos:closeMatch|skos:broadMatch|skos:narrowMatch)/skos:inScheme\n                           ucm:ConsentInteractionType\n                }\n            }"
+        }
+      ]
+    },
+    {
+      "iri": "https://www.w3.org/ns/ucm#ConsentScope-anchored",
+      "severity": "Warning",
+      "tier": "Recommended",
+      "message": null,
+      "target_classes": [],
+      "target_subjects_of": [
+        "https://www.w3.org/ns/ucm#hasConsentScope"
+      ],
+      "target_objects_of": [],
+      "node_kind": null,
+      "properties": [],
+      "sparql": [
+        {
+          "iri": "https://www.w3.org/ns/ucm#ConsentScope-anchored",
+          "severity": "Warning",
+          "tier": "Recommended",
+          "message": "Consent scope is neither in ucm:ConsentScope nor SKOS-mapped to a concept that is.",
+          "select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this ?value WHERE {\n                $this ucm:hasConsentScope ?value .\n                FILTER NOT EXISTS { ?value skos:inScheme ucm:ConsentScope }\n                FILTER NOT EXISTS {\n                    ?value (skos:exactMatch|skos:closeMatch|skos:broadMatch|skos:narrowMatch)/skos:inScheme\n                           ucm:ConsentScope\n                }\n            }"
+        }
+      ]
+    },
+    {
       "iri": "https://www.w3.org/ns/ucm#ContextArtifactShape",
       "severity": "Violation",
       "tier": null,
@@ -1753,6 +2346,28 @@
           "tier": "Recommended",
           "message": "Handshake reports services delivered for a request that was declined, withdrawn or expired.",
           "select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            SELECT $this ?value WHERE {\n                $this ucm:hasHandshakeFulfillment ?value .\n                FILTER NOT EXISTS { ?value (skos:exactMatch|^skos:exactMatch)* ucm:FulfillmentNotStarted }\n                $this ucm:negotiates+ ?request .\n                ?request ucm:hasReferralDisposition|ucm:hasLifecycleState ?state .\n                ?state (skos:exactMatch|^skos:exactMatch)* ?ended .\n                FILTER (?ended IN (ucm:ReferralDeclined, ucm:ReferralWithdrawn, ucm:ReferralExpired))\n            }"
+        }
+      ]
+    },
+    {
+      "iri": "https://www.w3.org/ns/ucm#GrantorIsSubjectOrProxyShape",
+      "severity": "Warning",
+      "tier": "Recommended",
+      "message": null,
+      "target_classes": [
+        "https://www.w3.org/ns/ucm#ConsentDirective"
+      ],
+      "target_subjects_of": [],
+      "target_objects_of": [],
+      "node_kind": null,
+      "properties": [],
+      "sparql": [
+        {
+          "iri": "https://www.w3.org/ns/ucm#GrantorIsSubjectOrProxyShape",
+          "severity": "Warning",
+          "tier": "Recommended",
+          "message": "A grantor is neither a subject of the directive nor a proxy acting for one.",
+          "select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this ?value WHERE {\n                $this ucm:recordsConsentFrom ?i .\n                { ?p ucm:occursWithin ?i } UNION { ?i ucm:hasParticipant ?p }\n                ?p ucm:assumesRole/a/rdfs:subClassOf* ucm:ConsentGrantorRole ;\n                   ucm:participatingEntity ?value .\n                FILTER NOT EXISTS { $this ucm:consentSubject/ucm:participatingEntity ?value }\n                FILTER NOT EXISTS {\n                    ?p ucm:consentOnBehalfOf ?s .\n                    $this ucm:consentSubject/ucm:participatingEntity ?s .\n                }\n            }"
         }
       ]
     },
@@ -2027,6 +2642,28 @@
       "sparql": []
     },
     {
+      "iri": "https://www.w3.org/ns/ucm#OnBehalfOfProxyShape",
+      "severity": "Warning",
+      "tier": "Recommended",
+      "message": null,
+      "target_classes": [],
+      "target_subjects_of": [
+        "https://www.w3.org/ns/ucm#consentOnBehalfOf"
+      ],
+      "target_objects_of": [],
+      "node_kind": null,
+      "properties": [],
+      "sparql": [
+        {
+          "iri": "https://www.w3.org/ns/ucm#OnBehalfOfProxyShape",
+          "severity": "Warning",
+          "tier": "Recommended",
+          "message": "Participation acts on someone's behalf but does not hold a consent proxy role.",
+          "select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this WHERE {\n                FILTER NOT EXISTS { $this ucm:assumesRole/a/rdfs:subClassOf* ucm:ConsentProxyRole }\n            }"
+        }
+      ]
+    },
+    {
       "iri": "https://www.w3.org/ns/ucm#ParticipationEntityConsistencyShape",
       "severity": "Violation",
       "tier": "Definitional",
@@ -2267,6 +2904,28 @@
       ]
     },
     {
+      "iri": "https://www.w3.org/ns/ucm#ProxyAuthorityEndedShape",
+      "severity": "Warning",
+      "tier": "Recommended",
+      "message": null,
+      "target_classes": [],
+      "target_subjects_of": [
+        "https://www.w3.org/ns/ucm#authorizedByConsent"
+      ],
+      "target_objects_of": [],
+      "node_kind": null,
+      "properties": [],
+      "sparql": [
+        {
+          "iri": "https://www.w3.org/ns/ucm#ProxyAuthorityEndedShape",
+          "severity": "Warning",
+          "tier": "Recommended",
+          "message": "Act concerns a person whose consent came from a proxy whose authority ended before the act.",
+          "select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this ?value WHERE {\n                $this ucm:authorizedByConsent ?value ;\n                      ucm:occursDuring/((time:hasBeginning/(time:inXSDDateTimeStamp|time:inXSDDateTime))|time:inXSDDateTimeStamp|time:inXSDDateTime) ?t .\n                { ?ap ucm:occursWithin $this } UNION { $this ucm:hasParticipant ?ap }\n                ?ap ucm:participatingEntity ?person .\n                ?value ucm:consentSubject/ucm:participatingEntity ?person ;\n                       ucm:recordsConsentFrom ?i .\n                ?proxy ucm:occursWithin ?i ;\n                       ucm:consentOnBehalfOf ?person ;\n                       ucm:validTo ?end .\n                FILTER (xsd:dateTime(STR(?end)) < xsd:dateTime(STR(?t)))\n                # still covered if the person also granted for themselves ...\n                FILTER NOT EXISTS {\n                    ?self ucm:occursWithin ?i ;\n                          ucm:participatingEntity ?person ;\n                          ucm:assumesRole/a/rdfs:subClassOf* ucm:ConsentGrantorRole .\n                    FILTER NOT EXISTS { ?self ucm:consentOnBehalfOf ?anyone }\n                }\n                # ... or another proxy for them was still valid at the act's time\n                FILTER NOT EXISTS {\n                    ?other ucm:occursWithin ?i ;\n                           ucm:consentOnBehalfOf ?person .\n                    FILTER NOT EXISTS {\n                        ?other ucm:validTo ?otherEnd .\n                        FILTER (xsd:dateTime(STR(?otherEnd)) < xsd:dateTime(STR(?t)))\n                    }\n                }\n            }"
+        }
+      ]
+    },
+    {
       "iri": "https://www.w3.org/ns/ucm#ReferralDisposition-anchored",
       "severity": "Warning",
       "tier": "Recommended",
@@ -2317,6 +2976,35 @@
         }
       ],
       "sparql": []
+    },
+    {
+      "iri": "https://www.w3.org/ns/ucm#RevocationShape",
+      "severity": "Warning",
+      "tier": "Recommended",
+      "message": null,
+      "target_classes": [
+        "https://www.w3.org/ns/ucm#ConsentInteraction"
+      ],
+      "target_subjects_of": [],
+      "target_objects_of": [],
+      "node_kind": null,
+      "properties": [],
+      "sparql": [
+        {
+          "iri": "https://www.w3.org/ns/ucm#RevocationShape",
+          "severity": "Warning",
+          "tier": "Recommended",
+          "message": "Interaction revokes a consent directive but is not typed as a revocation.",
+          "select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this ?value WHERE {\n                $this ucm:revokes ?value .\n                FILTER NOT EXISTS {\n                    $this ucm:hasConsentInteractionType/(skos:exactMatch|^skos:exactMatch)* ucm:ConsentRevocation\n                }\n            }"
+        },
+        {
+          "iri": "https://www.w3.org/ns/ucm#RevocationShape",
+          "severity": "Warning",
+          "tier": "Recommended",
+          "message": "Revocation names no consent directive that it revokes.",
+          "select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this WHERE {\n                $this ucm:hasConsentInteractionType/(skos:exactMatch|^skos:exactMatch)* ucm:ConsentRevocation .\n                FILTER NOT EXISTS { $this ucm:revokes ?d }\n            }"
+        }
+      ]
     },
     {
       "iri": "https://www.w3.org/ns/ucm#StatementShape",
@@ -2399,6 +3087,28 @@
         }
       ],
       "sparql": []
+    },
+    {
+      "iri": "https://www.w3.org/ns/ucm#SupersedesAcyclicShape",
+      "severity": "Violation",
+      "tier": "Definitional",
+      "message": null,
+      "target_classes": [],
+      "target_subjects_of": [
+        "https://www.w3.org/ns/ucm#supersedes"
+      ],
+      "target_objects_of": [],
+      "node_kind": null,
+      "properties": [],
+      "sparql": [
+        {
+          "iri": "https://www.w3.org/ns/ucm#SupersedesAcyclicShape",
+          "severity": "Violation",
+          "tier": "Definitional",
+          "message": "Consent directive supersedes itself through a chain of versions.",
+          "select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this WHERE {\n                $this ucm:supersedes+ $this .\n            }"
+        }
+      ]
     },
     {
       "iri": "https://www.w3.org/ns/ucm#TemporalEntityShape",

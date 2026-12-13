@@ -11,14 +11,29 @@
 #   roles          keep participations whose assumed role is one of these
 #   exclude-roles  drop participations whose assumed role is one of these
 #   each           build one backbone element per item from nested field specs
-#   transform      direct | reference | code | concept-coding | class-coding | role-coding
+#   via            forward hops taken before inverse (a node's consent
+#                  interaction, then the participations within it); one-way
+#   transform      direct | reference | code | concept-coding | class-coding | role-coding | iri
 #   map / default  concept term → FHIR code, for transform: code
+#   system         for transform: code, write a CodeableConcept in this system
+#   coding         for transform: concept-coding, write a bare Coding
+#   resource-types for transform: reference, the FHIR types allowed; others warn
+#   when           constant sub-elements of an each element (data.meaning);
+#                  the reverse direction reads only elements that match
+#   marker         names a field that shares a FHIR element with another (target#a,
+#                  target#b); the written value carries it, so the reverse direction
+#                  can tell which field wrote it
+#   required       the FHIR element is 1..* in R4: warn when UCM has no value
+#   one-way        never read back (a projection another field already carries)
 #                  (concept-coding writes the UCM concept itself as a
 #                  CodeableConcept in the code-system; an adopter's own
 #                  concept keeps its IRI in the node-iri extension)
 #   single / list  cardinality of the FHIR element (default: single, each: list)
+# A key may end in #tag so several fields fill one repeating element
+# (securityLabel#sensitivity, securityLabel#confidentiality).
 # Collected nodes are tagged with the node-iri extension so the reverse
-# direction can rebuild them (single-hop paths only; chains are one-way).
+# direction can rebuild them (paths of one or two hops; longer chains and
+# via paths are one-way).
 
 fhir-version: 4.0.1
 code-system: https://www.w3.org/ns/ucm#
@@ -126,3 +141,34 @@ resources:
 
   HousingStatement: *observation
   SocialCareStatement: *observation
+
+  # FHIR R4 Provenance for a consent interaction: who granted, renewed,
+  # amended or revoked a directive, and when. Provenance.target is the
+  # version the interaction produced (the inverse of recordsConsentFrom) or
+  # the version it revoked (revokes). Agents are the grantor and proxy
+  # participations; the consent subject is not an agent of the act.
+  #
+  # Consent directives themselves are not exported as FHIR Consent yet: R4
+  # requires Consent.status, and in the minimal consent model status is
+  # derived as of a time (validity period, revocation, supersession), which
+  # the adapter cannot compute. Targets therefore carry the directive's IRI
+  # as an identifier.
+  ConsentInteraction:
+    resource: Provenance
+    fields:
+      target#recorded:
+        {inverse: recordsConsentFrom, class: ConsentDirective, transform: reference,
+         resource-types: [Consent], list: true}
+      target#revoked:
+        {property: revokes, transform: reference, resource-types: [Consent], list: true, marker: revoked}
+      recorded: {property: [occursDuring, "time:inXSDDateTimeStamp"], required: true}
+      activity: {property: hasConsentInteractionType, transform: concept-coding}
+      agent:
+        inverse: occursWithin
+        class: Participation
+        roles: [ConsentGrantorRole]
+        required: true
+        each:
+          role: {property: assumesRole, transform: role-coding, list: true}
+          who: {property: participatingEntity, transform: reference}
+          onBehalfOf: {property: consentOnBehalfOf, transform: reference}

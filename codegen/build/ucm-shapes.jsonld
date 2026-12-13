@@ -9,7 +9,11 @@
     "skos": "http://www.w3.org/2004/02/skos/core#",
     "sh": "http://www.w3.org/ns/shacl#",
     "time": "http://www.w3.org/2006/time#",
-    "dcterms": "http://purl.org/dc/terms/"
+    "dcterms": "http://purl.org/dc/terms/",
+    "dcam": "http://purl.org/dc/dcam/",
+    "dpv": "https://w3id.org/dpv#",
+    "pd": "https://w3id.org/dpv/pd#",
+    "legal-eu": "https://w3id.org/dpv/legal/eu#"
   },
   "@graph": [
     {
@@ -107,7 +111,7 @@
         "sh:NodeShape"
       ],
       "sh:property": {
-        "@id": "_:c14n13"
+        "@id": "_:c14n20"
       },
       "sh:targetSubjectsOf": {
         "@id": "ucm:acceptsRequest"
@@ -133,7 +137,7 @@
         "sh:NodeShape"
       ],
       "sh:property": {
-        "@id": "_:c14n17"
+        "@id": "_:c14n24"
       },
       "sh:targetSubjectsOf": {
         "@id": "ucm:affiliatedWith"
@@ -162,7 +166,7 @@
         "@id": "sh:Warning"
       },
       "sh:sparql": {
-        "@id": "_:c14n22"
+        "@id": "_:c14n32"
       },
       "sh:targetSubjectsOf": {
         "@id": "ucm:hasClosureReason"
@@ -181,7 +185,7 @@
         "@id": "sh:Warning"
       },
       "sh:sparql": {
-        "@id": "_:c14n20"
+        "@id": "_:c14n28"
       },
       "sh:targetSubjectsOf": {
         "@id": "ucm:hasClosureReason"
@@ -237,7 +241,7 @@
         "@id": "sh:Warning"
       },
       "sh:sparql": {
-        "@id": "_:c14n16"
+        "@id": "_:c14n23"
       },
       "sh:targetSubjectsOf": {
         "@id": "ucm:hasCommitmentStatus"
@@ -284,13 +288,501 @@
       }
     },
     {
+      "@id": "ucm:ConsentDirective-information",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:PropertyShape"
+      ],
+      "sh:message": "A covered information category is a concept identified by IRI.",
+      "sh:nodeKind": {
+        "@id": "sh:IRI"
+      },
+      "sh:path": {
+        "@id": "ucm:coversInformation"
+      },
+      "sh:severity": {
+        "@id": "sh:Violation"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Definitional"
+      }
+    },
+    {
+      "@id": "ucm:ConsentDirective-interaction",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:PropertyShape"
+      ],
+      "sh:maxCount": {
+        "@type": "xsd:integer",
+        "@value": "1"
+      },
+      "sh:message": "A consent directive version comes from exactly one consent interaction.",
+      "sh:minCount": {
+        "@type": "xsd:integer",
+        "@value": "1"
+      },
+      "sh:nodeKind": {
+        "@id": "sh:BlankNodeOrIRI"
+      },
+      "sh:path": {
+        "@id": "ucm:recordsConsentFrom"
+      },
+      "sh:severity": {
+        "@id": "sh:Violation"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Definitional"
+      }
+    },
+    {
+      "@id": "ucm:ConsentDirective-interactionType",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:PropertyShape"
+      ],
+      "sh:class": {
+        "@id": "ucm:ConsentInteraction"
+      },
+      "sh:message": "The interaction a directive comes from is not typed as ucm:ConsentInteraction.",
+      "sh:path": {
+        "@id": "ucm:recordsConsentFrom"
+      },
+      "sh:severity": {
+        "@id": "sh:Warning"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Recommended"
+      }
+    },
+    {
+      "@id": "ucm:ConsentDirective-purpose",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:PropertyShape"
+      ],
+      "sh:message": "A permitted purpose is a concept identified by IRI.",
+      "sh:nodeKind": {
+        "@id": "sh:IRI"
+      },
+      "sh:path": {
+        "@id": "ucm:permitsPurpose"
+      },
+      "sh:severity": {
+        "@id": "sh:Violation"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Definitional"
+      }
+    },
+    {
+      "@id": "ucm:ConsentDirective-recipient",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:PropertyShape"
+      ],
+      "sh:message": "Consent directive names no recipient, so it permits no sharing.",
+      "sh:minCount": {
+        "@type": "xsd:integer",
+        "@value": "1"
+      },
+      "sh:path": {
+        "@id": "ucm:permitsRecipient"
+      },
+      "sh:severity": {
+        "@id": "sh:Warning"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Recommended"
+      }
+    },
+    {
+      "@id": "ucm:ConsentDirective-recipientKind",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:PropertyShape"
+      ],
+      "sh:message": "A permitted recipient is an entity, not a literal.",
+      "sh:nodeKind": {
+        "@id": "sh:BlankNodeOrIRI"
+      },
+      "sh:path": {
+        "@id": "ucm:permitsRecipient"
+      },
+      "sh:severity": {
+        "@id": "sh:Violation"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Definitional"
+      }
+    },
+    {
+      "@id": "ucm:ConsentDirective-scope",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:PropertyShape"
+      ],
+      "sh:message": "A consent scope is a concept identified by IRI.",
+      "sh:nodeKind": {
+        "@id": "sh:IRI"
+      },
+      "sh:path": {
+        "@id": "ucm:hasConsentScope"
+      },
+      "sh:severity": {
+        "@id": "sh:Violation"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Definitional"
+      }
+    },
+    {
+      "@id": "ucm:ConsentDirective-subject",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:PropertyShape"
+      ],
+      "sh:message": "A consent directive names at least one subject, as a participation.",
+      "sh:minCount": {
+        "@type": "xsd:integer",
+        "@value": "1"
+      },
+      "sh:nodeKind": {
+        "@id": "sh:BlankNodeOrIRI"
+      },
+      "sh:path": {
+        "@id": "ucm:consentSubject"
+      },
+      "sh:severity": {
+        "@id": "sh:Violation"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Definitional"
+      }
+    },
+    {
+      "@id": "ucm:ConsentDirective-subjectType",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:PropertyShape"
+      ],
+      "sh:class": {
+        "@id": "ucm:Participation"
+      },
+      "sh:message": "Consent subject is not typed as ucm:Participation.",
+      "sh:path": {
+        "@id": "ucm:consentSubject"
+      },
+      "sh:severity": {
+        "@id": "sh:Warning"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Recommended"
+      }
+    },
+    {
+      "@id": "ucm:ConsentDirective-supersedesType",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:PropertyShape"
+      ],
+      "sh:class": {
+        "@id": "ucm:ConsentDirective"
+      },
+      "sh:message": "A superseded version is not typed as ucm:ConsentDirective.",
+      "sh:path": {
+        "@id": "ucm:supersedes"
+      },
+      "sh:severity": {
+        "@id": "sh:Warning"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Recommended"
+      }
+    },
+    {
+      "@id": "ucm:ConsentDirective-validity",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:PropertyShape"
+      ],
+      "sh:message": "Consent directive has no validity period: with no end, only a revocation can stop it.",
+      "sh:minCount": {
+        "@type": "xsd:integer",
+        "@value": "1"
+      },
+      "sh:path": {
+        "@id": "ucm:validDuring"
+      },
+      "sh:severity": {
+        "@id": "sh:Warning"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Recommended"
+      }
+    },
+    {
+      "@id": "ucm:ConsentDirective-validitySingle",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:PropertyShape"
+      ],
+      "sh:maxCount": {
+        "@type": "xsd:integer",
+        "@value": "1"
+      },
+      "sh:message": "A consent directive version has at most one validity period.",
+      "sh:path": {
+        "@id": "ucm:validDuring"
+      },
+      "sh:severity": {
+        "@id": "sh:Violation"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Definitional"
+      }
+    },
+    {
+      "@id": "ucm:ConsentDirectiveShape",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:NodeShape"
+      ],
+      "sh:property": [
+        {
+          "@id": "ucm:ConsentDirective-information"
+        },
+        {
+          "@id": "ucm:ConsentDirective-interaction"
+        },
+        {
+          "@id": "ucm:ConsentDirective-interactionType"
+        },
+        {
+          "@id": "ucm:ConsentDirective-purpose"
+        },
+        {
+          "@id": "ucm:ConsentDirective-recipient"
+        },
+        {
+          "@id": "ucm:ConsentDirective-recipientKind"
+        },
+        {
+          "@id": "ucm:ConsentDirective-scope"
+        },
+        {
+          "@id": "ucm:ConsentDirective-subject"
+        },
+        {
+          "@id": "ucm:ConsentDirective-subjectType"
+        },
+        {
+          "@id": "ucm:ConsentDirective-supersedesType"
+        },
+        {
+          "@id": "ucm:ConsentDirective-validity"
+        },
+        {
+          "@id": "ucm:ConsentDirective-validitySingle"
+        }
+      ],
+      "sh:targetClass": {
+        "@id": "ucm:ConsentDirective"
+      }
+    },
+    {
+      "@id": "ucm:ConsentEndedBeforeUseShape",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:NodeShape"
+      ],
+      "sh:severity": {
+        "@id": "sh:Warning"
+      },
+      "sh:sparql": {
+        "@id": "_:c14n33"
+      },
+      "sh:targetSubjectsOf": {
+        "@id": "ucm:authorizedByConsent"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Recommended"
+      }
+    },
+    {
+      "@id": "ucm:ConsentGrantorShape",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:NodeShape"
+      ],
+      "sh:severity": {
+        "@id": "sh:Warning"
+      },
+      "sh:sparql": {
+        "@id": "_:c14n7"
+      },
+      "sh:targetClass": {
+        "@id": "ucm:ConsentInteraction"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Recommended"
+      }
+    },
+    {
+      "@id": "ucm:ConsentInForceShape",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:NodeShape"
+      ],
+      "sh:severity": {
+        "@id": "sh:Warning"
+      },
+      "sh:sparql": {
+        "@id": "_:c14n5"
+      },
+      "sh:targetSubjectsOf": {
+        "@id": "ucm:authorizedByConsent"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Recommended"
+      }
+    },
+    {
+      "@id": "ucm:ConsentInteraction-revokesType",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:PropertyShape"
+      ],
+      "sh:class": {
+        "@id": "ucm:ConsentDirective"
+      },
+      "sh:message": "A revoked version is not typed as ucm:ConsentDirective.",
+      "sh:path": {
+        "@id": "ucm:revokes"
+      },
+      "sh:severity": {
+        "@id": "sh:Warning"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Recommended"
+      }
+    },
+    {
+      "@id": "ucm:ConsentInteraction-time",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:PropertyShape"
+      ],
+      "sh:message": "Consent interaction has no time, so acts cannot be judged as of it.",
+      "sh:minCount": {
+        "@type": "xsd:integer",
+        "@value": "1"
+      },
+      "sh:path": {
+        "@id": "ucm:occursDuring"
+      },
+      "sh:severity": {
+        "@id": "sh:Warning"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Recommended"
+      }
+    },
+    {
+      "@id": "ucm:ConsentInteraction-type",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:PropertyShape"
+      ],
+      "sh:maxCount": {
+        "@type": "xsd:integer",
+        "@value": "1"
+      },
+      "sh:message": "A consent interaction is exactly one of grant, renewal, amendment or revocation, identified by IRI.",
+      "sh:minCount": {
+        "@type": "xsd:integer",
+        "@value": "1"
+      },
+      "sh:nodeKind": {
+        "@id": "sh:IRI"
+      },
+      "sh:path": {
+        "@id": "ucm:hasConsentInteractionType"
+      },
+      "sh:severity": {
+        "@id": "sh:Violation"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Definitional"
+      }
+    },
+    {
+      "@id": "ucm:ConsentInteractionShape",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:NodeShape"
+      ],
+      "sh:property": [
+        {
+          "@id": "ucm:ConsentInteraction-revokesType"
+        },
+        {
+          "@id": "ucm:ConsentInteraction-time"
+        },
+        {
+          "@id": "ucm:ConsentInteraction-type"
+        }
+      ],
+      "sh:targetClass": {
+        "@id": "ucm:ConsentInteraction"
+      }
+    },
+    {
+      "@id": "ucm:ConsentInteractionType-anchored",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:NodeShape"
+      ],
+      "sh:severity": {
+        "@id": "sh:Warning"
+      },
+      "sh:sparql": {
+        "@id": "_:c14n14"
+      },
+      "sh:targetSubjectsOf": {
+        "@id": "ucm:hasConsentInteractionType"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Recommended"
+      }
+    },
+    {
+      "@id": "ucm:ConsentScope-anchored",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:NodeShape"
+      ],
+      "sh:severity": {
+        "@id": "sh:Warning"
+      },
+      "sh:sparql": {
+        "@id": "_:c14n8"
+      },
+      "sh:targetSubjectsOf": {
+        "@id": "ucm:hasConsentScope"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Recommended"
+      }
+    },
+    {
       "@id": "ucm:ContextArtifactShape",
       "@type": [
         "owl:NamedIndividual",
         "sh:NodeShape"
       ],
       "sh:property": {
-        "@id": "_:c14n21"
+        "@id": "_:c14n29"
       },
       "sh:targetSubjectsOf": {
         "@id": "ucm:definedByArtifact"
@@ -306,7 +798,7 @@
         "@id": "sh:Warning"
       },
       "sh:sparql": {
-        "@id": "_:c14n23"
+        "@id": "_:c14n34"
       },
       "sh:targetClass": [
         {
@@ -345,7 +837,7 @@
         "@id": "sh:Warning"
       },
       "sh:sparql": {
-        "@id": "_:c14n10"
+        "@id": "_:c14n17"
       },
       "sh:targetClass": {
         "@id": "ucm:Participation"
@@ -374,6 +866,25 @@
       }
     },
     {
+      "@id": "ucm:GrantorIsSubjectOrProxyShape",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:NodeShape"
+      ],
+      "sh:severity": {
+        "@id": "sh:Warning"
+      },
+      "sh:sparql": {
+        "@id": "_:c14n3"
+      },
+      "sh:targetClass": {
+        "@id": "ucm:ConsentDirective"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Recommended"
+      }
+    },
+    {
       "@id": "ucm:HandoffStatus-anchored",
       "@type": [
         "owl:NamedIndividual",
@@ -383,7 +894,7 @@
         "@id": "sh:Warning"
       },
       "sh:sparql": {
-        "@id": "_:c14n25"
+        "@id": "_:c14n36"
       },
       "sh:targetSubjectsOf": {
         "@id": "ucm:hasHandoffStatus"
@@ -463,7 +974,7 @@
         "@id": "sh:Violation"
       },
       "sh:sparql": {
-        "@id": "_:c14n3"
+        "@id": "_:c14n4"
       },
       "sh:targetClass": {
         "@id": "ucm:Handshake"
@@ -482,7 +993,7 @@
         "@id": "sh:Warning"
       },
       "sh:sparql": {
-        "@id": "_:c14n11"
+        "@id": "_:c14n18"
       },
       "sh:targetSubjectsOf": {
         "@id": "ucm:hasHandshakeFulfillment"
@@ -551,7 +1062,7 @@
         "@id": "sh:Warning"
       },
       "sh:sparql": {
-        "@id": "_:c14n27"
+        "@id": "_:c14n38"
       },
       "sh:targetSubjectsOf": {
         "@id": "ucm:hasLifecycleState"
@@ -661,7 +1172,7 @@
         "@value": "1"
       },
       "sh:path": {
-        "@id": "_:c14n26"
+        "@id": "_:c14n37"
       },
       "sh:severity": {
         "@id": "sh:Violation"
@@ -692,6 +1203,25 @@
       }
     },
     {
+      "@id": "ucm:OnBehalfOfProxyShape",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:NodeShape"
+      ],
+      "sh:severity": {
+        "@id": "sh:Warning"
+      },
+      "sh:sparql": {
+        "@id": "_:c14n30"
+      },
+      "sh:targetSubjectsOf": {
+        "@id": "ucm:consentOnBehalfOf"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Recommended"
+      }
+    },
+    {
       "@id": "ucm:Participation-context",
       "@type": [
         "owl:NamedIndividual",
@@ -702,7 +1232,7 @@
       },
       "sh:message": "Participation context is not typed as ucm:SemanticContext.",
       "sh:path": {
-        "@id": "_:c14n15"
+        "@id": "_:c14n22"
       },
       "sh:severity": {
         "@id": "sh:Warning"
@@ -841,10 +1371,10 @@
       "sh:or": {
         "@list": [
           {
-            "@id": "_:c14n30"
+            "@id": "_:c14n39"
           },
           {
-            "@id": "_:c14n32"
+            "@id": "_:c14n45"
           }
         ]
       },
@@ -872,10 +1402,10 @@
       "sh:or": {
         "@list": [
           {
-            "@id": "_:c14n29"
+            "@id": "_:c14n41"
           },
           {
-            "@id": "_:c14n34"
+            "@id": "_:c14n47"
           }
         ]
       },
@@ -899,7 +1429,7 @@
         "@id": "sh:Violation"
       },
       "sh:sparql": {
-        "@id": "_:c14n24"
+        "@id": "_:c14n35"
       },
       "sh:targetClass": {
         "@id": "ucm:Participation"
@@ -918,7 +1448,7 @@
         "@id": "sh:Violation"
       },
       "sh:sparql": {
-        "@id": "_:c14n8"
+        "@id": "_:c14n15"
       },
       "sh:targetClass": {
         "@id": "ucm:Participation"
@@ -973,7 +1503,7 @@
         "@id": "sh:Violation"
       },
       "sh:sparql": {
-        "@id": "_:c14n9"
+        "@id": "_:c14n16"
       },
       "sh:targetClass": {
         "@id": "ucm:Participation"
@@ -992,7 +1522,7 @@
         "@id": "sh:Warning"
       },
       "sh:sparql": {
-        "@id": "_:c14n5"
+        "@id": "_:c14n11"
       },
       "sh:targetSubjectsOf": [
         {
@@ -1005,6 +1535,25 @@
           "@id": "ucm:hasResident"
         }
       ],
+      "ucm:tier": {
+        "@id": "ucm:Recommended"
+      }
+    },
+    {
+      "@id": "ucm:ProxyAuthorityEndedShape",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:NodeShape"
+      ],
+      "sh:severity": {
+        "@id": "sh:Warning"
+      },
+      "sh:sparql": {
+        "@id": "_:c14n9"
+      },
+      "sh:targetSubjectsOf": {
+        "@id": "ucm:authorizedByConsent"
+      },
       "ucm:tier": {
         "@id": "ucm:Recommended"
       }
@@ -1034,7 +1583,7 @@
         "@id": "sh:Warning"
       },
       "sh:sparql": {
-        "@id": "_:c14n4"
+        "@id": "_:c14n6"
       },
       "sh:targetSubjectsOf": {
         "@id": "ucm:hasReferralDisposition"
@@ -1081,6 +1630,30 @@
       }
     },
     {
+      "@id": "ucm:RevocationShape",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:NodeShape"
+      ],
+      "sh:severity": {
+        "@id": "sh:Warning"
+      },
+      "sh:sparql": [
+        {
+          "@id": "_:c14n10"
+        },
+        {
+          "@id": "_:c14n31"
+        }
+      ],
+      "sh:targetClass": {
+        "@id": "ucm:ConsentInteraction"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Recommended"
+      }
+    },
+    {
       "@id": "ucm:Statement-context",
       "@type": [
         "owl:NamedIndividual",
@@ -1115,10 +1688,10 @@
       "sh:or": {
         "@list": [
           {
-            "@id": "_:c14n28"
+            "@id": "_:c14n40"
           },
           {
-            "@id": "_:c14n36"
+            "@id": "_:c14n43"
           }
         ]
       },
@@ -1197,6 +1770,25 @@
       }
     },
     {
+      "@id": "ucm:SupersedesAcyclicShape",
+      "@type": [
+        "owl:NamedIndividual",
+        "sh:NodeShape"
+      ],
+      "sh:severity": {
+        "@id": "sh:Violation"
+      },
+      "sh:sparql": {
+        "@id": "_:c14n27"
+      },
+      "sh:targetSubjectsOf": {
+        "@id": "ucm:supersedes"
+      },
+      "ucm:tier": {
+        "@id": "ucm:Definitional"
+      }
+    },
+    {
       "@id": "ucm:TemporalEntityShape",
       "@type": [
         "owl:NamedIndividual",
@@ -1237,7 +1829,7 @@
         "@id": "sh:Violation"
       },
       "sh:sparql": {
-        "@id": "_:c14n14"
+        "@id": "_:c14n21"
       },
       "sh:targetObjectsOf": [
         {
@@ -1304,16 +1896,46 @@
     },
     {
       "@id": "_:c14n10",
+      "sh:message": "Revocation names no consent directive that it revokes.",
+      "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this WHERE {\n                $this ucm:hasConsentInteractionType/(skos:exactMatch|^skos:exactMatch)* ucm:ConsentRevocation .\n                FILTER NOT EXISTS { $this ucm:revokes ?d }\n            }"
+    },
+    {
+      "@id": "_:c14n11",
+      "sh:message": "Convenience projection (hasClient/hasPatient/hasResident) has no backing participation with the matching role.",
+      "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            SELECT $this WHERE {\n                # UNION, not VALUES: SHACL forbids VALUES in SPARQL constraints.\n                { $this ucm:hasClient   ?person . BIND (ucm:ClientRole   AS ?roleClass) }\n                UNION\n                { $this ucm:hasPatient  ?person . BIND (ucm:PatientRole  AS ?roleClass) }\n                UNION\n                { $this ucm:hasResident ?person . BIND (ucm:ResidentRole AS ?roleClass) }\n                FILTER NOT EXISTS {\n                    ?p ucm:participatingEntity ?person ;\n                       ucm:assumesRole/a/rdfs:subClassOf* ?roleClass .\n                    { ?p ucm:occursWithin $this } UNION { $this ucm:hasParticipant ?p }\n                }\n            }"
+    },
+    {
+      "@id": "_:c14n14",
+      "sh:message": "Consent interaction type is neither in ucm:ConsentInteractionType nor SKOS-mapped to a concept that is.",
+      "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this ?value WHERE {\n                $this ucm:hasConsentInteractionType ?value .\n                FILTER NOT EXISTS { ?value skos:inScheme ucm:ConsentInteractionType }\n                FILTER NOT EXISTS {\n                    ?value (skos:exactMatch|skos:closeMatch|skos:broadMatch|skos:narrowMatch)/skos:inScheme\n                           ucm:ConsentInteractionType\n                }\n            }"
+    },
+    {
+      "@id": "_:c14n15",
+      "sh:message": "A process lists this participation via hasParticipant, but the participation occurs within a different process.",
+      "sh:select": "\n            PREFIX ucm: <https://www.w3.org/ns/ucm#>\n            SELECT $this WHERE {\n                ?claimant ucm:hasParticipant $this .\n                $this ucm:occursWithin ?actual .\n                FILTER (?claimant != ?actual)\n            }"
+    },
+    {
+      "@id": "_:c14n16",
+      "sh:message": "Participation validTo precedes validFrom.",
+      "sh:select": "\n            PREFIX ucm: <https://www.w3.org/ns/ucm#>\n            PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this WHERE {\n                $this ucm:validFrom ?f ; ucm:validTo ?t .\n                FILTER (xsd:dateTime(STR(?t)) < xsd:dateTime(STR(?f)))\n            }"
+    },
+    {
+      "@id": "_:c14n17",
       "sh:message": "Participation uses both validFrom/validTo and enactiveDuring. The two encodings can diverge; prefer enactiveDuring.",
       "sh:select": "\n            PREFIX ucm: <https://www.w3.org/ns/ucm#>\n            SELECT $this WHERE {\n                $this ucm:enactiveDuring ?iv .\n                FILTER EXISTS { $this ucm:validFrom|ucm:validTo ?x }\n            }"
     },
     {
-      "@id": "_:c14n11",
+      "@id": "_:c14n18",
       "sh:message": "Handshake fulfillment is neither in ucm:HandshakeFulfillment nor SKOS-mapped to a concept that is.",
       "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            SELECT $this ?value WHERE {\n                $this ucm:hasHandshakeFulfillment ?value .\n                FILTER NOT EXISTS { ?value skos:inScheme ucm:HandshakeFulfillment }\n                FILTER NOT EXISTS {\n                    ?value (skos:exactMatch|skos:closeMatch|skos:broadMatch|skos:narrowMatch)/skos:inScheme\n                           ucm:HandshakeFulfillment\n                }\n            }"
     },
     {
-      "@id": "_:c14n13",
+      "@id": "_:c14n2",
+      "sh:message": "Handshake reports services delivered for a request that was declined, withdrawn or expired.",
+      "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            SELECT $this ?value WHERE {\n                $this ucm:hasHandshakeFulfillment ?value .\n                FILTER NOT EXISTS { ?value (skos:exactMatch|^skos:exactMatch)* ucm:FulfillmentNotStarted }\n                $this ucm:negotiates+ ?request .\n                ?request ucm:hasReferralDisposition|ucm:hasLifecycleState ?state .\n                ?state (skos:exactMatch|^skos:exactMatch)* ?ended .\n                FILTER (?ended IN (ucm:ReferralDeclined, ucm:ReferralWithdrawn, ucm:ReferralExpired))\n            }"
+    },
+    {
+      "@id": "_:c14n20",
       "sh:class": {
         "@id": "ucm:Participation"
       },
@@ -1329,12 +1951,12 @@
       }
     },
     {
-      "@id": "_:c14n14",
+      "@id": "_:c14n21",
       "sh:message": "Interval ends before it begins.",
       "sh:select": "\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this WHERE {\n                $this time:hasBeginning/(time:inXSDDateTimeStamp|time:inXSDDateTime) ?b ;\n                      time:hasEnd/(time:inXSDDateTimeStamp|time:inXSDDateTime) ?e .\n                FILTER (xsd:dateTime(STR(?e)) < xsd:dateTime(STR(?b)))\n            }"
     },
     {
-      "@id": "_:c14n15",
+      "@id": "_:c14n22",
       "sh:alternativePath": {
         "@list": [
           {
@@ -1347,12 +1969,12 @@
       }
     },
     {
-      "@id": "_:c14n16",
+      "@id": "_:c14n23",
       "sh:message": "Commitment status is neither in ucm:CommitmentStatus nor SKOS-mapped to a concept that is.",
       "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            SELECT $this ?value WHERE {\n                $this ucm:hasCommitmentStatus ?value .\n                FILTER NOT EXISTS { ?value skos:inScheme ucm:CommitmentStatus }\n                FILTER NOT EXISTS {\n                    ?value (skos:exactMatch|skos:closeMatch|skos:broadMatch|skos:narrowMatch)/skos:inScheme\n                           ucm:CommitmentStatus\n                }\n            }"
     },
     {
-      "@id": "_:c14n17",
+      "@id": "_:c14n24",
       "sh:class": {
         "@id": "ucm:Organization"
       },
@@ -1368,17 +1990,17 @@
       }
     },
     {
-      "@id": "_:c14n2",
-      "sh:message": "Handshake reports services delivered for a request that was declined, withdrawn or expired.",
-      "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            SELECT $this ?value WHERE {\n                $this ucm:hasHandshakeFulfillment ?value .\n                FILTER NOT EXISTS { ?value (skos:exactMatch|^skos:exactMatch)* ucm:FulfillmentNotStarted }\n                $this ucm:negotiates+ ?request .\n                ?request ucm:hasReferralDisposition|ucm:hasLifecycleState ?state .\n                ?state (skos:exactMatch|^skos:exactMatch)* ?ended .\n                FILTER (?ended IN (ucm:ReferralDeclined, ucm:ReferralWithdrawn, ucm:ReferralExpired))\n            }"
+      "@id": "_:c14n27",
+      "sh:message": "Consent directive supersedes itself through a chain of versions.",
+      "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this WHERE {\n                $this ucm:supersedes+ $this .\n            }"
     },
     {
-      "@id": "_:c14n20",
+      "@id": "_:c14n28",
       "sh:message": "Closure reason is neither in ucm:ClosureReason nor SKOS-mapped to a concept that is.",
       "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            SELECT $this ?value WHERE {\n                $this ucm:hasClosureReason ?value .\n                FILTER NOT EXISTS { ?value skos:inScheme ucm:ClosureReason }\n                FILTER NOT EXISTS {\n                    ?value (skos:exactMatch|skos:closeMatch|skos:broadMatch|skos:narrowMatch)/skos:inScheme\n                           ucm:ClosureReason\n                }\n            }"
     },
     {
-      "@id": "_:c14n21",
+      "@id": "_:c14n29",
       "sh:class": {
         "@id": "ucm:DefinitionArtifact"
       },
@@ -1394,96 +2016,121 @@
       }
     },
     {
-      "@id": "_:c14n22",
+      "@id": "_:c14n3",
+      "sh:message": "A grantor is neither a subject of the directive nor a proxy acting for one.",
+      "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this ?value WHERE {\n                $this ucm:recordsConsentFrom ?i .\n                { ?p ucm:occursWithin ?i } UNION { ?i ucm:hasParticipant ?p }\n                ?p ucm:assumesRole/a/rdfs:subClassOf* ucm:ConsentGrantorRole ;\n                   ucm:participatingEntity ?value .\n                FILTER NOT EXISTS { $this ucm:consentSubject/ucm:participatingEntity ?value }\n                FILTER NOT EXISTS {\n                    ?p ucm:consentOnBehalfOf ?s .\n                    $this ucm:consentSubject/ucm:participatingEntity ?s .\n                }\n            }"
+    },
+    {
+      "@id": "_:c14n30",
+      "sh:message": "Participation acts on someone's behalf but does not hold a consent proxy role.",
+      "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this WHERE {\n                FILTER NOT EXISTS { $this ucm:assumesRole/a/rdfs:subClassOf* ucm:ConsentProxyRole }\n            }"
+    },
+    {
+      "@id": "_:c14n31",
+      "sh:message": "Interaction revokes a consent directive but is not typed as a revocation.",
+      "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this ?value WHERE {\n                $this ucm:revokes ?value .\n                FILTER NOT EXISTS {\n                    $this ucm:hasConsentInteractionType/(skos:exactMatch|^skos:exactMatch)* ucm:ConsentRevocation\n                }\n            }"
+    },
+    {
+      "@id": "_:c14n32",
       "sh:message": "Closure reason recorded on a request that is still pending a decision.",
       "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            SELECT $this ?value WHERE {\n                $this ucm:hasReferralDisposition|ucm:hasLifecycleState ?value .\n                ?value (skos:exactMatch|^skos:exactMatch)* ucm:ReferralPending .\n            }"
     },
     {
-      "@id": "_:c14n23",
+      "@id": "_:c14n33",
+      "sh:message": "Act relies on a consent version that was revoked or superseded before the act.",
+      "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this ?value WHERE {\n                $this ucm:authorizedByConsent ?value ;\n                      ucm:occursDuring/((time:hasBeginning/(time:inXSDDateTimeStamp|time:inXSDDateTime))|time:inXSDDateTimeStamp|time:inXSDDateTime) ?t .\n                { ?ending ucm:revokes ?value }\n                UNION\n                { ?later ucm:supersedes ?value ; ucm:recordsConsentFrom ?ending }\n                ?ending ucm:occursDuring/((time:hasBeginning/(time:inXSDDateTimeStamp|time:inXSDDateTime))|time:inXSDDateTimeStamp|time:inXSDDateTime) ?ended .\n                FILTER (xsd:dateTime(STR(?ended)) <= xsd:dateTime(STR(?t)))\n            }"
+    },
+    {
+      "@id": "_:c14n34",
       "sh:message": "Coordination process declares no activity focus, directly or through a process it negotiates.",
       "sh:select": "\n            PREFIX ucm: <https://www.w3.org/ns/ucm#>\n            SELECT $this WHERE {\n                FILTER NOT EXISTS { $this ucm:negotiates*/ucm:hasActivityFocus ?f }\n            }"
     },
     {
-      "@id": "_:c14n24",
+      "@id": "_:c14n35",
       "sh:message": "An entity participates through this participation via participatesThrough, but the participation names a different participating entity.",
       "sh:select": "\n            PREFIX ucm: <https://www.w3.org/ns/ucm#>\n            SELECT $this WHERE {\n                ?claimant ucm:participatesThrough $this .\n                $this ucm:participatingEntity ?actual .\n                FILTER (?claimant != ?actual)\n            }"
     },
     {
-      "@id": "_:c14n25",
+      "@id": "_:c14n36",
       "sh:message": "Handoff status is neither in ucm:HandoffStatus nor SKOS-mapped to a concept that is.",
       "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            SELECT $this ?value WHERE {\n                $this ucm:hasHandoffStatus ?value .\n                FILTER NOT EXISTS { ?value skos:inScheme ucm:HandoffStatus }\n                FILTER NOT EXISTS {\n                    ?value (skos:exactMatch|skos:closeMatch|skos:broadMatch|skos:narrowMatch)/skos:inScheme\n                           ucm:HandoffStatus\n                }\n            }"
     },
     {
-      "@id": "_:c14n26",
+      "@id": "_:c14n37",
       "sh:inversePath": {
         "@id": "ucm:hasMembership"
       }
     },
     {
-      "@id": "_:c14n27",
+      "@id": "_:c14n38",
       "sh:message": "Lifecycle state is neither in ucm:LifecycleState nor SKOS-mapped to a concept that is.",
       "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            SELECT $this ?value WHERE {\n                $this ucm:hasLifecycleState ?value .\n                FILTER NOT EXISTS { ?value skos:inScheme ucm:LifecycleState }\n                FILTER NOT EXISTS {\n                    ?value (skos:exactMatch|skos:closeMatch|skos:broadMatch|skos:narrowMatch)/skos:inScheme\n                           ucm:LifecycleState\n                }\n            }"
     },
     {
-      "@id": "_:c14n28",
+      "@id": "_:c14n39",
       "sh:datatype": {
         "@id": "xsd:dateTime"
-      }
-    },
-    {
-      "@id": "_:c14n29",
-      "sh:datatype": {
-        "@id": "xsd:dateTime"
-      }
-    },
-    {
-      "@id": "_:c14n3",
-      "sh:message": "Handshake negotiates itself, directly or through a chain: the negotiation has no base case.",
-      "sh:select": "\n            PREFIX ucm: <https://www.w3.org/ns/ucm#>\n            SELECT $this WHERE { $this ucm:negotiates+ $this }"
-    },
-    {
-      "@id": "_:c14n30",
-      "sh:datatype": {
-        "@id": "xsd:dateTime"
-      }
-    },
-    {
-      "@id": "_:c14n32",
-      "sh:datatype": {
-        "@id": "xsd:dateTimeStamp"
-      }
-    },
-    {
-      "@id": "_:c14n34",
-      "sh:datatype": {
-        "@id": "xsd:dateTimeStamp"
-      }
-    },
-    {
-      "@id": "_:c14n36",
-      "sh:datatype": {
-        "@id": "xsd:dateTimeStamp"
       }
     },
     {
       "@id": "_:c14n4",
+      "sh:message": "Handshake negotiates itself, directly or through a chain: the negotiation has no base case.",
+      "sh:select": "\n            PREFIX ucm: <https://www.w3.org/ns/ucm#>\n            SELECT $this WHERE { $this ucm:negotiates+ $this }"
+    },
+    {
+      "@id": "_:c14n40",
+      "sh:datatype": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "_:c14n41",
+      "sh:datatype": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "_:c14n43",
+      "sh:datatype": {
+        "@id": "xsd:dateTimeStamp"
+      }
+    },
+    {
+      "@id": "_:c14n45",
+      "sh:datatype": {
+        "@id": "xsd:dateTimeStamp"
+      }
+    },
+    {
+      "@id": "_:c14n47",
+      "sh:datatype": {
+        "@id": "xsd:dateTimeStamp"
+      }
+    },
+    {
+      "@id": "_:c14n5",
+      "sh:message": "Act falls outside the validity period of the consent version it cites.",
+      "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this ?value WHERE {\n                $this ucm:authorizedByConsent ?value ;\n                      ucm:occursDuring/((time:hasBeginning/(time:inXSDDateTimeStamp|time:inXSDDateTime))|time:inXSDDateTimeStamp|time:inXSDDateTime) ?t .\n                ?value ucm:validDuring ?validity .\n                OPTIONAL { ?validity time:hasBeginning/(time:inXSDDateTimeStamp|time:inXSDDateTime) ?b }\n                OPTIONAL { ?validity time:hasEnd/(time:inXSDDateTimeStamp|time:inXSDDateTime) ?e }\n                FILTER ((BOUND(?b) && xsd:dateTime(STR(?t)) < xsd:dateTime(STR(?b)))\n                     || (BOUND(?e) && xsd:dateTime(STR(?t)) > xsd:dateTime(STR(?e))))\n            }"
+    },
+    {
+      "@id": "_:c14n6",
       "sh:message": "Referral disposition is neither in ucm:ReferralDisposition nor SKOS-mapped to a concept that is.",
       "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            SELECT $this ?value WHERE {\n                $this ucm:hasReferralDisposition ?value .\n                FILTER NOT EXISTS { ?value skos:inScheme ucm:ReferralDisposition }\n                FILTER NOT EXISTS {\n                    ?value (skos:exactMatch|skos:closeMatch|skos:broadMatch|skos:narrowMatch)/skos:inScheme\n                           ucm:ReferralDisposition\n                }\n            }"
     },
     {
-      "@id": "_:c14n5",
-      "sh:message": "Convenience projection (hasClient/hasPatient/hasResident) has no backing participation with the matching role.",
-      "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            SELECT $this WHERE {\n                # UNION, not VALUES: SHACL forbids VALUES in SPARQL constraints.\n                { $this ucm:hasClient   ?person . BIND (ucm:ClientRole   AS ?roleClass) }\n                UNION\n                { $this ucm:hasPatient  ?person . BIND (ucm:PatientRole  AS ?roleClass) }\n                UNION\n                { $this ucm:hasResident ?person . BIND (ucm:ResidentRole AS ?roleClass) }\n                FILTER NOT EXISTS {\n                    ?p ucm:participatingEntity ?person ;\n                       ucm:assumesRole/a/rdfs:subClassOf* ?roleClass .\n                    { ?p ucm:occursWithin $this } UNION { $this ucm:hasParticipant ?p }\n                }\n            }"
+      "@id": "_:c14n7",
+      "sh:message": "Grant, renewal or amendment has no participant in a consent grantor role.",
+      "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this WHERE {\n                $this ucm:hasConsentInteractionType/(skos:exactMatch|^skos:exactMatch)* ?type .\n                FILTER (?type IN (ucm:ConsentGrant, ucm:ConsentRenewal, ucm:ConsentAmendment))\n                FILTER NOT EXISTS {\n                    { ?p ucm:occursWithin $this } UNION { $this ucm:hasParticipant ?p }\n                    ?p ucm:assumesRole/a/rdfs:subClassOf* ucm:ConsentGrantorRole .\n                }\n            }"
     },
     {
       "@id": "_:c14n8",
-      "sh:message": "A process lists this participation via hasParticipant, but the participation occurs within a different process.",
-      "sh:select": "\n            PREFIX ucm: <https://www.w3.org/ns/ucm#>\n            SELECT $this WHERE {\n                ?claimant ucm:hasParticipant $this .\n                $this ucm:occursWithin ?actual .\n                FILTER (?claimant != ?actual)\n            }"
+      "sh:message": "Consent scope is neither in ucm:ConsentScope nor SKOS-mapped to a concept that is.",
+      "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this ?value WHERE {\n                $this ucm:hasConsentScope ?value .\n                FILTER NOT EXISTS { ?value skos:inScheme ucm:ConsentScope }\n                FILTER NOT EXISTS {\n                    ?value (skos:exactMatch|skos:closeMatch|skos:broadMatch|skos:narrowMatch)/skos:inScheme\n                           ucm:ConsentScope\n                }\n            }"
     },
     {
       "@id": "_:c14n9",
-      "sh:message": "Participation validTo precedes validFrom.",
-      "sh:select": "\n            PREFIX ucm: <https://www.w3.org/ns/ucm#>\n            PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this WHERE {\n                $this ucm:validFrom ?f ; ucm:validTo ?t .\n                FILTER (xsd:dateTime(STR(?t)) < xsd:dateTime(STR(?f)))\n            }"
+      "sh:message": "Act concerns a person whose consent came from a proxy whose authority ended before the act.",
+      "sh:select": "\n            PREFIX ucm:  <https://www.w3.org/ns/ucm#>\n            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n            PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n            PREFIX time: <http://www.w3.org/2006/time#>\n            PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>\n            SELECT $this ?value WHERE {\n                $this ucm:authorizedByConsent ?value ;\n                      ucm:occursDuring/((time:hasBeginning/(time:inXSDDateTimeStamp|time:inXSDDateTime))|time:inXSDDateTimeStamp|time:inXSDDateTime) ?t .\n                { ?ap ucm:occursWithin $this } UNION { $this ucm:hasParticipant ?ap }\n                ?ap ucm:participatingEntity ?person .\n                ?value ucm:consentSubject/ucm:participatingEntity ?person ;\n                       ucm:recordsConsentFrom ?i .\n                ?proxy ucm:occursWithin ?i ;\n                       ucm:consentOnBehalfOf ?person ;\n                       ucm:validTo ?end .\n                FILTER (xsd:dateTime(STR(?end)) < xsd:dateTime(STR(?t)))\n                # still covered if the person also granted for themselves ...\n                FILTER NOT EXISTS {\n                    ?self ucm:occursWithin ?i ;\n                          ucm:participatingEntity ?person ;\n                          ucm:assumesRole/a/rdfs:subClassOf* ucm:ConsentGrantorRole .\n                    FILTER NOT EXISTS { ?self ucm:consentOnBehalfOf ?anyone }\n                }\n                # ... or another proxy for them was still valid at the act's time\n                FILTER NOT EXISTS {\n                    ?other ucm:occursWithin ?i ;\n                           ucm:consentOnBehalfOf ?person .\n                    FILTER NOT EXISTS {\n                        ?other ucm:validTo ?otherEnd .\n                        FILTER (xsd:dateTime(STR(?otherEnd)) < xsd:dateTime(STR(?t)))\n                    }\n                }\n            }"
     }
   ]
 }

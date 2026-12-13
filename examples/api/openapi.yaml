@@ -15,11 +15,11 @@ info:
     version: "v0.0.1"
     sources:
       - file: "ucm-ontology.jsonld"
-        digest: "sha256:a713a4085c0c1c7ff568062211c8e5dbb150efdf6198b296ca3330a1e91903f2"
-        triples: 694
+        digest: "sha256:d102c2c9c60e7cc86b05db5b6aa604bb66b4636c202b6de9b29da909ef13742c"
+        triples: 821
       - file: "ucm-shapes.jsonld"
-        digest: "sha256:4b0748714ef584d8e0441eb8b612b1438dbc0abb1894a75b6b9c7ec3bd54bb75"
-        triples: 471
+        digest: "sha256:3d9a41cf26a3aa402e2980efd828d57134f64ed433f4604975e54b51b989bf93"
+        triples: 685
 
 servers:
   - url: "http://localhost:8000/ucm/v1"
@@ -863,7 +863,7 @@ paths:
       operationId: "listEntities"
       tags: ["Entity"]
       summary: "List Entity nodes"
-      description: "Returns Entity nodes as a JSON-LD @graph. Subclasses: CareTeam, CommunityGroup, Device, Household, InformationArtifact, Location, Organization, Person, SocialGroupEntity."
+      description: "Returns Entity nodes as a JSON-LD @graph. Subclasses: CareTeam, CommunityGroup, ConsentDirective, Device, Household, InformationArtifact, Location, Organization, Person, SocialGroupEntity."
       parameters:
         - name: type
           in: query
@@ -871,7 +871,7 @@ paths:
           description: Restrict results to one class of the hierarchy.
           schema:
             type: string
-            enum: ["Entity", "CareTeam", "CommunityGroup", "Device", "Household", "InformationArtifact", "Location", "Organization", "Person", "SocialGroupEntity"]
+            enum: ["Entity", "CareTeam", "CommunityGroup", "ConsentDirective", "Device", "Household", "InformationArtifact", "Location", "Organization", "Person", "SocialGroupEntity"]
       responses:
         '200':
           description: "JSON-LD Entity collection"
@@ -1361,7 +1361,7 @@ paths:
       operationId: "listProcesses"
       tags: ["Process"]
       summary: "List Process nodes"
-      description: "Returns Process nodes as a JSON-LD @graph. Subclasses: CareCoordinationInteraction, ClinicalEncounter, CoordinationRequest, CoordinativeActivity, EligibilityDetermination, Encounter, Handshake, HousingAssessment, SocialCareInteraction."
+      description: "Returns Process nodes as a JSON-LD @graph. Subclasses: CareCoordinationInteraction, ClinicalEncounter, ConsentInteraction, CoordinationRequest, CoordinativeActivity, EligibilityDetermination, Encounter, Handshake, HousingAssessment, SocialCareInteraction."
       parameters:
         - name: type
           in: query
@@ -1369,7 +1369,7 @@ paths:
           description: Restrict results to one class of the hierarchy.
           schema:
             type: string
-            enum: ["Process", "CareCoordinationInteraction", "ClinicalEncounter", "CoordinationRequest", "CoordinativeActivity", "EligibilityDetermination", "Encounter", "Handshake", "HousingAssessment", "SocialCareInteraction"]
+            enum: ["Process", "CareCoordinationInteraction", "ClinicalEncounter", "ConsentInteraction", "CoordinationRequest", "CoordinativeActivity", "EligibilityDetermination", "Encounter", "Handshake", "HousingAssessment", "SocialCareInteraction"]
       responses:
         '200':
           description: "JSON-LD Process collection"
@@ -1565,7 +1565,7 @@ paths:
       operationId: "listRoles"
       tags: ["Role"]
       summary: "List Role nodes"
-      description: "Returns Role nodes as a JSON-LD @graph. Subclasses: BeneficiaryRole, CaregiverRole, ClientRole, CoordinatorRole, PatientRole, ProviderRole, ResidentRole, SubjectRole."
+      description: "Returns Role nodes as a JSON-LD @graph. Subclasses: BeneficiaryRole, CaregiverRole, ClientRole, ConsentGrantorRole, ConsentProxyRole, CoordinatorRole, PatientRole, ProviderRole, ResidentRole, SubjectRole."
       parameters:
         - name: type
           in: query
@@ -1573,7 +1573,7 @@ paths:
           description: Restrict results to one class of the hierarchy.
           schema:
             type: string
-            enum: ["Role", "BeneficiaryRole", "CaregiverRole", "ClientRole", "CoordinatorRole", "PatientRole", "ProviderRole", "ResidentRole", "SubjectRole"]
+            enum: ["Role", "BeneficiaryRole", "CaregiverRole", "ClientRole", "ConsentGrantorRole", "ConsentProxyRole", "CoordinatorRole", "PatientRole", "ProviderRole", "ResidentRole", "SubjectRole"]
       responses:
         '200':
           description: "JSON-LD Role collection"
@@ -2226,6 +2226,50 @@ components:
         - type: string
           enum: ["CommitmentInForce", "CommitmentLapsed", "CommitmentProposed", "CommitmentReleased", "CommitmentSuspended"]
         - $ref: '#/components/schemas/IRI'
+    "ConsentInteractionType":
+      description: "Consent Interaction Type. What did this consent interaction do? Open vocabulary: known concepts are listed; other concept IRIs are accepted when SKOS-mapped into the scheme."
+      x-semantic-uri: "https://www.w3.org/ns/ucm#ConsentInteractionType"
+      x-ucm-open-vocabulary: true
+      x-ucm-properties: ["hasConsentInteractionType"]
+      x-ucm-concepts:
+        ConsentAmendment:
+          iri: https://www.w3.org/ns/ucm#ConsentAmendment
+          label: Amendment
+          definition: Changed the terms of a directive, such as removing a recipient. The result is a new version that supersedes the earlier one.
+        ConsentGrant:
+          iri: https://www.w3.org/ns/ucm#ConsentGrant
+          label: Grant
+          definition: Gave consent for the first time, producing a directive.
+        ConsentRenewal:
+          iri: https://www.w3.org/ns/ucm#ConsentRenewal
+          label: Renewal
+          definition: Extended a directive's validity on the same terms. The result is a new version that supersedes the earlier one.
+        ConsentRevocation:
+          iri: https://www.w3.org/ns/ucm#ConsentRevocation
+          label: Revocation
+          definition: Ended a directive from the revocation's time (ucm:revokes). Acts before it stay authorized.
+      anyOf:
+        - type: string
+          enum: ["ConsentAmendment", "ConsentGrant", "ConsentRenewal", "ConsentRevocation"]
+        - $ref: '#/components/schemas/IRI'
+    "ConsentScope":
+      description: "Consent Scope. Which kinds of sharing does this consent cover? Open vocabulary: known concepts are listed; other concept IRIs are accepted when SKOS-mapped into the scheme."
+      x-semantic-uri: "https://www.w3.org/ns/ucm#ConsentScope"
+      x-ucm-open-vocabulary: true
+      x-ucm-properties: ["hasConsentScope"]
+      x-ucm-concepts:
+        CrossClientConsent:
+          iri: https://www.w3.org/ns/ucm#CrossClientConsent
+          label: Cross-client
+          definition: 'The consent covers more than one person, or is given by one person for others: a household, a family, a parent and a minor, a guardian.'
+        CrossProviderConsent:
+          iri: https://www.w3.org/ns/ucm#CrossProviderConsent
+          label: Cross-provider
+          definition: The consent lets several providers share the subject's information and coordinate their care.
+      anyOf:
+        - type: string
+          enum: ["CrossClientConsent", "CrossProviderConsent"]
+        - $ref: '#/components/schemas/IRI'
     "HandoffStatus":
       description: "Handoff Status. Where does responsibility for the agreed services stand between the sending and receiving parties? Open vocabulary: known concepts are listed; other concept IRIs are accepted when SKOS-mapped into the scheme."
       x-semantic-uri: "https://www.w3.org/ns/ucm#HandoffStatus"
@@ -2393,10 +2437,7 @@ components:
             tier: Definitional
             message: Interval ends before it begins.
         "validDuring":
-          type: array
-          items:
-            $ref: '#/components/schemas/NodeRef'
-          uniqueItems: true
+          $ref: '#/components/schemas/NodeRef'
           description: "Relates a semantic subject or statement to the temporal extent during which its described condition, state, relationship, participation, or other semantics apply."
           x-semantic-uri: https://www.w3.org/ns/ucm#validDuring
           x-ucm-range: time:TemporalEntity
@@ -2735,6 +2776,9 @@ components:
               - ClientRole
           description: "Class of the node: this class or one of its subclasses. A real JSON-LD producer may type a node with more than one class (e.g. every OWL individual is also owl:NamedIndividual), so an array that merely contains one of these terms is accepted too."
       required: ["@type"]
+      examples:
+        - '@id': http://example.org/ucm/role-consent-client
+          '@type': ClientRole
 
     "ClinicalCareContext":
       type: object
@@ -2880,6 +2924,310 @@ components:
           description: "Class of the node: this class or one of its subclasses. A real JSON-LD producer may type a node with more than one class (e.g. every OWL individual is also owl:NamedIndividual), so an array that merely contains one of these terms is accepted too."
       required: ["@type"]
 
+    "ConsentDirective":
+      type: object
+      description: "One version of a recorded grant of consent: whose information and coordination it covers, which recipients may act, for what purposes, on what information, and for how long (ucm:validDuring)."
+      x-jsonld-type: "ucm:ConsentDirective"
+      x-semantic-uri: "https://www.w3.org/ns/ucm#ConsentDirective"
+      allOf:
+        - $ref: '#/components/schemas/InformationArtifact'
+      properties:
+        "@type":
+          oneOf:
+          - type: string
+            enum:
+            - ConsentDirective
+          - type: array
+            items:
+              type: string
+            minItems: 1
+            contains:
+              enum:
+              - ConsentDirective
+          description: "Class of the node: this class or one of its subclasses. A real JSON-LD producer may type a node with more than one class (e.g. every OWL individual is also owl:NamedIndividual), so an array that merely contains one of these terms is accepted too."
+        "consentSubject":
+          type: array
+          items:
+            $ref: '#/components/schemas/NodeRef'
+          uniqueItems: true
+          minItems: 1
+          description: "Relates a consent directive to the participation of a person whose information and coordination it covers. A directive with several subjects is a cross-client consent."
+          x-semantic-uri: https://www.w3.org/ns/ucm#consentSubject
+          x-ucm-range: ucm:Participation
+          x-ucm-constraints:
+          - severity: Violation
+            tier: Definitional
+            message: A consent directive names at least one subject, as a participation.
+          - severity: Warning
+            tier: Recommended
+            message: Consent subject is not typed as ucm:Participation.
+        "coversInformation":
+          type: array
+          items:
+            $ref: '#/components/schemas/IRI'
+          uniqueItems: true
+          description: "Relates a consent directive to a category of information it lets the recipients share, a concept from an external vocabulary such as a DPV personal-data category or an HL7 sensitivity code."
+          x-semantic-uri: https://www.w3.org/ns/ucm#coversInformation
+          x-ucm-range: skos:Concept
+          x-ucm-constraints:
+          - severity: Violation
+            tier: Definitional
+            message: A covered information category is a concept identified by IRI.
+        "hasConsentScope":
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentScope'
+          uniqueItems: true
+          description: "Relates a consent directive to the kinds of sharing it covers: across providers, across clients, or both."
+          x-semantic-uri: https://www.w3.org/ns/ucm#hasConsentScope
+          x-ucm-concept-scheme: ConsentScope
+          x-ucm-range: skos:Concept
+          x-ucm-constraints:
+          - severity: Violation
+            tier: Definitional
+            message: A consent scope is a concept identified by IRI.
+        "permitsPurpose":
+          type: array
+          items:
+            $ref: '#/components/schemas/IRI'
+          uniqueItems: true
+          description: "Relates a consent directive to a purpose its recipients may act for, a concept from an external vocabulary such as a DPV purpose or an HL7 purpose of use code."
+          x-semantic-uri: https://www.w3.org/ns/ucm#permitsPurpose
+          x-ucm-range: skos:Concept
+          x-ucm-constraints:
+          - severity: Violation
+            tier: Definitional
+            message: A permitted purpose is a concept identified by IRI.
+        "permitsRecipient":
+          type: array
+          items:
+            $ref: '#/components/schemas/NodeRef'
+          uniqueItems: true
+          description: "Relates a consent directive to an organization or person it lets receive the subject's information and take part in coordinating their care."
+          x-semantic-uri: https://www.w3.org/ns/ucm#permitsRecipient
+          x-ucm-range: ucm:Entity
+          x-ucm-recommended: true
+          x-ucm-constraints:
+          - severity: Warning
+            tier: Recommended
+            message: Consent directive names no recipient, so it permits no sharing.
+          - severity: Violation
+            tier: Definitional
+            message: A permitted recipient is an entity, not a literal.
+        "recordsConsentFrom":
+          $ref: '#/components/schemas/NodeRef'
+          description: "Relates a consent directive version to the interaction that produced it: the grant, renewal or amendment."
+          x-semantic-uri: https://www.w3.org/ns/ucm#recordsConsentFrom
+          x-ucm-range: ucm:ConsentInteraction
+          x-ucm-constraints:
+          - severity: Violation
+            tier: Definitional
+            message: A consent directive version comes from exactly one consent interaction.
+          - severity: Warning
+            tier: Recommended
+            message: The interaction a directive comes from is not typed as ucm:ConsentInteraction.
+        "supersedes":
+          type: array
+          items:
+            $ref: '#/components/schemas/NodeRef'
+          uniqueItems: true
+          description: "Relates a consent directive version to the earlier version it replaces, through an amendment or renewal. The earlier version stops authorizing acts from the time of the interaction that produced the later one."
+          x-semantic-uri: https://www.w3.org/ns/ucm#supersedes
+          x-ucm-range: ucm:ConsentDirective
+          x-ucm-constraints:
+          - severity: Warning
+            tier: Recommended
+            message: A superseded version is not typed as ucm:ConsentDirective.
+      required: ["@type", "consentSubject", "recordsConsentFrom"]
+      x-ucm-constraints:
+      - severity: Warning
+        tier: Recommended
+        message: A grantor is neither a subject of the directive nor a proxy acting for one.
+      examples:
+        - '@id': http://example.org/ucm/cd-dana
+          '@type': ConsentDirective
+          consentSubject:
+          - http://example.org/ucm/p-dana-subject
+          - http://example.org/ucm/p-eli-subject
+          coversInformation:
+          - https://w3id.org/dpv/pd#Health
+          hasConsentScope:
+          - CrossClientConsent
+          - CrossProviderConsent
+          permitsPurpose:
+          - https://w3id.org/dpv#ServiceProvision
+          permitsRecipient:
+          - http://example.org/ucm/org-clinic
+          - http://example.org/ucm/org-shelter
+          recordsConsentFrom: http://example.org/ucm/ci-dana-grant
+          validDuring: http://example.org/ucm/t-dana-validity
+        - '@id': http://example.org/ucm/cd-jamie-1
+          '@type': ConsentDirective
+          consentSubject:
+          - http://example.org/ucm/p-jamie-subject
+          coversInformation:
+          - https://w3id.org/dpv/pd#Health
+          - https://w3id.org/dpv/pd#Income
+          hasConsentScope:
+          - CrossProviderConsent
+          permitsPurpose:
+          - https://w3id.org/dpv#ServiceProvision
+          permitsRecipient:
+          - http://example.org/ucm/org-clinic
+          - http://example.org/ucm/org-housing
+          recordsConsentFrom: http://example.org/ucm/ci-jamie-grant
+          validDuring: http://example.org/ucm/t-jamie-validity-1
+        - '@id': http://example.org/ucm/cd-jamie-2
+          '@type': ConsentDirective
+          consentSubject:
+          - http://example.org/ucm/p-jamie-subject
+          coversInformation:
+          - https://w3id.org/dpv/pd#Health
+          hasConsentScope:
+          - CrossProviderConsent
+          permitsPurpose:
+          - https://w3id.org/dpv#ServiceProvision
+          permitsRecipient:
+          - http://example.org/ucm/org-clinic
+          recordsConsentFrom: http://example.org/ucm/ci-jamie-amend
+          supersedes:
+          - http://example.org/ucm/cd-jamie-1
+          validDuring: http://example.org/ucm/t-jamie-validity-2
+
+    "ConsentGrantorRole":
+      type: object
+      description: "The role of a person who grants, renews, amends or revokes consent."
+      x-jsonld-type: "ucm:ConsentGrantorRole"
+      x-semantic-uri: "https://www.w3.org/ns/ucm#ConsentGrantorRole"
+      allOf:
+        - $ref: '#/components/schemas/Role'
+      properties:
+        "@type":
+          oneOf:
+          - type: string
+            enum:
+            - ConsentGrantorRole
+            - ConsentProxyRole
+          - type: array
+            items:
+              type: string
+            minItems: 1
+            contains:
+              enum:
+              - ConsentGrantorRole
+              - ConsentProxyRole
+          description: "Class of the node: this class or one of its subclasses. A real JSON-LD producer may type a node with more than one class (e.g. every OWL individual is also owl:NamedIndividual), so an array that merely contains one of these terms is accepted too."
+      required: ["@type"]
+      x-ucm-subclasses:
+      - ConsentProxyRole
+      examples:
+        - '@id': http://example.org/ucm/role-consent-grantor
+          '@type': ConsentGrantorRole
+
+    "ConsentInteraction":
+      type: object
+      description: "The act of granting, renewing, amending or revoking consent, at a time (ucm:occursDuring), with its participants."
+      x-jsonld-type: "ucm:ConsentInteraction"
+      x-semantic-uri: "https://www.w3.org/ns/ucm#ConsentInteraction"
+      allOf:
+        - $ref: '#/components/schemas/Process'
+      properties:
+        "@type":
+          oneOf:
+          - type: string
+            enum:
+            - ConsentInteraction
+          - type: array
+            items:
+              type: string
+            minItems: 1
+            contains:
+              enum:
+              - ConsentInteraction
+          description: "Class of the node: this class or one of its subclasses. A real JSON-LD producer may type a node with more than one class (e.g. every OWL individual is also owl:NamedIndividual), so an array that merely contains one of these terms is accepted too."
+        "hasConsentInteractionType":
+          $ref: '#/components/schemas/ConsentInteractionType'
+          description: "Relates a consent interaction to what it did: a grant, renewal, amendment or revocation."
+          x-semantic-uri: https://www.w3.org/ns/ucm#hasConsentInteractionType
+          x-ucm-concept-scheme: ConsentInteractionType
+          x-ucm-range: skos:Concept
+          x-ucm-constraints:
+          - severity: Violation
+            tier: Definitional
+            message: A consent interaction is exactly one of grant, renewal, amendment or revocation, identified by IRI.
+        "revokes":
+          type: array
+          items:
+            $ref: '#/components/schemas/NodeRef'
+          uniqueItems: true
+          description: "Relates a revocation to the consent directive version it ends. The directive stops authorizing acts from the revocation's time; acts before it stay authorized."
+          x-semantic-uri: https://www.w3.org/ns/ucm#revokes
+          x-ucm-range: ucm:ConsentDirective
+          x-ucm-constraints:
+          - severity: Warning
+            tier: Recommended
+            message: A revoked version is not typed as ucm:ConsentDirective.
+      required: ["@type", "hasConsentInteractionType"]
+      x-ucm-constraints:
+      - severity: Warning
+        tier: Recommended
+        message: Grant, renewal or amendment has no participant in a consent grantor role.
+      - severity: Warning
+        tier: Recommended
+        message: Interaction revokes a consent directive but is not typed as a revocation.
+      - severity: Warning
+        tier: Recommended
+        message: Revocation names no consent directive that it revokes.
+      examples:
+        - '@id': http://example.org/ucm/ci-dana-grant
+          '@type': ConsentInteraction
+          hasConsentInteractionType: ConsentGrant
+          occursDuring:
+          - http://example.org/ucm/t-dana-grant
+        - '@id': http://example.org/ucm/ci-jamie-amend
+          '@type': ConsentInteraction
+          hasConsentInteractionType: ConsentAmendment
+          occursDuring:
+          - http://example.org/ucm/t-jamie-amend
+        - '@id': http://example.org/ucm/ci-jamie-grant
+          '@type': ConsentInteraction
+          hasConsentInteractionType: ConsentGrant
+          occursDuring:
+          - http://example.org/ucm/t-jamie-grant
+        - '@id': http://example.org/ucm/ci-jamie-revoke
+          '@type': ConsentInteraction
+          hasConsentInteractionType: ConsentRevocation
+          occursDuring:
+          - http://example.org/ucm/t-jamie-revoke
+          revokes:
+          - http://example.org/ucm/cd-jamie-2
+
+    "ConsentProxyRole":
+      type: object
+      description: "The role of a person who grants or revokes consent on behalf of another (ucm:consentOnBehalfOf), such as a parent for a minor or a guardian."
+      x-jsonld-type: "ucm:ConsentProxyRole"
+      x-semantic-uri: "https://www.w3.org/ns/ucm#ConsentProxyRole"
+      allOf:
+        - $ref: '#/components/schemas/ConsentGrantorRole'
+      properties:
+        "@type":
+          oneOf:
+          - type: string
+            enum:
+            - ConsentProxyRole
+          - type: array
+            items:
+              type: string
+            minItems: 1
+            contains:
+              enum:
+              - ConsentProxyRole
+          description: "Class of the node: this class or one of its subclasses. A real JSON-LD producer may type a node with more than one class (e.g. every OWL individual is also owl:NamedIndividual), so an array that merely contains one of these terms is accepted too."
+      required: ["@type"]
+      examples:
+        - '@id': http://example.org/ucm/role-consent-proxy
+          '@type': ConsentProxyRole
+
     "CoordinationRequest":
       type: object
       description: "A process in which coordination is requested between participating entities."
@@ -2936,6 +3284,22 @@ components:
           hasClosureReason: ClosedConnected
           hasLifecycleState: Accepted
           hasReferralDisposition: ReferralAccepted
+        - '@id': http://example.org/ucm/req-eli
+          '@type': CoordinationRequest
+          authorizedByConsent:
+          - http://example.org/ucm/cd-dana
+          hasActivityFocus:
+          - http://example.org/ucm/focus-1
+          occursDuring:
+          - http://example.org/ucm/t-eli-referral
+        - '@id': http://example.org/ucm/req-jamie
+          '@type': CoordinationRequest
+          authorizedByConsent:
+          - http://example.org/ucm/cd-jamie-1
+          hasActivityFocus:
+          - http://example.org/ucm/focus-1
+          occursDuring:
+          - http://example.org/ucm/t-jamie-referral
 
     "CoordinativeActivity":
       type: object
@@ -3171,6 +3535,7 @@ components:
             - Entity
             - CareTeam
             - CommunityGroup
+            - ConsentDirective
             - Device
             - Household
             - InformationArtifact
@@ -3187,6 +3552,7 @@ components:
               - Entity
               - CareTeam
               - CommunityGroup
+              - ConsentDirective
               - Device
               - Household
               - InformationArtifact
@@ -3324,6 +3690,14 @@ components:
           hasHandshakeFulfillment: FulfillmentConfirmed
           negotiates:
           - http://example.org/ucm/req-1
+        - '@id': http://example.org/ucm/hs-jamie
+          '@type': Handshake
+          authorizedByConsent:
+          - http://example.org/ucm/cd-jamie-2
+          negotiates:
+          - http://example.org/ucm/req-jamie
+          occursDuring:
+          - http://example.org/ucm/t-jamie-handshake
 
     "Household":
       type: object
@@ -3563,6 +3937,7 @@ components:
           - type: string
             enum:
             - InformationArtifact
+            - ConsentDirective
           - type: array
             items:
               type: string
@@ -3570,8 +3945,11 @@ components:
             contains:
               enum:
               - InformationArtifact
+              - ConsentDirective
           description: "Class of the node: this class or one of its subclasses. A real JSON-LD producer may type a node with more than one class (e.g. every OWL individual is also owl:NamedIndividual), so an array that merely contains one of these terms is accepted too."
       required: ["@type"]
+      x-ucm-subclasses:
+      - ConsentDirective
 
     "Location":
       type: object
@@ -3746,6 +4124,8 @@ components:
           description: "Class of the node: this class or one of its subclasses. A real JSON-LD producer may type a node with more than one class (e.g. every OWL individual is also owl:NamedIndividual), so an array that merely contains one of these terms is accepted too."
       required: ["@type"]
       examples:
+        - '@id': http://example.org/ucm/org-clinic
+          '@type': Organization
         - '@id': http://example.org/ucm/org-ecm
           '@type':
           - Organization
@@ -3756,6 +4136,10 @@ components:
           - http://www.w3.org/2002/07/owl#NamedIndividual
           acceptsRequest:
           - http://example.org/ucm/p-fund
+        - '@id': http://example.org/ucm/org-housing
+          '@type': Organization
+        - '@id': http://example.org/ucm/org-shelter
+          '@type': Organization
 
     "Participation":
       type: object
@@ -3790,6 +4174,14 @@ components:
           - severity: Warning
             tier: Recommended
             message: Assumed role is not typed as ucm:Role.
+        "consentOnBehalfOf":
+          type: array
+          items:
+            $ref: '#/components/schemas/NodeRef'
+          uniqueItems: true
+          description: "Relates a proxy's participation in a consent interaction to the person the proxy acts for, such as a minor or a person under guardianship. The proxy's authority ends when the participation's validity ends."
+          x-semantic-uri: https://www.w3.org/ns/ucm#consentOnBehalfOf
+          x-ucm-range: ucm:Entity
         "enactiveDuring":
           type: array
           items:
@@ -3903,6 +4295,39 @@ components:
           participatingEntity: http://example.org/ucm/cm-1
           validFrom: '2026-08-28T09:00:00-07:00'
           validTo: '2026-10-31T17:00:00-07:00'
+        - '@id': http://example.org/ucm/p-dana-grantor
+          '@type': Participation
+          assumesRole:
+          - http://example.org/ucm/role-consent-grantor
+          occursWithin: http://example.org/ucm/ci-dana-grant
+          participatingEntity: http://example.org/ucm/dana
+        - '@id': http://example.org/ucm/p-dana-proxy
+          '@type': Participation
+          assumesRole:
+          - http://example.org/ucm/role-consent-proxy
+          consentOnBehalfOf:
+          - http://example.org/ucm/eli
+          occursWithin: http://example.org/ucm/ci-dana-grant
+          participatingEntity: http://example.org/ucm/dana
+          validTo: '2031-04-10T00:00:00-07:00'
+        - '@id': http://example.org/ucm/p-dana-subject
+          '@type': Participation
+          assumesRole:
+          - http://example.org/ucm/role-consent-client
+          occursWithin: http://example.org/ucm/ci-dana-grant
+          participatingEntity: http://example.org/ucm/dana
+        - '@id': http://example.org/ucm/p-eli-client
+          '@type': Participation
+          assumesRole:
+          - http://example.org/ucm/role-consent-client
+          occursWithin: http://example.org/ucm/req-eli
+          participatingEntity: http://example.org/ucm/eli
+        - '@id': http://example.org/ucm/p-eli-subject
+          '@type': Participation
+          assumesRole:
+          - http://example.org/ucm/role-consent-client
+          occursWithin: http://example.org/ucm/ci-dana-grant
+          participatingEntity: http://example.org/ucm/eli
         - '@id': http://example.org/ucm/p-fund
           '@type':
           - Participation
@@ -3911,6 +4336,36 @@ components:
           - http://example.org/ucm/role-prov
           occursWithin: http://example.org/ucm/req-1
           participatingEntity: http://example.org/ucm/org-fund
+        - '@id': http://example.org/ucm/p-jamie-amender
+          '@type': Participation
+          assumesRole:
+          - http://example.org/ucm/role-consent-grantor
+          occursWithin: http://example.org/ucm/ci-jamie-amend
+          participatingEntity: http://example.org/ucm/jamie
+        - '@id': http://example.org/ucm/p-jamie-client
+          '@type': Participation
+          assumesRole:
+          - http://example.org/ucm/role-consent-client
+          occursWithin: http://example.org/ucm/req-jamie
+          participatingEntity: http://example.org/ucm/jamie
+        - '@id': http://example.org/ucm/p-jamie-grantor
+          '@type': Participation
+          assumesRole:
+          - http://example.org/ucm/role-consent-grantor
+          occursWithin: http://example.org/ucm/ci-jamie-grant
+          participatingEntity: http://example.org/ucm/jamie
+        - '@id': http://example.org/ucm/p-jamie-revoker
+          '@type': Participation
+          assumesRole:
+          - http://example.org/ucm/role-consent-grantor
+          occursWithin: http://example.org/ucm/ci-jamie-revoke
+          participatingEntity: http://example.org/ucm/jamie
+        - '@id': http://example.org/ucm/p-jamie-subject
+          '@type': Participation
+          assumesRole:
+          - http://example.org/ucm/role-consent-client
+          occursWithin: http://example.org/ucm/ci-jamie-grant
+          participatingEntity: http://example.org/ucm/jamie
         - '@id': http://example.org/ucm/p-pat
           '@type':
           - Participation
@@ -4007,6 +4462,12 @@ components:
           - http://www.w3.org/2002/07/owl#NamedIndividual
           affiliatedWith:
           - http://example.org/ucm/org-ecm
+        - '@id': http://example.org/ucm/dana
+          '@type': Person
+        - '@id': http://example.org/ucm/eli
+          '@type': Person
+        - '@id': http://example.org/ucm/jamie
+          '@type': Person
         - '@id': http://example.org/ucm/person-a
           '@type':
           - Person
@@ -4052,6 +4513,7 @@ components:
             - Process
             - CareCoordinationInteraction
             - ClinicalEncounter
+            - ConsentInteraction
             - CoordinationRequest
             - CoordinativeActivity
             - EligibilityDetermination
@@ -4068,6 +4530,7 @@ components:
               - Process
               - CareCoordinationInteraction
               - ClinicalEncounter
+              - ConsentInteraction
               - CoordinationRequest
               - CoordinativeActivity
               - EligibilityDetermination
@@ -4076,6 +4539,14 @@ components:
               - HousingAssessment
               - SocialCareInteraction
           description: "Class of the node: this class or one of its subclasses. A real JSON-LD producer may type a node with more than one class (e.g. every OWL individual is also owl:NamedIndividual), so an array that merely contains one of these terms is accepted too."
+        "authorizedByConsent":
+          type: array
+          items:
+            $ref: '#/components/schemas/NodeRef'
+          uniqueItems: true
+          description: "Relates a coordination act, such as a request, a handshake or a disclosure, to the consent directive version it relied on. The act is judged as of its own time."
+          x-semantic-uri: https://www.w3.org/ns/ucm#authorizedByConsent
+          x-ucm-range: ucm:ConsentDirective
         "hasActivityFocus":
           type: array
           items:
@@ -4125,6 +4596,7 @@ components:
       required: ["@type"]
       x-ucm-subclasses:
       - CareCoordinationInteraction
+      - ConsentInteraction
       - CoordinationRequest
       - CoordinativeActivity
       - EligibilityDetermination
@@ -4278,6 +4750,8 @@ components:
             - BeneficiaryRole
             - CaregiverRole
             - ClientRole
+            - ConsentGrantorRole
+            - ConsentProxyRole
             - CoordinatorRole
             - PatientRole
             - ProviderRole
@@ -4293,6 +4767,8 @@ components:
               - BeneficiaryRole
               - CaregiverRole
               - ClientRole
+              - ConsentGrantorRole
+              - ConsentProxyRole
               - CoordinatorRole
               - PatientRole
               - ProviderRole
@@ -4302,6 +4778,7 @@ components:
       required: ["@type"]
       x-ucm-subclasses:
       - CaregiverRole
+      - ConsentGrantorRole
       - CoordinatorRole
       - ProviderRole
       - SubjectRole

@@ -7,6 +7,8 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix time: <http://www.w3.org/2006/time#> .
+@prefix dpv: <https://w3id.org/dpv#> .
+@prefix pd: <https://w3id.org/dpv/pd#> .
 @prefix ucm-shapes-example: <https://www.w3.org/ns/ucm#shapes-example> .
 @base <https://www.w3.org/ns/ucm#shapes-example#> .
 
@@ -465,6 +467,164 @@ ex:t-assess rdf:type owl:NamedIndividual ,
 ex:traj-1 rdf:type owl:NamedIndividual ,
                    ucm:CareTrajectoryContext ;
           rdfs:label "After assessment, before referral acceptance" .
+
+
+#################################################################
+#    Consent (minimal model). People and organizations are fictitious.
+#
+#    Jamie: cross-provider consent for a clinic and a housing agency,
+#    a referral relying on it, an amendment that drops the housing
+#    agency, a handshake relying on the amended version, then a
+#    revocation. Every act is judged as of its own time, so the referral
+#    and the handshake stay authorized after the revocation.
+#
+#    Dana: cross-client consent for herself and her son Eli, given as
+#    his proxy until he turns 18, for a shelter and the clinic.
+#################################################################
+
+# ---------------------------------------------------------------- shared
+ex:org-clinic a ucm:Organization .
+ex:org-housing a ucm:Organization .
+ex:org-shelter a ucm:Organization .
+ex:role-consent-client a ucm:ClientRole .
+ex:role-consent-grantor a ucm:ConsentGrantorRole .
+ex:role-consent-proxy a ucm:ConsentProxyRole .
+
+# ---------------------------------------------------------------- Jamie: cross-provider
+ex:jamie a ucm:Person .
+
+ex:ci-jamie-grant a ucm:ConsentInteraction ;
+    ucm:hasConsentInteractionType ucm:ConsentGrant ;
+    ucm:occursDuring ex:t-jamie-grant .
+ex:p-jamie-grantor a ucm:Participation ;
+    ucm:participatingEntity ex:jamie ;
+    ucm:occursWithin ex:ci-jamie-grant ;
+    ucm:assumesRole ex:role-consent-grantor .
+ex:p-jamie-subject a ucm:Participation ;
+    ucm:participatingEntity ex:jamie ;
+    ucm:occursWithin ex:ci-jamie-grant ;
+    ucm:assumesRole ex:role-consent-client .
+
+ex:cd-jamie-1 a ucm:ConsentDirective ;
+    ucm:recordsConsentFrom ex:ci-jamie-grant ;
+    ucm:consentSubject ex:p-jamie-subject ;
+    ucm:hasConsentScope ucm:CrossProviderConsent ;
+    ucm:permitsRecipient ex:org-clinic , ex:org-housing ;
+    ucm:permitsPurpose dpv:ServiceProvision ;
+    ucm:coversInformation pd:Health , pd:Income ;
+    ucm:validDuring ex:t-jamie-validity-1 .
+
+ex:req-jamie a ucm:CoordinationRequest ;               # relies on version 1
+    ucm:hasActivityFocus ex:focus-1 ;
+    ucm:authorizedByConsent ex:cd-jamie-1 ;
+    ucm:occursDuring ex:t-jamie-referral .
+ex:p-jamie-client a ucm:Participation ;
+    ucm:participatingEntity ex:jamie ;
+    ucm:occursWithin ex:req-jamie ;
+    ucm:assumesRole ex:role-consent-client .
+
+# Amendment: Jamie drops the housing agency, producing version 2
+ex:ci-jamie-amend a ucm:ConsentInteraction ;
+    ucm:hasConsentInteractionType ucm:ConsentAmendment ;
+    ucm:occursDuring ex:t-jamie-amend .
+ex:p-jamie-amender a ucm:Participation ;
+    ucm:participatingEntity ex:jamie ;
+    ucm:occursWithin ex:ci-jamie-amend ;
+    ucm:assumesRole ex:role-consent-grantor .
+ex:cd-jamie-2 a ucm:ConsentDirective ;
+    ucm:supersedes ex:cd-jamie-1 ;
+    ucm:recordsConsentFrom ex:ci-jamie-amend ;
+    ucm:consentSubject ex:p-jamie-subject ;
+    ucm:hasConsentScope ucm:CrossProviderConsent ;
+    ucm:permitsRecipient ex:org-clinic ;
+    ucm:permitsPurpose dpv:ServiceProvision ;
+    ucm:coversInformation pd:Health ;
+    ucm:validDuring ex:t-jamie-validity-2 .
+
+ex:hs-jamie a ucm:Handshake ;                          # relies on version 2
+    ucm:negotiates ex:req-jamie ;
+    ucm:authorizedByConsent ex:cd-jamie-2 ;
+    ucm:occursDuring ex:t-jamie-handshake .
+
+# Revocation: ends version 2 from its own time; the referral and the
+# handshake came before it and stay authorized
+ex:ci-jamie-revoke a ucm:ConsentInteraction ;
+    ucm:hasConsentInteractionType ucm:ConsentRevocation ;
+    ucm:revokes ex:cd-jamie-2 ;
+    ucm:occursDuring ex:t-jamie-revoke .
+ex:p-jamie-revoker a ucm:Participation ;
+    ucm:participatingEntity ex:jamie ;
+    ucm:occursWithin ex:ci-jamie-revoke ;
+    ucm:assumesRole ex:role-consent-grantor .
+
+ex:t-jamie-grant a time:Instant ;
+    time:inXSDDateTimeStamp "2026-12-01T10:00:00-08:00"^^xsd:dateTimeStamp .
+ex:t-jamie-validity-1 a time:ProperInterval ;
+    time:hasBeginning [ a time:Instant ; time:inXSDDateTimeStamp "2026-12-01T10:00:00-08:00"^^xsd:dateTimeStamp ] ;
+    time:hasEnd       [ a time:Instant ; time:inXSDDateTimeStamp "2027-12-01T00:00:00-08:00"^^xsd:dateTimeStamp ] .
+ex:t-jamie-referral a time:Instant ;
+    time:inXSDDateTimeStamp "2026-12-05T09:00:00-08:00"^^xsd:dateTimeStamp .
+ex:t-jamie-amend a time:Instant ;
+    time:inXSDDateTimeStamp "2027-02-01T10:00:00-08:00"^^xsd:dateTimeStamp .
+ex:t-jamie-validity-2 a time:ProperInterval ;
+    time:hasBeginning [ a time:Instant ; time:inXSDDateTimeStamp "2027-02-01T10:00:00-08:00"^^xsd:dateTimeStamp ] ;
+    time:hasEnd       [ a time:Instant ; time:inXSDDateTimeStamp "2027-12-01T00:00:00-08:00"^^xsd:dateTimeStamp ] .
+ex:t-jamie-handshake a time:Instant ;
+    time:inXSDDateTimeStamp "2027-03-10T14:00:00-08:00"^^xsd:dateTimeStamp .
+ex:t-jamie-revoke a time:Instant ;
+    time:inXSDDateTimeStamp "2027-06-01T09:00:00-07:00"^^xsd:dateTimeStamp .
+
+# ---------------------------------------------------------------- Dana and Eli: cross-client
+ex:dana a ucm:Person .
+ex:eli a ucm:Person .                                  # turns 18 on 2031-04-10
+
+ex:ci-dana-grant a ucm:ConsentInteraction ;
+    ucm:hasConsentInteractionType ucm:ConsentGrant ;
+    ucm:occursDuring ex:t-dana-grant .
+ex:p-dana-grantor a ucm:Participation ;                # for herself
+    ucm:participatingEntity ex:dana ;
+    ucm:occursWithin ex:ci-dana-grant ;
+    ucm:assumesRole ex:role-consent-grantor .
+ex:p-dana-proxy a ucm:Participation ;                  # for Eli, until he turns 18
+    ucm:participatingEntity ex:dana ;
+    ucm:occursWithin ex:ci-dana-grant ;
+    ucm:assumesRole ex:role-consent-proxy ;
+    ucm:consentOnBehalfOf ex:eli ;
+    ucm:validTo "2031-04-10T00:00:00-07:00"^^xsd:dateTime .
+ex:p-dana-subject a ucm:Participation ;
+    ucm:participatingEntity ex:dana ;
+    ucm:occursWithin ex:ci-dana-grant ;
+    ucm:assumesRole ex:role-consent-client .
+ex:p-eli-subject a ucm:Participation ;
+    ucm:participatingEntity ex:eli ;
+    ucm:occursWithin ex:ci-dana-grant ;
+    ucm:assumesRole ex:role-consent-client .
+
+ex:cd-dana a ucm:ConsentDirective ;
+    ucm:recordsConsentFrom ex:ci-dana-grant ;
+    ucm:consentSubject ex:p-dana-subject , ex:p-eli-subject ;
+    ucm:hasConsentScope ucm:CrossClientConsent , ucm:CrossProviderConsent ;
+    ucm:permitsRecipient ex:org-shelter , ex:org-clinic ;
+    ucm:permitsPurpose dpv:ServiceProvision ;
+    ucm:coversInformation pd:Health ;
+    ucm:validDuring ex:t-dana-validity .
+
+ex:req-eli a ucm:CoordinationRequest ;
+    ucm:hasActivityFocus ex:focus-1 ;
+    ucm:authorizedByConsent ex:cd-dana ;
+    ucm:occursDuring ex:t-eli-referral .
+ex:p-eli-client a ucm:Participation ;
+    ucm:participatingEntity ex:eli ;
+    ucm:occursWithin ex:req-eli ;
+    ucm:assumesRole ex:role-consent-client .
+
+ex:t-dana-grant a time:Instant ;
+    time:inXSDDateTimeStamp "2026-12-02T15:00:00-08:00"^^xsd:dateTimeStamp .
+ex:t-dana-validity a time:ProperInterval ;
+    time:hasBeginning [ a time:Instant ; time:inXSDDateTimeStamp "2026-12-02T15:00:00-08:00"^^xsd:dateTimeStamp ] ;
+    time:hasEnd       [ a time:Instant ; time:inXSDDateTimeStamp "2027-12-02T00:00:00-08:00"^^xsd:dateTimeStamp ] .
+ex:t-eli-referral a time:Instant ;
+    time:inXSDDateTimeStamp "2027-01-15T11:00:00-08:00"^^xsd:dateTimeStamp .
 
 
 ###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi

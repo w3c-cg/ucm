@@ -9,12 +9,15 @@ to_fhir_bundle(nodes)   UCM JSON-LD nodes (compacted with the generated context)
 from_fhir_bundle(b)     Bundle produced by to_fhir_bundle → UCM JSON-LD nodes
 
 Identity: every resource carries its UCM IRI as identifier (system
-urn:ietf:rfc:3986) and its UCM class as meta.tag; fullUrl and id are
+urn:ietf:rfc:3986; Provenance, which has no identifier in R4, carries it in the
+node-iri extension) and its UCM class as meta.tag; fullUrl and id are
 UUIDv5 of the IRI, so output is deterministic. Nodes folded into a resource
 (e.g., participations in Encounter.participant) carry their IRI in the
-node-iri extension. Multi-hop paths (statementSubject/participatingEntity)
-are one-way: the reverse direction cannot recover the intermediate node.
-Standard library only.
+node-iri extension. A two-hop path (statementSubject/participatingEntity)
+tags its value with the intermediate node's IRI, so the reverse direction
+rebuilds both hops; longer paths, via paths and one-way fields are not
+reversed. A code several UCM concepts share (Consent.status inactive) keeps
+the exact concept in the primitive's extension (_status). Standard library only.
 """
 
 from __future__ import annotations
@@ -26,7 +29,10 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 FHIR_VERSION = '4.0.1'
 CODE_SYSTEM = 'https://www.w3.org/ns/ucm#'
 NODE_IRI_EXTENSION = 'https://www.w3.org/ns/ucm#fhirNode'
+LINK_EXTENSION = NODE_IRI_EXTENSION + "Link"
 URI_SYSTEM = "urn:ietf:rfc:3986"
+# R4 resources with no identifier element; their UCM IRI goes in the node-iri extension instead
+NO_IDENTIFIER = ['AuditEvent', 'Binary', 'OperationOutcome', 'Parameters', 'Provenance']
 
 # Compiled mapping: UCM class term → resource spec
 MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
@@ -50,6 +56,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                'by_role': [],
                'constants': {'type': 'person', 'actual': True},
                'fields': {'member': {'property': [],
+                                     'via': [],
+                                     'one_way': False,
+                                     'system': None,
+                                     'coding': False,
+                                     'resource_types': [],
+                                     'when': {},
+                                     'required': False,
+                                     'marker': None,
+                                     'shared': False,
                                      'inverse': 'membershipIn',
                                      'class': 'Membership',
                                      'roles': [],
@@ -57,6 +72,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                      'transform': 'direct',
                                      'single': False,
                                      'each': {'entity': {'property': [],
+                                                         'via': [],
+                                                         'one_way': False,
+                                                         'system': None,
+                                                         'coding': False,
+                                                         'resource_types': [],
+                                                         'when': {},
+                                                         'required': False,
+                                                         'marker': None,
+                                                         'shared': False,
                                                          'inverse': 'hasMembership',
                                                          'class': None,
                                                          'roles': [],
@@ -68,6 +92,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
               'by_role': [],
               'constants': {},
               'fields': {'participant': {'property': ['hasMember'],
+                                         'via': [],
+                                         'one_way': False,
+                                         'system': None,
+                                         'coding': False,
+                                         'resource_types': [],
+                                         'when': {},
+                                         'required': False,
+                                         'marker': None,
+                                         'shared': False,
                                          'inverse': None,
                                          'class': None,
                                          'roles': [],
@@ -75,6 +108,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                          'transform': 'direct',
                                          'single': False,
                                          'each': {'member': {'property': [],
+                                                             'via': [],
+                                                             'one_way': False,
+                                                             'system': None,
+                                                             'coding': False,
+                                                             'resource_types': [],
+                                                             'when': {},
+                                                             'required': False,
+                                                             'marker': None,
+                                                             'shared': False,
                                                              'inverse': None,
                                                              'class': None,
                                                              'roles': [],
@@ -88,6 +130,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                      'class': {'system': 'http://terminology.hl7.org/CodeSystem/v3-NullFlavor',
                                                'code': 'UNK'}},
                        'fields': {'subject': {'property': ['hasPatient'],
+                                              'via': [],
+                                              'one_way': False,
+                                              'system': None,
+                                              'coding': False,
+                                              'resource_types': [],
+                                              'when': {},
+                                              'required': False,
+                                              'marker': None,
+                                              'shared': False,
                                               'inverse': None,
                                               'class': None,
                                               'roles': [],
@@ -95,6 +146,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                               'transform': 'reference',
                                               'single': True},
                                   'participant': {'property': [],
+                                                  'via': [],
+                                                  'one_way': False,
+                                                  'system': None,
+                                                  'coding': False,
+                                                  'resource_types': [],
+                                                  'when': {},
+                                                  'required': False,
+                                                  'marker': None,
+                                                  'shared': False,
                                                   'inverse': 'occursWithin',
                                                   'class': 'Participation',
                                                   'roles': [],
@@ -102,6 +162,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                                   'transform': 'direct',
                                                   'single': False,
                                                   'each': {'individual': {'property': ['participatingEntity'],
+                                                                          'via': [],
+                                                                          'one_way': False,
+                                                                          'system': None,
+                                                                          'coding': False,
+                                                                          'resource_types': [],
+                                                                          'when': {},
+                                                                          'required': False,
+                                                                          'marker': None,
+                                                                          'shared': False,
                                                                           'inverse': None,
                                                                           'class': None,
                                                                           'roles': [],
@@ -109,6 +178,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                                                           'transform': 'reference',
                                                                           'single': True},
                                                            'type': {'property': ['assumesRole'],
+                                                                    'via': [],
+                                                                    'one_way': False,
+                                                                    'system': None,
+                                                                    'coding': False,
+                                                                    'resource_types': [],
+                                                                    'when': {},
+                                                                    'required': False,
+                                                                    'marker': None,
+                                                                    'shared': False,
                                                                     'inverse': None,
                                                                     'class': None,
                                                                     'roles': [],
@@ -116,6 +194,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                                                     'transform': 'role-coding',
                                                                     'single': False},
                                                            'period.start': {'property': ['validFrom'],
+                                                                            'via': [],
+                                                                            'one_way': False,
+                                                                            'system': None,
+                                                                            'coding': False,
+                                                                            'resource_types': [],
+                                                                            'when': {},
+                                                                            'required': False,
+                                                                            'marker': None,
+                                                                            'shared': False,
                                                                             'inverse': None,
                                                                             'class': None,
                                                                             'roles': [],
@@ -123,6 +210,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                                                             'transform': 'direct',
                                                                             'single': True},
                                                            'period.end': {'property': ['validTo'],
+                                                                          'via': [],
+                                                                          'one_way': False,
+                                                                          'system': None,
+                                                                          'coding': False,
+                                                                          'resource_types': [],
+                                                                          'when': {},
+                                                                          'required': False,
+                                                                          'marker': None,
+                                                                          'shared': False,
                                                                           'inverse': None,
                                                                           'class': None,
                                                                           'roles': [],
@@ -134,6 +230,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                          'by_role': [],
                          'constants': {'intent': 'order'},
                          'fields': {'status': {'property': ['hasLifecycleState'],
+                                               'via': [],
+                                               'one_way': False,
+                                               'system': None,
+                                               'coding': False,
+                                               'resource_types': [],
+                                               'when': {},
+                                               'required': False,
+                                               'marker': None,
+                                               'shared': False,
                                                'inverse': None,
                                                'class': None,
                                                'roles': [],
@@ -143,25 +248,68 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                                'map': {'https://www.w3.org/ns/ucm#Pending': 'requested',
                                                        'https://www.w3.org/ns/ucm#Accepted': 'accepted',
                                                        'https://www.w3.org/ns/ucm#Declined': 'rejected'},
+                                               'ambiguous': [],
                                                'reverse': {'requested': 'Pending',
                                                            'accepted': 'Accepted',
                                                            'rejected': 'Declined'},
                                                'default': 'draft'},
                                     'businessStatus': {'property': ['hasReferralDisposition'],
+                                                       'via': [],
+                                                       'one_way': False,
+                                                       'system': None,
+                                                       'coding': False,
+                                                       'resource_types': [],
+                                                       'when': {},
+                                                       'required': False,
+                                                       'marker': None,
+                                                       'shared': False,
                                                        'inverse': None,
                                                        'class': None,
                                                        'roles': [],
                                                        'exclude_roles': [],
                                                        'transform': 'concept-coding',
-                                                       'single': True},
+                                                       'single': True,
+                                                       'concepts': ['ReferralAccepted',
+                                                                    'ReferralDeclined',
+                                                                    'ReferralExpired',
+                                                                    'ReferralPending',
+                                                                    'ReferralWithdrawn']},
                                     'statusReason': {'property': ['hasClosureReason'],
+                                                     'via': [],
+                                                     'one_way': False,
+                                                     'system': None,
+                                                     'coding': False,
+                                                     'resource_types': [],
+                                                     'when': {},
+                                                     'required': False,
+                                                     'marker': None,
+                                                     'shared': False,
                                                      'inverse': None,
                                                      'class': None,
                                                      'roles': [],
                                                      'exclude_roles': [],
                                                      'transform': 'concept-coding',
-                                                     'single': True},
+                                                     'single': True,
+                                                     'concepts': ['ClientDeclined',
+                                                                  'ClientUnreachable',
+                                                                  'ClosedConnected',
+                                                                  'ClosedNoLongerNeeded',
+                                                                  'ClosedNotConnected',
+                                                                  'Ineligible',
+                                                                  'MissingVerification',
+                                                                  'OtherClosureReason',
+                                                                  'OutOfArea',
+                                                                  'ProgramCapacity']},
                                     'description': {'property': ['hasActivityFocus', 'rdfs:label'],
+                                                    'via': [],
+                                                    'one_way': False,
+                                                    'system': None,
+                                                    'coding': False,
+                                                    'resource_types': [],
+                                                    'when': {},
+                                                    'required': False,
+                                                    'marker': None,
+                                                    'shared': False,
                                                     'inverse': None,
                                                     'class': None,
                                                     'roles': [],
@@ -169,6 +317,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                                     'transform': 'direct',
                                                     'single': True},
                                     'for': {'property': ['participatingEntity'],
+                                            'via': [],
+                                            'one_way': False,
+                                            'system': None,
+                                            'coding': False,
+                                            'resource_types': [],
+                                            'when': {},
+                                            'required': False,
+                                            'marker': None,
+                                            'shared': False,
                                             'inverse': 'occursWithin',
                                             'class': 'Participation',
                                             'roles': ['SubjectRole'],
@@ -176,6 +333,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                             'transform': 'reference',
                                             'single': True},
                                     'requester': {'property': ['participatingEntity'],
+                                                  'via': [],
+                                                  'one_way': False,
+                                                  'system': None,
+                                                  'coding': False,
+                                                  'resource_types': [],
+                                                  'when': {},
+                                                  'required': False,
+                                                  'marker': None,
+                                                  'shared': False,
                                                   'inverse': 'occursWithin',
                                                   'class': 'Participation',
                                                   'roles': ['CoordinatorRole'],
@@ -183,6 +349,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                                   'transform': 'reference',
                                                   'single': True},
                                     'owner': {'property': ['participatingEntity'],
+                                              'via': [],
+                                              'one_way': False,
+                                              'system': None,
+                                              'coding': False,
+                                              'resource_types': [],
+                                              'when': {},
+                                              'required': False,
+                                              'marker': None,
+                                              'shared': False,
                                               'inverse': 'occursWithin',
                                               'class': 'Participation',
                                               'roles': ['ProviderRole'],
@@ -194,6 +369,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                         'by_role': [],
                         'constants': {},
                         'fields': {'code': {'property': [],
+                                            'via': [],
+                                            'one_way': False,
+                                            'system': None,
+                                            'coding': False,
+                                            'resource_types': [],
+                                            'when': {},
+                                            'required': False,
+                                            'marker': None,
+                                            'shared': False,
                                             'inverse': None,
                                             'class': None,
                                             'roles': [],
@@ -202,6 +386,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                             'single': True},
                                    'subject': {'property': ['statementSubject',
                                                             'participatingEntity'],
+                                               'via': [],
+                                               'one_way': False,
+                                               'system': None,
+                                               'coding': False,
+                                               'resource_types': [],
+                                               'when': {},
+                                               'required': False,
+                                               'marker': None,
+                                               'shared': False,
                                                'inverse': None,
                                                'class': None,
                                                'roles': [],
@@ -209,6 +402,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                                'transform': 'reference',
                                                'single': True},
                                    'recordedDate': {'property': ['statementDate'],
+                                                    'via': [],
+                                                    'one_way': False,
+                                                    'system': None,
+                                                    'coding': False,
+                                                    'resource_types': [],
+                                                    'when': {},
+                                                    'required': False,
+                                                    'marker': None,
+                                                    'shared': False,
                                                     'inverse': None,
                                                     'class': None,
                                                     'roles': [],
@@ -220,6 +422,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                           'by_role': [],
                           'constants': {'status': 'final'},
                           'fields': {'code': {'property': [],
+                                              'via': [],
+                                              'one_way': False,
+                                              'system': None,
+                                              'coding': False,
+                                              'resource_types': [],
+                                              'when': {},
+                                              'required': False,
+                                              'marker': None,
+                                              'shared': False,
                                               'inverse': None,
                                               'class': None,
                                               'roles': [],
@@ -228,6 +439,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                               'single': True},
                                      'subject': {'property': ['statementSubject',
                                                               'participatingEntity'],
+                                                 'via': [],
+                                                 'one_way': False,
+                                                 'system': None,
+                                                 'coding': False,
+                                                 'resource_types': [],
+                                                 'when': {},
+                                                 'required': False,
+                                                 'marker': None,
+                                                 'shared': False,
                                                  'inverse': None,
                                                  'class': None,
                                                  'roles': [],
@@ -235,6 +455,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                                  'transform': 'reference',
                                                  'single': True},
                                      'effectiveDateTime': {'property': ['statementDate'],
+                                                           'via': [],
+                                                           'one_way': False,
+                                                           'system': None,
+                                                           'coding': False,
+                                                           'resource_types': [],
+                                                           'when': {},
+                                                           'required': False,
+                                                           'marker': None,
+                                                           'shared': False,
                                                            'inverse': None,
                                                            'class': None,
                                                            'roles': [],
@@ -246,6 +475,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                       'by_role': [],
                       'constants': {'status': 'final'},
                       'fields': {'code': {'property': [],
+                                          'via': [],
+                                          'one_way': False,
+                                          'system': None,
+                                          'coding': False,
+                                          'resource_types': [],
+                                          'when': {},
+                                          'required': False,
+                                          'marker': None,
+                                          'shared': False,
                                           'inverse': None,
                                           'class': None,
                                           'roles': [],
@@ -254,6 +492,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                           'single': True},
                                  'subject': {'property': ['statementSubject',
                                                           'participatingEntity'],
+                                             'via': [],
+                                             'one_way': False,
+                                             'system': None,
+                                             'coding': False,
+                                             'resource_types': [],
+                                             'when': {},
+                                             'required': False,
+                                             'marker': None,
+                                             'shared': False,
                                              'inverse': None,
                                              'class': None,
                                              'roles': [],
@@ -261,6 +508,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                              'transform': 'reference',
                                              'single': True},
                                  'effectiveDateTime': {'property': ['statementDate'],
+                                                       'via': [],
+                                                       'one_way': False,
+                                                       'system': None,
+                                                       'coding': False,
+                                                       'resource_types': [],
+                                                       'when': {},
+                                                       'required': False,
+                                                       'marker': None,
+                                                       'shared': False,
                                                        'inverse': None,
                                                        'class': None,
                                                        'roles': [],
@@ -272,6 +528,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                          'by_role': [],
                          'constants': {'status': 'final'},
                          'fields': {'code': {'property': [],
+                                             'via': [],
+                                             'one_way': False,
+                                             'system': None,
+                                             'coding': False,
+                                             'resource_types': [],
+                                             'when': {},
+                                             'required': False,
+                                             'marker': None,
+                                             'shared': False,
                                              'inverse': None,
                                              'class': None,
                                              'roles': [],
@@ -280,6 +545,15 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                              'single': True},
                                     'subject': {'property': ['statementSubject',
                                                              'participatingEntity'],
+                                                'via': [],
+                                                'one_way': False,
+                                                'system': None,
+                                                'coding': False,
+                                                'resource_types': [],
+                                                'when': {},
+                                                'required': False,
+                                                'marker': None,
+                                                'shared': False,
                                                 'inverse': None,
                                                 'class': None,
                                                 'roles': [],
@@ -287,12 +561,158 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {'Person': {'resource': 'Patient',
                                                 'transform': 'reference',
                                                 'single': True},
                                     'effectiveDateTime': {'property': ['statementDate'],
+                                                          'via': [],
+                                                          'one_way': False,
+                                                          'system': None,
+                                                          'coding': False,
+                                                          'resource_types': [],
+                                                          'when': {},
+                                                          'required': False,
+                                                          'marker': None,
+                                                          'shared': False,
                                                           'inverse': None,
                                                           'class': None,
                                                           'roles': [],
                                                           'exclude_roles': [],
                                                           'transform': 'direct',
-                                                          'single': True}}}}
+                                                          'single': True}}},
+ 'ConsentInteraction': {'resource': 'Provenance',
+                        'profile': None,
+                        'by_role': [],
+                        'constants': {},
+                        'fields': {'target#recorded': {'property': [],
+                                                       'via': [],
+                                                       'one_way': False,
+                                                       'system': None,
+                                                       'coding': False,
+                                                       'resource_types': ['Consent'],
+                                                       'when': {},
+                                                       'required': False,
+                                                       'marker': None,
+                                                       'shared': True,
+                                                       'inverse': 'recordsConsentFrom',
+                                                       'class': 'ConsentDirective',
+                                                       'roles': [],
+                                                       'exclude_roles': [],
+                                                       'transform': 'reference',
+                                                       'single': False},
+                                   'target#revoked': {'property': ['revokes'],
+                                                      'via': [],
+                                                      'one_way': False,
+                                                      'system': None,
+                                                      'coding': False,
+                                                      'resource_types': ['Consent'],
+                                                      'when': {},
+                                                      'required': False,
+                                                      'marker': 'revoked',
+                                                      'shared': True,
+                                                      'inverse': None,
+                                                      'class': None,
+                                                      'roles': [],
+                                                      'exclude_roles': [],
+                                                      'transform': 'reference',
+                                                      'single': False},
+                                   'recorded': {'property': ['occursDuring',
+                                                             'time:inXSDDateTimeStamp'],
+                                                'via': [],
+                                                'one_way': False,
+                                                'system': None,
+                                                'coding': False,
+                                                'resource_types': [],
+                                                'when': {},
+                                                'required': True,
+                                                'marker': None,
+                                                'shared': False,
+                                                'inverse': None,
+                                                'class': None,
+                                                'roles': [],
+                                                'exclude_roles': [],
+                                                'transform': 'direct',
+                                                'single': True},
+                                   'activity': {'property': ['hasConsentInteractionType'],
+                                                'via': [],
+                                                'one_way': False,
+                                                'system': None,
+                                                'coding': False,
+                                                'resource_types': [],
+                                                'when': {},
+                                                'required': False,
+                                                'marker': None,
+                                                'shared': False,
+                                                'inverse': None,
+                                                'class': None,
+                                                'roles': [],
+                                                'exclude_roles': [],
+                                                'transform': 'concept-coding',
+                                                'single': True,
+                                                'concepts': ['ConsentAmendment',
+                                                             'ConsentGrant',
+                                                             'ConsentRenewal',
+                                                             'ConsentRevocation']},
+                                   'agent': {'property': [],
+                                             'via': [],
+                                             'one_way': False,
+                                             'system': None,
+                                             'coding': False,
+                                             'resource_types': [],
+                                             'when': {},
+                                             'required': True,
+                                             'marker': None,
+                                             'shared': False,
+                                             'inverse': 'occursWithin',
+                                             'class': 'Participation',
+                                             'roles': ['ConsentGrantorRole'],
+                                             'exclude_roles': [],
+                                             'transform': 'direct',
+                                             'single': False,
+                                             'each': {'role': {'property': ['assumesRole'],
+                                                               'via': [],
+                                                               'one_way': False,
+                                                               'system': None,
+                                                               'coding': False,
+                                                               'resource_types': [],
+                                                               'when': {},
+                                                               'required': False,
+                                                               'marker': None,
+                                                               'shared': False,
+                                                               'inverse': None,
+                                                               'class': None,
+                                                               'roles': [],
+                                                               'exclude_roles': [],
+                                                               'transform': 'role-coding',
+                                                               'single': False},
+                                                      'who': {'property': ['participatingEntity'],
+                                                              'via': [],
+                                                              'one_way': False,
+                                                              'system': None,
+                                                              'coding': False,
+                                                              'resource_types': [],
+                                                              'when': {},
+                                                              'required': False,
+                                                              'marker': None,
+                                                              'shared': False,
+                                                              'inverse': None,
+                                                              'class': None,
+                                                              'roles': [],
+                                                              'exclude_roles': [],
+                                                              'transform': 'reference',
+                                                              'single': True},
+                                                      'onBehalfOf': {'property': ['consentOnBehalfOf'],
+                                                                     'via': [],
+                                                                     'one_way': False,
+                                                                     'system': None,
+                                                                     'coding': False,
+                                                                     'resource_types': [],
+                                                                     'when': {},
+                                                                     'required': False,
+                                                                     'marker': None,
+                                                                     'shared': False,
+                                                                     'inverse': None,
+                                                                     'class': None,
+                                                                     'roles': [],
+                                                                     'exclude_roles': [],
+                                                                     'transform': 'reference',
+                                                                     'single': True}}}}}}
 
 # Ontology tables: class ancestry, JSON-LD key aliases, @set terms, concepts
 ANCESTORS: Dict[str, List[str]] = {'ActivityFocus': [],
@@ -313,6 +733,10 @@ ANCESTORS: Dict[str, List[str]] = {'ActivityFocus': [],
  'ClinicalEncounter': ['Encounter', 'Process'],
  'ClinicalStatement': ['Statement'],
  'CommunityGroup': ['SocialGroupEntity', 'Entity'],
+ 'ConsentDirective': ['InformationArtifact', 'Entity'],
+ 'ConsentGrantorRole': ['Role'],
+ 'ConsentInteraction': ['Process'],
+ 'ConsentProxyRole': ['ConsentGrantorRole', 'Role'],
  'CoordinationRequest': ['Process'],
  'CoordinativeActivity': ['Process'],
  'CoordinatorRole': ['Role'],
@@ -365,6 +789,18 @@ KEYS: Dict[str, List[str]] = {'acceptsRequest': ['acceptsRequest',
                     'ucm:affiliatedWith',
                     'https://www.w3.org/ns/ucm#affiliatedWith'],
  'assumesRole': ['assumesRole', 'ucm:assumesRole', 'https://www.w3.org/ns/ucm#assumesRole'],
+ 'authorizedByConsent': ['authorizedByConsent',
+                         'ucm:authorizedByConsent',
+                         'https://www.w3.org/ns/ucm#authorizedByConsent'],
+ 'consentOnBehalfOf': ['consentOnBehalfOf',
+                       'ucm:consentOnBehalfOf',
+                       'https://www.w3.org/ns/ucm#consentOnBehalfOf'],
+ 'consentSubject': ['consentSubject',
+                    'ucm:consentSubject',
+                    'https://www.w3.org/ns/ucm#consentSubject'],
+ 'coversInformation': ['coversInformation',
+                       'ucm:coversInformation',
+                       'https://www.w3.org/ns/ucm#coversInformation'],
  'definedByArtifact': ['definedByArtifact',
                        'ucm:definedByArtifact',
                        'https://www.w3.org/ns/ucm#definedByArtifact'],
@@ -390,6 +826,12 @@ KEYS: Dict[str, List[str]] = {'acceptsRequest': ['acceptsRequest',
  'hasCommitmentStatus': ['hasCommitmentStatus',
                          'ucm:hasCommitmentStatus',
                          'https://www.w3.org/ns/ucm#hasCommitmentStatus'],
+ 'hasConsentInteractionType': ['hasConsentInteractionType',
+                               'ucm:hasConsentInteractionType',
+                               'https://www.w3.org/ns/ucm#hasConsentInteractionType'],
+ 'hasConsentScope': ['hasConsentScope',
+                     'ucm:hasConsentScope',
+                     'https://www.w3.org/ns/ucm#hasConsentScope'],
  'hasHandoffStatus': ['hasHandoffStatus',
                       'ucm:hasHandoffStatus',
                       'https://www.w3.org/ns/ucm#hasHandoffStatus'],
@@ -430,20 +872,35 @@ KEYS: Dict[str, List[str]] = {'acceptsRequest': ['acceptsRequest',
  'participationContext': ['participationContext',
                           'ucm:participationContext',
                           'https://www.w3.org/ns/ucm#participationContext'],
+ 'permitsPurpose': ['permitsPurpose',
+                    'ucm:permitsPurpose',
+                    'https://www.w3.org/ns/ucm#permitsPurpose'],
+ 'permitsRecipient': ['permitsRecipient',
+                      'ucm:permitsRecipient',
+                      'https://www.w3.org/ns/ucm#permitsRecipient'],
  'qualifiesForMembership': ['qualifiesForMembership',
                             'ucm:qualifiesForMembership',
                             'https://www.w3.org/ns/ucm#qualifiesForMembership'],
+ 'recordsConsentFrom': ['recordsConsentFrom',
+                        'ucm:recordsConsentFrom',
+                        'https://www.w3.org/ns/ucm#recordsConsentFrom'],
+ 'revokes': ['revokes', 'ucm:revokes', 'https://www.w3.org/ns/ucm#revokes'],
  'scopedBy': ['scopedBy', 'ucm:scopedBy', 'https://www.w3.org/ns/ucm#scopedBy'],
  'statementDate': ['statementDate', 'ucm:statementDate', 'https://www.w3.org/ns/ucm#statementDate'],
  'statementSubject': ['statementSubject',
                       'ucm:statementSubject',
                       'https://www.w3.org/ns/ucm#statementSubject'],
+ 'supersedes': ['supersedes', 'ucm:supersedes', 'https://www.w3.org/ns/ucm#supersedes'],
  'validDuring': ['validDuring', 'ucm:validDuring', 'https://www.w3.org/ns/ucm#validDuring'],
  'validFrom': ['validFrom', 'ucm:validFrom', 'https://www.w3.org/ns/ucm#validFrom'],
  'validTo': ['validTo', 'ucm:validTo', 'https://www.w3.org/ns/ucm#validTo']}
 SETS: Dict[str, bool] = {'acceptsRequest': True,
  'affiliatedWith': True,
  'assumesRole': True,
+ 'authorizedByConsent': True,
+ 'consentOnBehalfOf': True,
+ 'consentSubject': True,
+ 'coversInformation': True,
  'definedByArtifact': True,
  'definedByCriteria': True,
  'enactiveDuring': True,
@@ -453,6 +910,8 @@ SETS: Dict[str, bool] = {'acceptsRequest': True,
  'hasClient': True,
  'hasClosureReason': False,
  'hasCommitmentStatus': False,
+ 'hasConsentInteractionType': False,
+ 'hasConsentScope': True,
  'hasHandoffStatus': False,
  'hasHandshakeFulfillment': False,
  'hasLifecycleState': False,
@@ -473,11 +932,16 @@ SETS: Dict[str, bool] = {'acceptsRequest': True,
  'participatesThrough': True,
  'participatingEntity': False,
  'participationContext': True,
+ 'permitsPurpose': True,
+ 'permitsRecipient': True,
  'qualifiesForMembership': True,
+ 'recordsConsentFrom': False,
+ 'revokes': True,
  'scopedBy': True,
  'statementDate': False,
  'statementSubject': True,
- 'validDuring': True,
+ 'supersedes': True,
+ 'validDuring': False,
  'validFrom': False,
  'validTo': False}
 CONCEPTS: Dict[str, str] = {'ClientDeclined': 'https://www.w3.org/ns/ucm#ClientDeclined',
@@ -495,6 +959,12 @@ CONCEPTS: Dict[str, str] = {'ClientDeclined': 'https://www.w3.org/ns/ucm#ClientD
  'CommitmentProposed': 'https://www.w3.org/ns/ucm#CommitmentProposed',
  'CommitmentReleased': 'https://www.w3.org/ns/ucm#CommitmentReleased',
  'CommitmentSuspended': 'https://www.w3.org/ns/ucm#CommitmentSuspended',
+ 'ConsentAmendment': 'https://www.w3.org/ns/ucm#ConsentAmendment',
+ 'ConsentGrant': 'https://www.w3.org/ns/ucm#ConsentGrant',
+ 'ConsentRenewal': 'https://www.w3.org/ns/ucm#ConsentRenewal',
+ 'ConsentRevocation': 'https://www.w3.org/ns/ucm#ConsentRevocation',
+ 'CrossClientConsent': 'https://www.w3.org/ns/ucm#CrossClientConsent',
+ 'CrossProviderConsent': 'https://www.w3.org/ns/ucm#CrossProviderConsent',
  'HandoffAcknowledged': 'https://www.w3.org/ns/ucm#HandoffAcknowledged',
  'HandoffAssumed': 'https://www.w3.org/ns/ucm#HandoffAssumed',
  'HandoffDropped': 'https://www.w3.org/ns/ucm#HandoffDropped',
@@ -528,6 +998,12 @@ CONCEPT_TERMS: Dict[str, str] = {'https://www.w3.org/ns/ucm#ClientDeclined': 'Cl
  'https://www.w3.org/ns/ucm#CommitmentProposed': 'CommitmentProposed',
  'https://www.w3.org/ns/ucm#CommitmentReleased': 'CommitmentReleased',
  'https://www.w3.org/ns/ucm#CommitmentSuspended': 'CommitmentSuspended',
+ 'https://www.w3.org/ns/ucm#ConsentAmendment': 'ConsentAmendment',
+ 'https://www.w3.org/ns/ucm#ConsentGrant': 'ConsentGrant',
+ 'https://www.w3.org/ns/ucm#ConsentRenewal': 'ConsentRenewal',
+ 'https://www.w3.org/ns/ucm#ConsentRevocation': 'ConsentRevocation',
+ 'https://www.w3.org/ns/ucm#CrossClientConsent': 'CrossClientConsent',
+ 'https://www.w3.org/ns/ucm#CrossProviderConsent': 'CrossProviderConsent',
  'https://www.w3.org/ns/ucm#HandoffAcknowledged': 'HandoffAcknowledged',
  'https://www.w3.org/ns/ucm#HandoffAssumed': 'HandoffAssumed',
  'https://www.w3.org/ns/ucm#HandoffDropped': 'HandoffDropped',
@@ -563,6 +1039,14 @@ def full_url(iri: str) -> str:
 
 def resource_id(iri: str) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_URL, iri))
+
+
+def concept_system(iri: str) -> str:
+    """Coding system for a concept: UCM's own system, or the namespace of a reused vocabulary such as DPV"""
+    for namespace in PREFIXES.values():
+        if iri.startswith(namespace) and namespace != PREFIXES.get("ucm"):
+            return namespace
+    return CODE_SYSTEM
 
 
 def _unwrap(value: Any) -> Any:
@@ -620,6 +1104,27 @@ def _set(target: Dict[str, Any], path: str, value: Any) -> None:
     target[last] = value
 
 
+def _base(key: str) -> str:
+    """FHIR path of an overlay key: 'securityLabel#confidentiality' fills securityLabel"""
+    return key.split("#", 1)[0]
+
+
+def _put(target: Dict[str, Any], key: str, value: Any) -> None:
+    """Set a field's output; fields sharing one repeating element append to it"""
+    path = _base(key)
+    existing = _get(target, path)
+    if isinstance(existing, list) and isinstance(value, list):
+        existing.extend(v for v in value if v not in existing)
+    else:
+        _set(target, path, value)
+
+
+def _ext_path(key: str) -> str:
+    """Where a primitive's extension lives: provision.type → provision._type"""
+    *parents, last = _base(key).split(".")
+    return ".".join(parents + ["_" + last])
+
+
 def _get(source: Dict[str, Any], path: str) -> Any:
     for part in path.split("."):
         if not isinstance(source, dict):
@@ -671,7 +1176,15 @@ def _items(g: _Graph, node: Any, field: Dict[str, Any]) -> List[Tuple[Optional[D
     if field["inverse"]:
         if start is None:
             return []
-        collected = g.inverse(field["inverse"], start["@id"])
+        bases = [start]
+        for hop in field.get("via") or []:
+            bases = [n for b in bases for n in (g.node(v) for v in _values(b, hop)) if n is not None]
+        collected, seen = [], set()
+        for b in bases:
+            for n in g.inverse(field["inverse"], b["@id"]):
+                if n["@id"] not in seen:
+                    seen.add(n["@id"])
+                    collected.append(n)
         if field["class"]:
             collected = [n for n in collected if _is_a(n.get("@type"), field["class"])]
         if field["roles"]:
@@ -684,11 +1197,14 @@ def _items(g: _Graph, node: Any, field: Dict[str, Any]) -> List[Tuple[Optional[D
     else:
         pairs = [(None, node)]
 
-    for hop in field["property"]:
+    two_hop = not field["inverse"] and len(field["property"]) == 2
+    for i, hop in enumerate(field["property"]):
         hopped = []
         for origin, value in pairs:
             current = g.node(value)
             if current is not None:
+                if two_hop and i == 1:
+                    origin = current  # tag the value with the intermediate node
                 hopped.extend((origin, v) for v in _values(current, hop))
         pairs = hopped
     return pairs
@@ -705,11 +1221,20 @@ def _transform(g: _Graph, value: Any, field: Dict[str, Any]) -> Any:
             return {"reference": full_url(iri)}
         return {"identifier": {"system": URI_SYSTEM, "value": iri}}
     if kind == "code":
-        return field["map"].get(_expand(str(_iri(value) or value)))
+        code = field["map"].get(_expand(str(_iri(value) or value)))
+        if code is not None and field.get("system"):
+            return {"coding": [{"system": field["system"], "code": code}]}
+        return code
+    if kind == "iri":
+        return _iri(value)
     if kind == "concept-coding":
         iri = _expand(str(_iri(value) or value))
+        if field.get("coding"):  # a bare Coding (Consent.provision.purpose, securityLabel)
+            if iri in CONCEPT_TERMS:
+                return {"system": concept_system(iri), "code": CONCEPT_TERMS[iri]}
+            return {"display": iri, "extension": [{"url": NODE_IRI_EXTENSION, "valueUri": iri}]}
         if iri in CONCEPT_TERMS:
-            return {"coding": [{"system": CODE_SYSTEM, "code": CONCEPT_TERMS[iri]}]}
+            return {"coding": [{"system": concept_system(iri), "code": CONCEPT_TERMS[iri]}]}
         # an adopter's own concept: keep its IRI so the reverse direction recovers it
         return {"text": iri, "extension": [{"url": NODE_IRI_EXTENSION, "valueUri": iri}]}
     if kind == "class-coding":
@@ -733,10 +1258,39 @@ def _transform(g: _Graph, value: Any, field: Dict[str, Any]) -> Any:
     return value
 
 
-def _tag(element: Any, origin: Optional[Dict[str, Any]]) -> Any:
-    if origin is not None and isinstance(element, dict):
-        element.setdefault("extension", []).append({"url": NODE_IRI_EXTENSION, "valueUri": origin["@id"]})
+def _tag(element: Any, origin: Optional[Dict[str, Any]], marker: Optional[str] = None) -> Any:
+    if isinstance(element, dict):
+        if origin is not None:
+            element.setdefault("extension", []).append({"url": NODE_IRI_EXTENSION, "valueUri": origin["@id"]})
+        if marker is not None:  # tells fields that share one FHIR element which of them wrote this value
+            element.setdefault("extension", []).append({"url": LINK_EXTENSION, "valueCode": marker})
     return element
+
+
+def _fill(g: _Graph, node: Any, fields: Dict[str, Any], target: Dict[str, Any], warnings: List[str], where: str) -> None:
+    """Write each field of a resource or backbone element into target"""
+    for key, field in fields.items():
+        value = _field(g, node, field, warnings, f"{where}.{_base(key)}")
+        if value is None:
+            continue
+        _put(target, key, value)
+        ext = _code_extension(g, node, field)
+        if ext is not None:
+            _set(target, _ext_path(key), ext)
+    for key, field in fields.items():  # after the loop, so fields sharing an element count together
+        if field.get("required") and _get(target, _base(key)) is None:
+            warnings.append(f"{where}.{_base(key)}: FHIR R4 requires a value here and UCM has none")
+
+
+def _code_extension(g: _Graph, node: Any, field: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The exact UCM concept behind a code that several concepts share"""
+    if field["transform"] != "code" or not field.get("ambiguous") or field.get("system"):
+        return None
+    for _, value in _items(g, node, field):
+        iri = _expand(str(_iri(value) or value))
+        if field["map"].get(iri) in field["ambiguous"]:
+            return {"extension": [{"url": NODE_IRI_EXTENSION, "valueUri": iri}]}
+    return None
 
 
 def _field(g: _Graph, node: Any, field: Dict[str, Any], warnings: List[str], where: str) -> Any:
@@ -744,24 +1298,35 @@ def _field(g: _Graph, node: Any, field: Dict[str, Any], warnings: List[str], whe
     for origin, value in _items(g, node, field):
         if "each" in field:
             element: Dict[str, Any] = {}
-            for path, sub in field["each"].items():
-                result = _field(g, value, sub, warnings, f"{where}.{path}")
-                if result is not None:
-                    _set(element, path, result)
+            _fill(g, value, field["each"], element, warnings, where)
             if element:
+                for path, constant in (field.get("when") or {}).items():
+                    _set(element, path, constant)
                 outputs.append(_tag(element, origin if origin is not None else g.node(value)))
             continue
+        if field["transform"] == "reference" and field.get("resource_types"):
+            target = g.node(value)
+            spec = g.mapping_for(target) if target is not None else None
+            kind = _resource_type(g, target, spec) if spec is not None else None
+            if kind is not None and kind not in field["resource_types"]:
+                warnings.append(f"{where}: {_iri(value)} maps to {kind}; FHIR R4 allows only "
+                                f"{', '.join(field['resource_types'])} here")
+                continue
         result = _transform(g, value, field)
         if result is None:
             if field["transform"] == "code":
                 warnings.append(f"{where}: {value!r} has no FHIR code in the mapping")
             continue
-        outputs.append(_tag(result, origin))
+        result = _tag(result, origin, field.get("marker"))
+        if result not in outputs:
+            outputs.append(result)
 
     if not outputs and field.get("default") is not None:
         outputs = [field["default"]]
     if not outputs:
         return None
+    if field["single"] and len(outputs) > 1:
+        warnings.append(f"{where}: FHIR allows one value here; kept the first of {len(outputs)}")
     return outputs[0] if field["single"] else outputs
 
 
@@ -789,13 +1354,13 @@ def to_fhir_bundle(nodes: Iterable[Dict[str, Any]]) -> Tuple[Dict[str, Any], Lis
             "resourceType": _resource_type(g, node, spec),
             "id": resource_id(iri),
             "meta": meta,
-            "identifier": [{"system": URI_SYSTEM, "value": iri}],
         }
+        if resource["resourceType"] in NO_IDENTIFIER:  # no Provenance.identifier in R4: the IRI rides in an extension
+            resource["extension"] = [{"url": NODE_IRI_EXTENSION, "valueUri": iri}]
+        else:
+            resource["identifier"] = [{"system": URI_SYSTEM, "value": iri}]
         resource.update(copy.deepcopy(spec["constants"]))
-        for path, field in spec["fields"].items():
-            value = _field(g, node, field, warnings, f"{iri} {resource['resourceType']}.{path}")
-            if value is not None:
-                _set(resource, path, value)
+        _fill(g, node, spec["fields"], resource, warnings, f"{iri} {resource['resourceType']}")
         entries.append({"fullUrl": full_url(iri), "resource": resource})
     return {"resourceType": "Bundle", "type": "collection", "entry": entries}, warnings
 
@@ -824,7 +1389,8 @@ class _Nodes:
             node[term] = value
 
 
-def _reverse_value(field: Dict[str, Any], value: Any, urls: Dict[str, str], out: _Nodes) -> Any:
+def _reverse_value(field: Dict[str, Any], value: Any, urls: Dict[str, str], out: _Nodes,
+                   ext: Any = None) -> Any:
     kind = field["transform"]
     if kind == "reference":
         if not isinstance(value, dict):
@@ -834,13 +1400,27 @@ def _reverse_value(field: Dict[str, Any], value: Any, urls: Dict[str, str], out:
         identifier = value.get("identifier") or {}
         return identifier.get("value") if identifier.get("system") == URI_SYSTEM else None
     if kind == "code":
+        if field.get("system"):
+            codes = [c.get("code") for c in (value.get("coding") or [])
+                     if c.get("system") == field["system"]] if isinstance(value, dict) else []
+            value = codes[0] if codes else None
+        if value in (field.get("ambiguous") or []):
+            iri = _node_iri_extension(ext)
+            return CONCEPT_TERMS.get(iri) if iri else None
         return field["reverse"].get(value)
+    if kind == "iri":
+        return value if isinstance(value, str) else None
     if kind == "concept-coding":
         if not isinstance(value, dict):
             return None
-        for coding in value.get("coding") or []:
-            if coding.get("system") == CODE_SYSTEM and coding.get("code") in CONCEPTS:
-                return coding["code"]
+        own = field.get("concepts")
+        codings = [value] if field.get("coding") else (value.get("coding") or [])
+        for coding in codings:
+            code = coding.get("code")
+            if code in CONCEPTS and coding.get("system") == concept_system(CONCEPTS[code]) and (own is None or code in own):
+                return code
+        if field.get("shared"):
+            return None  # an adopter concept in a shared element: no way to tell whose it is
         return _node_iri_extension(value)
     if kind == "role-coding":
         iri = _node_iri_extension(value)
@@ -853,11 +1433,36 @@ def _reverse_value(field: Dict[str, Any], value: Any, urls: Dict[str, str], out:
     return value
 
 
-def _reverse(field: Dict[str, Any], found: Any, current: Dict[str, Any], urls: Dict[str, str], out: _Nodes) -> None:
-    if found is None or len(field["property"]) > 1:
-        return  # absent, or a multi-hop path (one-way)
-    prop = field["property"][0] if field["property"] else None
+def _marker(element: Any) -> Optional[str]:
+    if isinstance(element, dict):
+        for ext in element.get("extension", []):
+            if ext.get("url") == LINK_EXTENSION:
+                return ext.get("valueCode")
+    return None
+
+
+def _matches(field: Dict[str, Any], element: Any) -> bool:
+    if _marker(element) != field.get("marker"):
+        return False
+    return all(_get(element, k) == v for k, v in (field.get("when") or {}).items()) \
+        if isinstance(element, dict) else not field.get("when")
+
+
+def _reverse_fields(fields: Dict[str, Any], container: Dict[str, Any], current: Dict[str, Any],
+                    urls: Dict[str, str], out: _Nodes) -> None:
+    for key, field in fields.items():
+        _reverse(field, _get(container, _base(key)), current, urls, out, _get(container, _ext_path(key)))
+
+
+def _reverse(field: Dict[str, Any], found: Any, current: Dict[str, Any], urls: Dict[str, str], out: _Nodes,
+             ext: Any = None) -> None:
+    hops = field["property"]
+    if found is None or field.get("one_way") or len(hops) > 2 or (len(hops) == 2 and field["inverse"]):
+        return  # absent, one-way, or a path too long to rebuild
+    prop = hops[0] if hops else None
     for element in found if isinstance(found, list) else [found]:
+        if not _matches(field, element):
+            continue
         if "each" in field:
             child_iri = _node_iri_extension(element)
             if field["inverse"]:
@@ -865,20 +1470,30 @@ def _reverse(field: Dict[str, Any], found: Any, current: Dict[str, Any], urls: D
                     continue
                 child = out.get(child_iri, field["class"])
                 out.add(child, field["inverse"], current["@id"])
-                for path, sub in field["each"].items():
-                    _reverse(sub, _get(element, path), child, urls, out)
+                _reverse_fields(field["each"], element, child, urls, out)
+            elif prop and child_iri is not None and all(
+                    sub["property"] or sub["inverse"] for sub in field["each"].values()):
+                # the element stands for a node of its own (Consent.provision, provision.actor)
+                child = out.get(child_iri, field["class"])
+                out.add(current, prop, child_iri)
+                _reverse_fields(field["each"], element, child, urls, out)
             elif prop:
                 for path, sub in field["each"].items():
                     if not sub["property"] and not sub["inverse"]:
-                        value = _reverse_value(sub, _get(element, path), urls, out)
+                        value = _reverse_value(sub, _get(element, _base(path)), urls, out)
                         if value is not None:
                             out.add(current, prop, value)
             continue
 
-        value = _reverse_value(field, element, urls, out)
+        value = _reverse_value(field, element, urls, out, ext)
         if value is None:
             continue
-        if field["inverse"] and prop:
+        if len(hops) == 2:
+            middle = _node_iri_extension(element)
+            if middle is not None:
+                out.add(current, hops[0], middle)
+                out.add(out.get(middle), hops[1], value)
+        elif field["inverse"] and prop:
             child_iri = _node_iri_extension(element)
             if child_iri is not None:
                 child = out.get(child_iri, field["class"])
@@ -897,6 +1512,10 @@ def from_fhir_bundle(bundle: Dict[str, Any]) -> List[Dict[str, Any]]:
         for identifier in entry["resource"].get("identifier", []):
             if identifier.get("system") == URI_SYSTEM:
                 urls[entry["fullUrl"]] = identifier["value"]
+        if entry["resource"].get("resourceType") in NO_IDENTIFIER:
+            node_iri = _node_iri_extension(entry["resource"])
+            if node_iri:
+                urls[entry["fullUrl"]] = node_iri
 
     out = _Nodes()
     for entry in bundle.get("entry", []):
@@ -909,6 +1528,5 @@ def from_fhir_bundle(bundle: Dict[str, Any]) -> List[Dict[str, Any]]:
         spec = next((MAPPINGS[c] for c in [tags[0]] + ANCESTORS.get(tags[0], []) if c in MAPPINGS), None)
         if spec is None:
             continue
-        for path, field in spec["fields"].items():
-            _reverse(field, _get(resource, path), current, urls, out)
+        _reverse_fields(spec["fields"], resource, current, urls, out)
     return [out.nodes[k] for k in sorted(out.nodes)]

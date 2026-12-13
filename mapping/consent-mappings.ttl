@@ -1,0 +1,44 @@
+@prefix ucm:     <https://www.w3.org/ns/ucm#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix dpv:     <https://w3id.org/dpv#> .
+@prefix cscope:  <http://terminology.hl7.org/CodeSystem/consentscope#> .
+
+# SKOS links from the minimal consent model to the W3C Data Privacy Vocabulary
+# (DPV 2.3) and HL7. UCM maps to these vocabularies; it does not redeclare
+# their terms or assert anything about them. Every DPV IRI below was checked
+# against DPV 2.3 on 2026-12-10.
+#
+# HL7 code IRIs are written as <code system URL>#<code>. FHIR identifies a code
+# by (system, code) and defines no IRI for it; this is the common convention.
+
+<https://www.w3.org/ns/ucm#consent-mappings> a owl:Ontology ;
+    rdfs:label "UCM consent mappings to DPV and HL7" ;
+    dcterms:created "2026-12-10" ;
+    rdfs:comment "Non-normative SKOS mapping links for the minimal consent model." .
+
+# ---------------------------------------------------------------- interaction types
+# A UCM interaction type is an event; the DPV concepts are the consent status it
+# leads to, so the links are close, not exact. DPV splits ending a consent by who
+# ends it (the subject withdraws, another party revokes); UCM records who in the
+# revocation's participations instead.
+
+ucm:ConsentGrant skos:closeMatch dpv:ConsentGiven .
+ucm:ConsentRenewal skos:closeMatch dpv:RenewedConsentGiven .
+ucm:ConsentRevocation skos:closeMatch dpv:ConsentWithdrawn , dpv:ConsentRevoked .
+
+# ---------------------------------------------------------------- scope
+# Both kinds of sharing are privacy consent in FHIR's consent scope codes.
+
+ucm:CrossProviderConsent skos:broadMatch cscope:patient-privacy .
+ucm:CrossClientConsent skos:broadMatch cscope:patient-privacy .
+
+# ---------------------------------------------------------------- properties
+# UCM states its own domain and range; these are links, not reuse.
+
+ucm:permitsPurpose skos:closeMatch dpv:hasPurpose .
+ucm:permitsRecipient skos:closeMatch dpv:hasRecipient .
+ucm:coversInformation skos:closeMatch dpv:hasPersonalData .
+ucm:consentOnBehalfOf skos:closeMatch dpv:isRepresentativeFor .

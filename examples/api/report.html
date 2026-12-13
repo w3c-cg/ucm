@@ -353,12 +353,12 @@ h3 { font-size: 12px; }
       <a href="#changes" data-pane="changes"><span class="label">Changes</span>
 </a>
       <h2>Ontology</h2>
-      <a href="#classes" data-pane="classes"><span class="label">Classes</span><span class="badge">63</span></a>
-      <a href="#vocabularies" data-pane="vocabularies"><span class="label">Vocabularies</span><span class="badge">6</span></a>
+      <a href="#classes" data-pane="classes"><span class="label">Classes</span><span class="badge">67</span></a>
+      <a href="#vocabularies" data-pane="vocabularies"><span class="label">Vocabularies</span><span class="badge">8</span></a>
       <h2>Targets</h2>
       <a href="#openapi" data-pane="openapi"><span class="label">OpenAPI</span><span class="badge">19</span></a>
       <a href="#postgres" data-pane="postgres"><span class="label">Postgres</span><span class="badge">19</span></a>
-      <a href="#fhir" data-pane="fhir"><span class="label">FHIR</span><span class="badge">12</span></a>
+      <a href="#fhir" data-pane="fhir"><span class="label">FHIR</span><span class="badge">13</span></a>
       <h2>Output</h2>
       <a href="#artifacts" data-pane="artifacts"><span class="label">Artifacts</span><span class="badge">9</span></a>
     </nav>
@@ -383,21 +383,21 @@ h3 { font-size: 12px; }
           <h3>Compiled</h3>
           <div class="cols">
             <table class="info">
-              <tr><th>Classes</th><td>63</td></tr>
-              <tr><th>Properties</th><td>39</td></tr>
-              <tr><th>Concept schemes</th><td>6</td></tr>
-              <tr><th>Concepts</th><td>33</td></tr>
-              <tr><th>Node shapes</th><td>32</td></tr>
+              <tr><th>Classes</th><td>67</td></tr>
+              <tr><th>Properties</th><td>50</td></tr>
+              <tr><th>Concept schemes</th><td>8</td></tr>
+              <tr><th>Concepts</th><td>39</td></tr>
+              <tr><th>Node shapes</th><td>44</td></tr>
             </table>
             <table class="info">
-              <tr><th>Constraints</th><td>43</td></tr>
+              <tr><th>Constraints</th><td>69</td></tr>
               <tr><th>API resources</th><td>19</td></tr>
               <tr><th>API operations</th><td>95</td></tr>
               <tr><th>Tables</th><td>19</td></tr>
-              <tr><th>Association tables</th><td>27</td></tr>
+              <tr><th>Association tables</th><td>36</td></tr>
             </table>
             <table class="info">
-              <tr><th>FHIR-mapped classes</th><td>12</td></tr>
+              <tr><th>FHIR-mapped classes</th><td>13</td></tr>
             </table>
           </div>
         </div>
@@ -418,6 +418,18 @@ h3 { font-size: 12px; }
                 <td class="num">5</td>
                 <td class="num">1</td>
                 <td><span class="mono">hasCommitmentStatus</span> <span class="muted">on ucm:CareCommitment</span></td>
+              </tr>
+              <tr>
+                <td class="nowrap"><a href="#vocabularies" data-pane="vocabularies"><b>ConsentInteractionType</b></a></td>
+                <td class="num">4</td>
+                <td class="num">1</td>
+                <td><span class="mono">hasConsentInteractionType</span> <span class="muted">on ucm:ConsentInteraction</span></td>
+              </tr>
+              <tr>
+                <td class="nowrap"><a href="#vocabularies" data-pane="vocabularies"><b>ConsentScope</b></a></td>
+                <td class="num">2</td>
+                <td class="num">1</td>
+                <td><span class="mono">hasConsentScope</span> <span class="muted">on ucm:ConsentDirective</span></td>
               </tr>
               <tr>
                 <td class="nowrap"><a href="#vocabularies" data-pane="vocabularies"><b>HandoffStatus</b></a></td>
@@ -452,8 +464,8 @@ h3 { font-size: 12px; }
           <table class="list">
             <thead><tr><th>JSON-LD IR</th><th class="num">Triples</th><th>Graph (URDNA2015)</th><th>File bytes</th></tr></thead>
             <tbody>
-              <tr><td class="nowrap">ucm-ontology.jsonld</td><td class="num">694</td><td class="mono" title="sha256:a713a4085c0c1c7ff568062211c8e5dbb150efdf6198b296ca3330a1e91903f2">a713a4085c0c1c7f</td><td class="mono" title="sha256:d8228e714da6db8423a50c91df423ea5e3cd0176dafe2115006799c175afe403">d8228e714da6db84</td></tr>
-              <tr><td class="nowrap">ucm-shapes.jsonld</td><td class="num">471</td><td class="mono" title="sha256:4b0748714ef584d8e0441eb8b612b1438dbc0abb1894a75b6b9c7ec3bd54bb75">4b0748714ef584d8</td><td class="mono" title="sha256:73e815968e3840b07cde58f1c0b899d9d0020e565b98a5ec974e6e4c342ce4fa">73e815968e3840b0</td></tr>
+              <tr><td class="nowrap">ucm-ontology.jsonld</td><td class="num">821</td><td class="mono" title="sha256:d102c2c9c60e7cc86b05db5b6aa604bb66b4636c202b6de9b29da909ef13742c">d102c2c9c60e7cc8</td><td class="mono" title="sha256:77a19421aba22568c8d20a61b9a83cfd2033b415300d3d043933fbfd5ce90c1a">77a19421aba22568</td></tr>
+              <tr><td class="nowrap">ucm-shapes.jsonld</td><td class="num">685</td><td class="mono" title="sha256:3d9a41cf26a3aa402e2980efd828d57134f64ed433f4604975e54b51b989bf93">3d9a41cf26a3aa40</td><td class="mono" title="sha256:084e503a8f7029476989f906ff63ba7bc81da85b495b5830d996e6dbf39ea8dd">084e503a8f702947</td></tr>
             </tbody>
           </table>
         </div>
@@ -462,7 +474,7 @@ h3 { font-size: 12px; }
         <div class="scroll">
           <table class="list">
             <tbody>
-<tr><td class="nowrap">IR root (141 nodes)</td><td class="mono break">sha256:6a575a95eb3ddf76865bb66975522f0868fa5ed017d962028eb5985ec9c7bd6d</td></tr>              <tr><td class="nowrap">Toolchain</td><td class="mono break">sha256:18b8e4ec932d71b7dca2b958311ca785d249a00b076f2e42d57fb35b6df3a871</td></tr>
+<tr><td class="nowrap">IR root (170 nodes)</td><td class="mono break">sha256:c23abb52700cab8fb478c124e94c96e6e906a7e3012a0824706fee16570e750d</td></tr>              <tr><td class="nowrap">Toolchain</td><td class="mono break">sha256:88c98467faff8f30d21456865ae1b1e1ba8f4c059de3118e98af07a2f8bd66b7</td></tr>
             </tbody>
           </table>
         </div>
@@ -471,7 +483,7 @@ h3 { font-size: 12px; }
       <!-- ===================== Changes ===================== -->
       <section class="pane" id="changes">
         <h1>Changes</h1>
-        <p class="lede">No changes since the previous build (IR root <span class="mono">6a575a95eb3d</span>). Every node and output has the same content digest.</p>
+        <p class="lede">No changes since the previous build (IR root <span class="mono">c23abb52700c</span>). Every node and output has the same content digest.</p>
       </section>
 
       <!-- ===================== Lint ===================== -->
@@ -584,9 +596,9 @@ h3 { font-size: 12px; }
                     </tr>
                     <tr>
                       <td class="nowrap"><b>validDuring</b><br><span class="mono muted">ucm:validDuring</span></td>
-                      <td class="mono nowrap">0..*</td>
+                      <td class="mono nowrap">0..1</td>
                       <td class="mono">time:TemporalEntity</td>
-                      <td class="mono">NodeRef[]</td>
+                      <td class="mono">NodeRef</td>
                       <td class="mono">node__valid_during<br><span class="muted">association</span></td>
                       <td class="mono"><span class="muted">none</span></td>
                     </tr>
@@ -853,7 +865,95 @@ h3 { font-size: 12px; }
             </summary>
             <div class="class-body">
 <p>A logical information abstraction or computable information object.</p>              <div class="meta">
-<span>Extends <b>Entity</b></span><span>Table <b class="mono">entity</b></span>              </div>
+<span>Extends <b>Entity</b></span><span>Subclasses <b>ConsentDirective</b></span><span>Table <b class="mono">entity</b></span>              </div>
+            </div>
+          </details>
+          <details class="class" data-search="consentdirective consent directive consentsubject coversinformation hasconsentscope permitspurpose permitsrecipient recordsconsentfrom supersedes">
+            <summary style="padding-left: 60px">
+              <span class="term">ConsentDirective</span>
+              <span class="mono muted">ucm:ConsentDirective</span>
+              <span class="tags">
+<span class="badge">7</span>              </span>
+            </summary>
+            <div class="class-body">
+<p>One version of a recorded grant of consent: whose information and coordination it covers, which recipients may act, for what purposes, on what information, and for how long (ucm:validDuring).</p>              <div class="meta">
+<span>Extends <b>InformationArtifact</b></span><span>Table <b class="mono">entity</b></span><span>Examples <b>3</b></span>              </div>
+              <div class="scroll">
+                <table class="list">
+                  <thead><tr><th>Property</th><th>Card.</th><th>Range</th><th>OpenAPI</th><th>Postgres</th><th>FHIR</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td class="nowrap"><b>consentSubject</b><br><span class="mono muted">ucm:consentSubject</span></td>
+                      <td class="mono nowrap">1..*</td>
+                      <td class="mono">ucm:Participation</td>
+                      <td class="mono">NodeRef[]</td>
+                      <td class="mono">entity__consent_subject<br><span class="muted">association</span></td>
+                      <td class="mono"><span class="muted">none</span></td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap"><b>coversInformation</b><br><span class="mono muted">ucm:coversInformation</span></td>
+                      <td class="mono nowrap">0..*</td>
+                      <td class="mono">skos:Concept</td>
+                      <td class="mono">IRI[]</td>
+                      <td class="mono">entity__covers_information<br><span class="muted">association</span></td>
+                      <td class="mono"><span class="muted">none</span></td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap"><b>hasConsentScope</b><br><span class="mono muted">ucm:hasConsentScope</span></td>
+                      <td class="mono nowrap">0..*</td>
+                      <td class="mono">skos:Concept</td>
+                      <td class="mono">ConsentScope[]</td>
+                      <td class="mono">entity__has_consent_scope<br><span class="muted">association</span></td>
+                      <td class="mono"><span class="muted">none</span></td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap"><b>permitsPurpose</b><br><span class="mono muted">ucm:permitsPurpose</span></td>
+                      <td class="mono nowrap">0..*</td>
+                      <td class="mono">skos:Concept</td>
+                      <td class="mono">IRI[]</td>
+                      <td class="mono">entity__permits_purpose<br><span class="muted">association</span></td>
+                      <td class="mono"><span class="muted">none</span></td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap"><b>permitsRecipient</b> <span class="pill Info">recommended</span><br><span class="mono muted">ucm:permitsRecipient</span></td>
+                      <td class="mono nowrap">0..*</td>
+                      <td class="mono">ucm:Entity</td>
+                      <td class="mono">NodeRef[]</td>
+                      <td class="mono">entity__permits_recipient<br><span class="muted">association</span></td>
+                      <td class="mono"><span class="muted">none</span></td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap"><b>recordsConsentFrom</b><br><span class="mono muted">ucm:recordsConsentFrom</span></td>
+                      <td class="mono nowrap">1</td>
+                      <td class="mono">ucm:ConsentInteraction</td>
+                      <td class="mono">NodeRef</td>
+                      <td class="mono">entity.records_consent_from<br><span class="muted">text</span></td>
+                      <td class="mono">Provenance.target#recorded (inverse)</td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap"><b>supersedes</b><br><span class="mono muted">ucm:supersedes</span></td>
+                      <td class="mono nowrap">0..*</td>
+                      <td class="mono">ucm:ConsentDirective</td>
+                      <td class="mono">NodeRef[]</td>
+                      <td class="mono">entity__supersedes<br><span class="muted">association</span></td>
+                      <td class="mono"><span class="muted">none</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <ul class="constraints">
+                <li><span class="pill Warning">Recommended</span><span>A grantor is neither a subject of the directive nor a proxy acting for one.</span></li>
+                <li><span class="pill Violation">Definitional</span><span>A consent directive names at least one subject, as a participation.</span></li>
+                <li><span class="pill Warning">Recommended</span><span>Consent subject is not typed as ucm:Participation.</span></li>
+                <li><span class="pill Violation">Definitional</span><span>A covered information category is a concept identified by IRI.</span></li>
+                <li><span class="pill Violation">Definitional</span><span>A consent scope is a concept identified by IRI.</span></li>
+                <li><span class="pill Violation">Definitional</span><span>A permitted purpose is a concept identified by IRI.</span></li>
+                <li><span class="pill Warning">Recommended</span><span>Consent directive names no recipient, so it permits no sharing.</span></li>
+                <li><span class="pill Violation">Definitional</span><span>A permitted recipient is an entity, not a literal.</span></li>
+                <li><span class="pill Violation">Definitional</span><span>A consent directive version comes from exactly one consent interaction.</span></li>
+                <li><span class="pill Warning">Recommended</span><span>The interaction a directive comes from is not typed as ucm:ConsentInteraction.</span></li>
+                <li><span class="pill Warning">Recommended</span><span>A superseded version is not typed as ucm:ConsentDirective.</span></li>
+              </ul>
             </div>
           </details>
           <details class="class" data-search="location location ">
@@ -877,7 +977,7 @@ h3 { font-size: 12px; }
             </summary>
             <div class="class-body">
 <p>Operational or governance-oriented social entity maintaining continuity independent of membership changes.</p>              <div class="meta">
-<span>Extends <b>Entity</b></span><span>Table <b class="mono">entity</b></span><span>FHIR <b>Organization</b></span><span>Examples <b>2</b></span>              </div>
+<span>Extends <b>Entity</b></span><span>Table <b class="mono">entity</b></span><span>FHIR <b>Organization</b></span><span>Examples <b>5</b></span>              </div>
             </div>
           </details>
           <details class="class" data-search="person person affiliatedwith">
@@ -889,7 +989,7 @@ h3 { font-size: 12px; }
             </summary>
             <div class="class-body">
 <p>A homo sapiens (NCBI) with the social context of a Person.  Looking for an object property of cco:PersonRole to have a &#34;similar to&#34; skos: relationship.</p>              <div class="meta">
-<span>Extends <b>Entity</b></span><span>Table <b class="mono">entity</b></span><span>FHIR <b>Patient | Practitioner | Practitioner</b></span><span>Examples <b>2</b></span><span>≡ <b class="mono">http://purl.bioontology.org/ontology/SNOMEDCT#337915000</b></span><span>≡ <b class="mono">http://purl.obolibrary.org/obo/NCBITaxon#9606</b></span><span>≡ <b class="mono">https://www.commoncoreontologies.org/AgentOntology#ont00001262</b></span>              </div>
+<span>Extends <b>Entity</b></span><span>Table <b class="mono">entity</b></span><span>FHIR <b>Patient | Practitioner | Practitioner</b></span><span>Examples <b>5</b></span><span>≡ <b class="mono">http://purl.bioontology.org/ontology/SNOMEDCT#337915000</b></span><span>≡ <b class="mono">http://purl.obolibrary.org/obo/NCBITaxon#9606</b></span><span>≡ <b class="mono">https://www.commoncoreontologies.org/AgentOntology#ont00001262</b></span>              </div>
               <div class="scroll">
                 <table class="list">
                   <thead><tr><th>Property</th><th>Card.</th><th>Range</th><th>OpenAPI</th><th>Postgres</th><th>FHIR</th></tr></thead>
@@ -1037,16 +1137,16 @@ h3 { font-size: 12px; }
 <span>Extends <b>UcmNode</b></span><span>Table <b class="mono">membership_criteria</b></span><span>Examples <b>1</b></span>              </div>
             </div>
           </details>
-          <details class="class" data-search="participation participation assumesrole enactiveduring occurswithin participatingentity participationcontext scopedby validfrom validto">
+          <details class="class" data-search="participation participation assumesrole consentonbehalfof enactiveduring occurswithin participatingentity participationcontext scopedby validfrom validto">
             <summary style="padding-left: 24px">
               <span class="term">Participation</span>
               <span class="mono muted">ucm:Participation</span>
               <span class="tags">
-<span class="pill blue">/participations</span><span class="pill graphite">participation</span><span class="badge">8</span>              </span>
+<span class="pill blue">/participations</span><span class="pill graphite">participation</span><span class="badge">9</span>              </span>
             </summary>
             <div class="class-body">
 <p>Contextual involvement of an Entity within a Process and Semantic Context.</p>              <div class="meta">
-<span>Extends <b>UcmNode</b></span><span>Table <b class="mono">participation</b></span><span>Examples <b>4</b></span>              </div>
+<span>Extends <b>UcmNode</b></span><span>Table <b class="mono">participation</b></span><span>Examples <b>14</b></span>              </div>
               <div class="scroll">
                 <table class="list">
                   <thead><tr><th>Property</th><th>Card.</th><th>Range</th><th>OpenAPI</th><th>Postgres</th><th>FHIR</th></tr></thead>
@@ -1057,7 +1157,15 @@ h3 { font-size: 12px; }
                       <td class="mono">ucm:Role</td>
                       <td class="mono">NodeRef[]</td>
                       <td class="mono">participation__assumes_role<br><span class="muted">association</span></td>
-                      <td class="mono">Encounter.participant.type</td>
+                      <td class="mono">Encounter.participant.type<br>Provenance.agent.role</td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap"><b>consentOnBehalfOf</b><br><span class="mono muted">ucm:consentOnBehalfOf</span></td>
+                      <td class="mono nowrap">0..*</td>
+                      <td class="mono">ucm:Entity</td>
+                      <td class="mono">NodeRef[]</td>
+                      <td class="mono">participation__consent_on_behalf_of<br><span class="muted">association</span></td>
+                      <td class="mono">Provenance.agent.onBehalfOf</td>
                     </tr>
                     <tr>
                       <td class="nowrap"><b>enactiveDuring</b><br><span class="mono muted">ucm:enactiveDuring</span></td>
@@ -1073,7 +1181,7 @@ h3 { font-size: 12px; }
                       <td class="mono">ucm:Process</td>
                       <td class="mono">NodeRef</td>
                       <td class="mono">participation.occurs_within<br><span class="muted">text not null</span></td>
-                      <td class="mono">Encounter.participant (inverse)<br>Task.for (inverse)<br>Task.requester (inverse)<br>Task.owner (inverse)</td>
+                      <td class="mono">Encounter.participant (inverse)<br>Task.for (inverse)<br>Task.requester (inverse)<br>Task.owner (inverse)<br>Provenance.agent (inverse)</td>
                     </tr>
                     <tr>
                       <td class="nowrap"><b>participatingEntity</b><br><span class="mono muted">ucm:participatingEntity</span></td>
@@ -1081,7 +1189,7 @@ h3 { font-size: 12px; }
                       <td class="mono">ucm:Entity</td>
                       <td class="mono">NodeRef</td>
                       <td class="mono">participation.participating_entity<br><span class="muted">text not null</span></td>
-                      <td class="mono">Encounter.participant.individual<br>Task.for<br>Task.requester<br>Task.owner</td>
+                      <td class="mono">Encounter.participant.individual<br>Task.for<br>Task.requester<br>Task.owner<br>Provenance.agent.who</td>
                     </tr>
                     <tr>
                       <td class="nowrap"><b>participationContext</b><br><span class="mono muted">ucm:participationContext</span></td>
@@ -1136,20 +1244,28 @@ h3 { font-size: 12px; }
               </ul>
             </div>
           </details>
-          <details class="class" data-search="process process hasactivityfocus haslifecyclestate hasparticipant occursduring">
+          <details class="class" data-search="process process authorizedbyconsent hasactivityfocus haslifecyclestate hasparticipant occursduring">
             <summary style="padding-left: 24px">
               <span class="term">Process</span>
               <span class="mono muted">ucm:Process</span>
               <span class="tags">
-<span class="pill blue">/processes</span><span class="pill graphite">process</span><span class="badge">4</span>              </span>
+<span class="pill blue">/processes</span><span class="pill graphite">process</span><span class="badge">5</span>              </span>
             </summary>
             <div class="class-body">
 <p>A bounded interaction or activity occurring over time.</p>              <div class="meta">
-<span>Extends <b>UcmNode</b></span><span>Subclasses <b>CareCoordinationInteraction, CoordinationRequest, CoordinativeActivity, EligibilityDetermination, Encounter, HousingAssessment, SocialCareInteraction</b></span><span>Table <b class="mono">process</b></span>              </div>
+<span>Extends <b>UcmNode</b></span><span>Subclasses <b>CareCoordinationInteraction, ConsentInteraction, CoordinationRequest, CoordinativeActivity, EligibilityDetermination, Encounter, HousingAssessment, SocialCareInteraction</b></span><span>Table <b class="mono">process</b></span>              </div>
               <div class="scroll">
                 <table class="list">
                   <thead><tr><th>Property</th><th>Card.</th><th>Range</th><th>OpenAPI</th><th>Postgres</th><th>FHIR</th></tr></thead>
                   <tbody>
+                    <tr>
+                      <td class="nowrap"><b>authorizedByConsent</b><br><span class="mono muted">ucm:authorizedByConsent</span></td>
+                      <td class="mono nowrap">0..*</td>
+                      <td class="mono">ucm:ConsentDirective</td>
+                      <td class="mono">NodeRef[]</td>
+                      <td class="mono">process__authorized_by_consent<br><span class="muted">association</span></td>
+                      <td class="mono"><span class="muted">none</span></td>
+                    </tr>
                     <tr>
                       <td class="nowrap"><b>hasActivityFocus</b><br><span class="mono muted">ucm:hasActivityFocus</span></td>
                       <td class="mono nowrap">0..*</td>
@@ -1180,7 +1296,7 @@ h3 { font-size: 12px; }
                       <td class="mono">time:TemporalEntity</td>
                       <td class="mono">NodeRef[]</td>
                       <td class="mono">process__occurs_during<br><span class="muted">association</span></td>
-                      <td class="mono"><span class="muted">none</span></td>
+                      <td class="mono">Provenance.recorded (via occursDuring/time:inXSDDateTimeStamp)</td>
                     </tr>
                   </tbody>
                 </table>
@@ -1205,6 +1321,48 @@ h3 { font-size: 12px; }
 <span>Extends <b>Process</b></span><span>Table <b class="mono">process</b></span>              </div>
             </div>
           </details>
+          <details class="class" data-search="consentinteraction consent interaction hasconsentinteractiontype revokes">
+            <summary style="padding-left: 42px">
+              <span class="term">ConsentInteraction</span>
+              <span class="mono muted">ucm:ConsentInteraction</span>
+              <span class="tags">
+<span class="pill green">Provenance</span><span class="badge">2</span>              </span>
+            </summary>
+            <div class="class-body">
+<p>The act of granting, renewing, amending or revoking consent, at a time (ucm:occursDuring), with its participants.</p>              <div class="meta">
+<span>Extends <b>Process</b></span><span>Table <b class="mono">process</b></span><span>FHIR <b>Provenance</b></span><span>Examples <b>4</b></span>              </div>
+              <div class="scroll">
+                <table class="list">
+                  <thead><tr><th>Property</th><th>Card.</th><th>Range</th><th>OpenAPI</th><th>Postgres</th><th>FHIR</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td class="nowrap"><b>hasConsentInteractionType</b><br><span class="mono muted">ucm:hasConsentInteractionType</span></td>
+                      <td class="mono nowrap">1</td>
+                      <td class="mono">skos:Concept</td>
+                      <td class="mono">ConsentInteractionType</td>
+                      <td class="mono">process.has_consent_interaction_type<br><span class="muted">text</span></td>
+                      <td class="mono">Provenance.activity</td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap"><b>revokes</b><br><span class="mono muted">ucm:revokes</span></td>
+                      <td class="mono nowrap">0..*</td>
+                      <td class="mono">ucm:ConsentDirective</td>
+                      <td class="mono">NodeRef[]</td>
+                      <td class="mono">process__revokes<br><span class="muted">association</span></td>
+                      <td class="mono">Provenance.target#revoked</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <ul class="constraints">
+                <li><span class="pill Warning">Recommended</span><span>Grant, renewal or amendment has no participant in a consent grantor role.</span></li>
+                <li><span class="pill Warning">Recommended</span><span>Interaction revokes a consent directive but is not typed as a revocation.</span></li>
+                <li><span class="pill Warning">Recommended</span><span>Revocation names no consent directive that it revokes.</span></li>
+                <li><span class="pill Violation">Definitional</span><span>A consent interaction is exactly one of grant, renewal, amendment or revocation, identified by IRI.</span></li>
+                <li><span class="pill Warning">Recommended</span><span>A revoked version is not typed as ucm:ConsentDirective.</span></li>
+              </ul>
+            </div>
+          </details>
           <details class="class" data-search="coordinationrequest care coordination request hasclosurereason hasreferraldisposition">
             <summary style="padding-left: 42px">
               <span class="term">CoordinationRequest</span>
@@ -1214,7 +1372,7 @@ h3 { font-size: 12px; }
             </summary>
             <div class="class-body">
 <p>A process in which coordination is requested between participating entities.</p>              <div class="meta">
-<span>Extends <b>Process</b></span><span>Table <b class="mono">process</b></span><span>FHIR <b>Task</b></span><span>Examples <b>1</b></span>              </div>
+<span>Extends <b>Process</b></span><span>Table <b class="mono">process</b></span><span>FHIR <b>Task</b></span><span>Examples <b>3</b></span>              </div>
               <div class="scroll">
                 <table class="list">
                   <thead><tr><th>Property</th><th>Card.</th><th>Range</th><th>OpenAPI</th><th>Postgres</th><th>FHIR</th></tr></thead>
@@ -1269,7 +1427,7 @@ h3 { font-size: 12px; }
             </summary>
             <div class="class-body">
 <p>A coordinative process through which participating entities negotiate mutual participation in a shared activity.</p>              <div class="meta">
-<span>Extends <b>CoordinativeActivity</b></span><span>Table <b class="mono">process</b></span><span>Examples <b>1</b></span>              </div>
+<span>Extends <b>CoordinativeActivity</b></span><span>Table <b class="mono">process</b></span><span>Examples <b>2</b></span>              </div>
               <div class="scroll">
                 <table class="list">
                   <thead><tr><th>Property</th><th>Card.</th><th>Range</th><th>OpenAPI</th><th>Postgres</th><th>FHIR</th></tr></thead>
@@ -1435,7 +1593,7 @@ h3 { font-size: 12px; }
             </summary>
             <div class="class-body">
 <p>A contextual, anti-rigid classification assumed through participation.</p>              <div class="meta">
-<span>Extends <b>UcmNode</b></span><span>Subclasses <b>CaregiverRole, CoordinatorRole, ProviderRole, SubjectRole</b></span><span>Table <b class="mono">role</b></span>              </div>
+<span>Extends <b>UcmNode</b></span><span>Subclasses <b>CaregiverRole, ConsentGrantorRole, CoordinatorRole, ProviderRole, SubjectRole</b></span><span>Table <b class="mono">role</b></span>              </div>
             </div>
           </details>
           <details class="class" data-search="caregiverrole caregiver role ">
@@ -1448,6 +1606,30 @@ h3 { font-size: 12px; }
             <div class="class-body">
               <div class="meta">
 <span>Extends <b>Role</b></span><span>Table <b class="mono">role</b></span>              </div>
+            </div>
+          </details>
+          <details class="class" data-search="consentgrantorrole consent grantor role ">
+            <summary style="padding-left: 42px">
+              <span class="term">ConsentGrantorRole</span>
+              <span class="mono muted">ucm:ConsentGrantorRole</span>
+              <span class="tags">
+              </span>
+            </summary>
+            <div class="class-body">
+<p>The role of a person who grants, renews, amends or revokes consent.</p>              <div class="meta">
+<span>Extends <b>Role</b></span><span>Subclasses <b>ConsentProxyRole</b></span><span>Table <b class="mono">role</b></span><span>Examples <b>1</b></span>              </div>
+            </div>
+          </details>
+          <details class="class" data-search="consentproxyrole consent proxy role ">
+            <summary style="padding-left: 60px">
+              <span class="term">ConsentProxyRole</span>
+              <span class="mono muted">ucm:ConsentProxyRole</span>
+              <span class="tags">
+              </span>
+            </summary>
+            <div class="class-body">
+<p>The role of a person who grants or revokes consent on behalf of another (ucm:consentOnBehalfOf), such as a parent for a minor or a guardian.</p>              <div class="meta">
+<span>Extends <b>ConsentGrantorRole</b></span><span>Table <b class="mono">role</b></span><span>Examples <b>1</b></span>              </div>
             </div>
           </details>
           <details class="class" data-search="coordinatorrole coordinator role ">
@@ -1507,7 +1689,7 @@ h3 { font-size: 12px; }
             </summary>
             <div class="class-body">
               <div class="meta">
-<span>Extends <b>SubjectRole</b></span><span>Table <b class="mono">role</b></span>              </div>
+<span>Extends <b>SubjectRole</b></span><span>Table <b class="mono">role</b></span><span>Examples <b>1</b></span>              </div>
             </div>
           </details>
           <details class="class" data-search="patientrole patient role ">
@@ -1926,6 +2108,68 @@ Values of <span class="mono">hasCommitmentStatus</span> <span class="muted">on u
           </div>
         </div>
         <div class="group">
+          <h3>ConsentInteractionType <span class="mono muted">https://www.w3.org/ns/ucm#ConsentInteractionType</span></h3>
+<p>What did this consent interaction do?</p>          <p>
+Values of <span class="mono">hasConsentInteractionType</span> <span class="muted">on ucm:ConsentInteraction</span>            <span class="pill graphite">4 concepts</span>
+          </p>
+          <div class="scroll">
+            <table class="list">
+              <thead><tr><th>Term</th><th>Label</th><th>Definition</th><th>IRI</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="nowrap" style="padding-left: 8px"><b>ConsentAmendment</b></td>
+                  <td>Amendment</td>
+                  <td>Changed the terms of a directive, such as removing a recipient. The result is a new version that supersedes the earlier one.</td>
+                  <td class="mono break">https://www.w3.org/ns/ucm#ConsentAmendment</td>
+                </tr>
+                <tr>
+                  <td class="nowrap" style="padding-left: 8px"><b>ConsentGrant</b></td>
+                  <td>Grant</td>
+                  <td>Gave consent for the first time, producing a directive.</td>
+                  <td class="mono break">https://www.w3.org/ns/ucm#ConsentGrant</td>
+                </tr>
+                <tr>
+                  <td class="nowrap" style="padding-left: 8px"><b>ConsentRenewal</b></td>
+                  <td>Renewal</td>
+                  <td>Extended a directive&#39;s validity on the same terms. The result is a new version that supersedes the earlier one.</td>
+                  <td class="mono break">https://www.w3.org/ns/ucm#ConsentRenewal</td>
+                </tr>
+                <tr>
+                  <td class="nowrap" style="padding-left: 8px"><b>ConsentRevocation</b></td>
+                  <td>Revocation</td>
+                  <td>Ended a directive from the revocation&#39;s time (ucm:revokes). Acts before it stay authorized.</td>
+                  <td class="mono break">https://www.w3.org/ns/ucm#ConsentRevocation</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="group">
+          <h3>ConsentScope <span class="mono muted">https://www.w3.org/ns/ucm#ConsentScope</span></h3>
+<p>Which kinds of sharing does this consent cover?</p>          <p>
+Values of <span class="mono">hasConsentScope</span> <span class="muted">on ucm:ConsentDirective</span>            <span class="pill graphite">2 concepts</span>
+          </p>
+          <div class="scroll">
+            <table class="list">
+              <thead><tr><th>Term</th><th>Label</th><th>Definition</th><th>IRI</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="nowrap" style="padding-left: 8px"><b>CrossClientConsent</b></td>
+                  <td>Cross-client</td>
+                  <td>The consent covers more than one person, or is given by one person for others: a household, a family, a parent and a minor, a guardian.</td>
+                  <td class="mono break">https://www.w3.org/ns/ucm#CrossClientConsent</td>
+                </tr>
+                <tr>
+                  <td class="nowrap" style="padding-left: 8px"><b>CrossProviderConsent</b></td>
+                  <td>Cross-provider</td>
+                  <td>The consent lets several providers share the subject&#39;s information and coordinate their care.</td>
+                  <td class="mono break">https://www.w3.org/ns/ucm#CrossProviderConsent</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="group">
           <h3>HandoffStatus <span class="mono muted">https://www.w3.org/ns/ucm#HandoffStatus</span></h3>
 <p>Where does responsibility for the agreed services stand between the sending and receiving parties?</p>          <p>
 Values of <span class="mono">hasHandoffStatus</span> <span class="muted">on ucm:Handshake</span>            <span class="pill graphite">6 concepts</span>
@@ -2155,7 +2399,7 @@ Values of <span class="mono">hasReferralDisposition</span> <span class="muted">o
                 <td><b>Entity</b></td>
                 <td class="mono nowrap">/entities</td>
                 <td class="mono nowrap">/entities/{id}</td>
-                <td class="num">9</td>
+                <td class="num">10</td>
                 <td><span class="pill method GET" title="listEntities /entities">GET</span> <span class="pill method POST" title="createEntity /entities">POST</span> <span class="pill method GET" title="getEntity /entities/{id}">GET</span> <span class="pill method PUT" title="replaceEntity /entities/{id}">PUT</span> <span class="pill method DELETE" title="deleteEntity /entities/{id}">DELETE</span> </td>
               </tr>
               <tr>
@@ -2190,7 +2434,7 @@ Values of <span class="mono">hasReferralDisposition</span> <span class="muted">o
                 <td><b>Process</b></td>
                 <td class="mono nowrap">/processes</td>
                 <td class="mono nowrap">/processes/{id}</td>
-                <td class="num">9</td>
+                <td class="num">10</td>
                 <td><span class="pill method GET" title="listProcesses /processes">GET</span> <span class="pill method POST" title="createProcess /processes">POST</span> <span class="pill method GET" title="getProcess /processes/{id}">GET</span> <span class="pill method PUT" title="replaceProcess /processes/{id}">PUT</span> <span class="pill method DELETE" title="deleteProcess /processes/{id}">DELETE</span> </td>
               </tr>
               <tr>
@@ -2204,7 +2448,7 @@ Values of <span class="mono">hasReferralDisposition</span> <span class="muted">o
                 <td><b>Role</b></td>
                 <td class="mono nowrap">/roles</td>
                 <td class="mono nowrap">/roles/{id}</td>
-                <td class="num">8</td>
+                <td class="num">10</td>
                 <td><span class="pill method GET" title="listRoles /roles">GET</span> <span class="pill method POST" title="createRole /roles">POST</span> <span class="pill method GET" title="getRole /roles/{id}">GET</span> <span class="pill method PUT" title="replaceRole /roles/{id}">PUT</span> <span class="pill method DELETE" title="deleteRole /roles/{id}">DELETE</span> </td>
               </tr>
               <tr>
@@ -2236,7 +2480,7 @@ Values of <span class="mono">hasReferralDisposition</span> <span class="muted">o
       <!-- ===================== Postgres ===================== -->
       <section class="pane" id="postgres">
         <h1>Postgres</h1>
-        <p class="lede">Revision <span class="mono">ucm_a70bfb3a0625</span>. One table per root class (single-table inheritance on <span class="mono">type</span>); references are IRIs without foreign keys; only the Definitional tier is enforced.</p>
+        <p class="lede">Revision <span class="mono">ucm_7365223ca6b0</span>. One table per root class (single-table inheritance on <span class="mono">type</span>); references are IRIs without foreign keys; only the Definitional tier is enforced.</p>
         <div class="scroll">
           <table class="list">
             <thead><tr><th>Table</th><th>Columns</th><th>Checks</th><th class="num">Classes</th></tr></thead>
@@ -2291,9 +2535,9 @@ Values of <span class="mono">hasReferralDisposition</span> <span class="muted">o
               </tr>
               <tr>
                 <td class="mono"><b>entity</b></td>
-                <td class="mono">iri, type, extra</td>
-                <td class="mono">type</td>
-                <td class="num">10</td>
+                <td class="mono">iri, type, records_consent_from, extra</td>
+                <td class="mono">type, records_consent_from_consent_directive</td>
+                <td class="num">11</td>
               </tr>
               <tr>
                 <td class="mono"><b>housing_domain</b></td>
@@ -2321,9 +2565,9 @@ Values of <span class="mono">hasReferralDisposition</span> <span class="muted">o
               </tr>
               <tr>
                 <td class="mono"><b>process</b></td>
-                <td class="mono">iri, type, has_closure_reason, has_handoff_status, has_handshake_fulfillment, has_lifecycle_state, has_referral_disposition, extra</td>
-                <td class="mono">type</td>
-                <td class="num">10</td>
+                <td class="mono">iri, type, has_closure_reason, has_consent_interaction_type, has_handoff_status, has_handshake_fulfillment, has_lifecycle_state, has_referral_disposition, extra</td>
+                <td class="mono">type, has_consent_interaction_type_consent_interaction</td>
+                <td class="num">11</td>
               </tr>
               <tr>
                 <td class="mono"><b>public_health_domain</b></td>
@@ -2335,7 +2579,7 @@ Values of <span class="mono">hasReferralDisposition</span> <span class="muted">o
                 <td class="mono"><b>role</b></td>
                 <td class="mono">iri, type, extra</td>
                 <td class="mono">type</td>
-                <td class="num">9</td>
+                <td class="num">11</td>
               </tr>
               <tr>
                 <td class="mono"><b>semantic_context</b></td>
@@ -2366,6 +2610,10 @@ Values of <span class="mono">hasReferralDisposition</span> <span class="muted">o
               <tr><td class="mono">entity__accepts_request</td><td>acceptsRequest</td><td class="mono">entity</td><td>reference</td></tr>
               <tr><td class="mono">entity__affiliated_with</td><td>affiliatedWith</td><td class="mono">entity</td><td>reference</td></tr>
               <tr><td class="mono">participation__assumes_role</td><td>assumesRole</td><td class="mono">participation</td><td>reference</td></tr>
+              <tr><td class="mono">process__authorized_by_consent</td><td>authorizedByConsent</td><td class="mono">process</td><td>reference</td></tr>
+              <tr><td class="mono">participation__consent_on_behalf_of</td><td>consentOnBehalfOf</td><td class="mono">participation</td><td>reference</td></tr>
+              <tr><td class="mono">entity__consent_subject</td><td>consentSubject</td><td class="mono">entity</td><td>reference</td></tr>
+              <tr><td class="mono">entity__covers_information</td><td>coversInformation</td><td class="mono">entity</td><td>reference</td></tr>
               <tr><td class="mono">semantic_context__defined_by_artifact</td><td>definedByArtifact</td><td class="mono">semantic_context</td><td>reference</td></tr>
               <tr><td class="mono">entity__defined_by_criteria</td><td>definedByCriteria</td><td class="mono">entity</td><td>reference</td></tr>
               <tr><td class="mono">participation__enactive_during</td><td>enactiveDuring</td><td class="mono">participation</td><td>reference</td></tr>
@@ -2373,6 +2621,7 @@ Values of <span class="mono">hasReferralDisposition</span> <span class="muted">o
               <tr><td class="mono">process__has_activity_focus</td><td>hasActivityFocus</td><td class="mono">process</td><td>reference</td></tr>
               <tr><td class="mono">node__has_care_trajectory_context</td><td>hasCareTrajectoryContext</td><td class="mono">any node</td><td>reference</td></tr>
               <tr><td class="mono">process__has_client</td><td>hasClient</td><td class="mono">process</td><td>reference</td></tr>
+              <tr><td class="mono">entity__has_consent_scope</td><td>hasConsentScope</td><td class="mono">entity</td><td>reference</td></tr>
               <tr><td class="mono">entity__has_member</td><td>hasMember</td><td class="mono">entity</td><td>reference</td></tr>
               <tr><td class="mono">entity__has_membership</td><td>hasMembership</td><td class="mono">entity</td><td>reference</td></tr>
               <tr><td class="mono">process__has_participant</td><td>hasParticipant</td><td class="mono">process</td><td>reference</td></tr>
@@ -2386,9 +2635,13 @@ Values of <span class="mono">hasReferralDisposition</span> <span class="muted">o
               <tr><td class="mono">process__occurs_during</td><td>occursDuring</td><td class="mono">process</td><td>reference</td></tr>
               <tr><td class="mono">entity__participates_through</td><td>participatesThrough</td><td class="mono">entity</td><td>reference</td></tr>
               <tr><td class="mono">participation__participation_context</td><td>participationContext</td><td class="mono">participation</td><td>reference</td></tr>
+              <tr><td class="mono">entity__permits_purpose</td><td>permitsPurpose</td><td class="mono">entity</td><td>reference</td></tr>
+              <tr><td class="mono">entity__permits_recipient</td><td>permitsRecipient</td><td class="mono">entity</td><td>reference</td></tr>
               <tr><td class="mono">entity__qualifies_for_membership</td><td>qualifiesForMembership</td><td class="mono">entity</td><td>reference</td></tr>
+              <tr><td class="mono">process__revokes</td><td>revokes</td><td class="mono">process</td><td>reference</td></tr>
               <tr><td class="mono">participation__scoped_by</td><td>scopedBy</td><td class="mono">participation</td><td>reference</td></tr>
               <tr><td class="mono">statement__statement_subject</td><td>statementSubject</td><td class="mono">statement</td><td>reference</td></tr>
+              <tr><td class="mono">entity__supersedes</td><td>supersedes</td><td class="mono">entity</td><td>reference</td></tr>
               <tr><td class="mono">node__valid_during</td><td>validDuring</td><td class="mono">any node</td><td>reference</td></tr>
             </tbody>
           </table>
@@ -2495,6 +2748,16 @@ Values of <span class="mono">hasReferralDisposition</span> <span class="muted">o
             </table>
           </div>
         </div>
+        <div class="group">
+          <h3>ConsentInteraction → Provenance</h3>
+          <div class="scroll">
+            <table class="list">
+              <thead><tr><th>FHIR element</th><th>From</th></tr></thead>
+              <tbody>
+<tr><td class="mono nowrap">Provenance.target#recorded</td><td>ConsentDirective nodes whose recordsConsentFrom points here · reference</td></tr><tr><td class="mono nowrap">Provenance.target#revoked</td><td>revokes · reference</td></tr><tr><td class="mono nowrap">Provenance.recorded</td><td>occursDuring/time:inXSDDateTimeStamp</td></tr><tr><td class="mono nowrap">Provenance.activity</td><td>hasConsentInteractionType · concept-coding</td></tr><tr><td class="mono nowrap">Provenance.agent</td><td>Participation nodes whose occursWithin points here · role ConsentGrantorRole · 3 sub-elements</td></tr>              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- ===================== Artifacts ===================== -->
@@ -2505,7 +2768,7 @@ Values of <span class="mono">hasReferralDisposition</span> <span class="muted">o
           <table class="list">
             <thead><tr><th>File</th><th>sha256</th></tr></thead>
             <tbody>
-<tr><td class="mono"><a href="context.jsonld">context.jsonld</a></td><td class="mono muted" title="sha256:d02c45157e2fc69bfe584a65286ae5a5258b94fbd91b337940f40a131166282c">d02c45157e2fc69b</td></tr><tr><td class="mono"><a href="fhir/ucm_fhir_adapter.py">fhir/ucm_fhir_adapter.py</a></td><td class="mono muted" title="sha256:993ac598e6e8c59328ff5491641425fbb804be8901de7315c8f0b3293ac1d42b">993ac598e6e8c593</td></tr><tr><td class="mono"><a href="openapi.yaml">openapi.yaml</a></td><td class="mono muted" title="sha256:359e156508ec9b01036bcae8017192ff4da72e81cf4b27d35454e7b88ed22851">359e156508ec9b01</td></tr><tr><td class="mono"><a href="../db/alembic.ini">postgres/alembic.ini</a></td><td class="mono muted" title="sha256:8358d7425c24090f24a11a31f2712578c5b18822ffef72d6cf975b0cbafc631b">8358d7425c24090f</td></tr><tr><td class="mono"><a href="../db/migrations/env.py">postgres/migrations/env.py</a></td><td class="mono muted" title="sha256:d213ecab0d2c115b98f7228e8f680286278a5d4be6f437b9aa963ec1fedcdcbc">d213ecab0d2c115b</td></tr><tr><td class="mono"><a href="../db/migrations/script.py.mako">postgres/migrations/script.py.mako</a></td><td class="mono muted" title="sha256:c20f6ab92d4ed36d77fbccb82bc410cd2ced42f2c162eebb43ddd45ae93dd90e">c20f6ab92d4ed36d</td></tr><tr><td class="mono"><a href="../db/migrations/versions/ucm_a70bfb3a0625_ucm_0_0_1.py">postgres/migrations/versions/ucm_a70bfb3a0625_ucm_0_0_1.py</a></td><td class="mono muted" title="sha256:3c375467c93fa21adb4a20afb5e1f9f5ab5632f93cef25c9d420312665d2ee81">3c375467c93fa21a</td></tr><tr><td class="mono"><a href="../db/ucm_models.py">postgres/ucm_models.py</a></td><td class="mono muted" title="sha256:675858ca82476e8af9ed34223c6f25378264a14972703bfff7052a6a9af85ae4">675858ca82476e8a</td></tr><tr><td class="mono"><a href="report.html">report.html</a></td><td class="mono muted" title="">(this file)</td></tr>            </tbody>
+<tr><td class="mono"><a href="context.jsonld">context.jsonld</a></td><td class="mono muted" title="sha256:5e25b0dabea01f9e3148d40d0bde3db13ec1046a433b271b93db499e481adc18">5e25b0dabea01f9e</td></tr><tr><td class="mono"><a href="fhir/ucm_fhir_adapter.py">fhir/ucm_fhir_adapter.py</a></td><td class="mono muted" title="sha256:9f489d6a63467cdbc1ed523e1f73e86d9bd5d9fbddf46dbae53f12efdd9b8d6b">9f489d6a63467cdb</td></tr><tr><td class="mono"><a href="openapi.yaml">openapi.yaml</a></td><td class="mono muted" title="sha256:0635914692a34ccdc9ab3462ed5bd889f171a479ac1629654f41efaeaebc8b0d">0635914692a34ccd</td></tr><tr><td class="mono"><a href="../db/alembic.ini">postgres/alembic.ini</a></td><td class="mono muted" title="sha256:8358d7425c24090f24a11a31f2712578c5b18822ffef72d6cf975b0cbafc631b">8358d7425c24090f</td></tr><tr><td class="mono"><a href="../db/migrations/env.py">postgres/migrations/env.py</a></td><td class="mono muted" title="sha256:d213ecab0d2c115b98f7228e8f680286278a5d4be6f437b9aa963ec1fedcdcbc">d213ecab0d2c115b</td></tr><tr><td class="mono"><a href="../db/migrations/script.py.mako">postgres/migrations/script.py.mako</a></td><td class="mono muted" title="sha256:c20f6ab92d4ed36d77fbccb82bc410cd2ced42f2c162eebb43ddd45ae93dd90e">c20f6ab92d4ed36d</td></tr><tr><td class="mono"><a href="../db/migrations/versions/ucm_7365223ca6b0_ucm_0_0_1.py">postgres/migrations/versions/ucm_7365223ca6b0_ucm_0_0_1.py</a></td><td class="mono muted" title="sha256:f5a73c6724e2492705421e5bc0bb8bf665fe5dde82d09c58a2a9dc5c47c39d99">f5a73c6724e24927</td></tr><tr><td class="mono"><a href="../db/ucm_models.py">postgres/ucm_models.py</a></td><td class="mono muted" title="sha256:098f5585c01db289a3c8ffe7921ebc551a1c7dbc62bbd3c3141277762df8f547">098f5585c01db289</td></tr><tr><td class="mono"><a href="report.html">report.html</a></td><td class="mono muted" title="">(this file)</td></tr>            </tbody>
           </table>
         </div>
       </section>
@@ -2513,7 +2776,7 @@ Values of <span class="mono">hasReferralDisposition</span> <span class="muted">o
   </div>
 
   <div class="statusbar">
-    <span>63 classes · 39 properties · 33 concepts · 19 resources</span>
+    <span>67 classes · 50 properties · 39 concepts · 19 resources</span>
     <span class="mono">https://www.w3.org/ns/ucm#</span>
     <span>Generated by ucm-codegen</span>
   </div>

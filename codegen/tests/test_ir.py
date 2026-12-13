@@ -23,11 +23,34 @@ def test_ontology_header(compilation):
 
 def test_classes_and_properties(compilation):
     ir = compilation.ir
-    assert len(ir.classes) == 63
-    assert len(ir.properties) == 39
+    assert len(ir.classes) == 67
+    assert len(ir.properties) == 50
     assert sum(p.kind == "datatype" for p in ir.properties.values()) == 3
     # External equivalents are annotations on Person, not classes of their own
     assert all(iri.startswith(UCM) for iri in ir.classes)
+
+
+def test_reused_external_terms_are_included():
+    """A term from another vocabulary, declared here with rdfs:isDefinedBy, joins the IR;
+    a single dcam:domainIncludes or rangeIncludes gives it a domain or range"""
+    g = Graph().parse(data="""
+        @prefix owl: <http://www.w3.org/2002/07/owl#> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+        @prefix dcam: <http://purl.org/dc/dcam/> .
+        @prefix ex: <https://example.org/v#> .
+        @prefix other: <https://example.org/other#> .
+        <https://example.org/v#> a owl:Ontology .
+        ex:Thing a owl:Class .
+        other:Notice a owl:Class ; rdfs:isDefinedBy <https://example.org/other#> .
+        other:Unused a owl:Class .
+        other:hasNotice a owl:ObjectProperty ; rdfs:isDefinedBy <https://example.org/other#> ;
+            dcam:domainIncludes ex:Thing ; dcam:rangeIncludes other:Notice .
+    """, format="turtle")
+    normalizer = Normalizer(g, Graph())
+    classes, properties = normalizer._classes(), normalizer._properties()
+    assert set(classes) == {"https://example.org/v#Thing", "https://example.org/other#Notice"}
+    prop = properties["https://example.org/other#hasNotice"]
+    assert (prop.domain, prop.range) == ("https://example.org/v#Thing", "https://example.org/other#Notice")
 
 
 def test_hierarchy(compilation):

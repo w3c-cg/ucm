@@ -9,7 +9,11 @@
     "skos": "http://www.w3.org/2004/02/skos/core#",
     "sh": "http://www.w3.org/ns/shacl#",
     "time": "http://www.w3.org/2006/time#",
-    "dcterms": "http://purl.org/dc/terms/"
+    "dcterms": "http://purl.org/dc/terms/",
+    "dcam": "http://purl.org/dc/dcam/",
+    "dpv": "https://w3id.org/dpv#",
+    "pd": "https://w3id.org/dpv/pd#",
+    "legal-eu": "https://w3id.org/dpv/legal/eu#"
   },
   "@graph": [
     {
@@ -591,6 +595,202 @@
       }
     },
     {
+      "@id": "ucm:ConsentAmendment",
+      "@type": [
+        "owl:NamedIndividual",
+        "skos:Concept"
+      ],
+      "skos:definition": {
+        "@language": "en",
+        "@value": "Changed the terms of a directive, such as removing a recipient. The result is a new version that supersedes the earlier one."
+      },
+      "skos:inScheme": {
+        "@id": "ucm:ConsentInteractionType"
+      },
+      "skos:prefLabel": {
+        "@language": "en",
+        "@value": "Amendment"
+      },
+      "skos:topConceptOf": {
+        "@id": "ucm:ConsentInteractionType"
+      }
+    },
+    {
+      "@id": "ucm:ConsentDirective",
+      "@type": "owl:Class",
+      "rdfs:comment": "One version of a recorded grant of consent: whose information and coordination it covers, which recipients may act, for what purposes, on what information, and for how long (ucm:validDuring).",
+      "rdfs:label": "Consent Directive",
+      "rdfs:subClassOf": {
+        "@id": "ucm:InformationArtifact"
+      }
+    },
+    {
+      "@id": "ucm:ConsentGrant",
+      "@type": [
+        "owl:NamedIndividual",
+        "skos:Concept"
+      ],
+      "skos:definition": {
+        "@language": "en",
+        "@value": "Gave consent for the first time, producing a directive."
+      },
+      "skos:inScheme": {
+        "@id": "ucm:ConsentInteractionType"
+      },
+      "skos:prefLabel": {
+        "@language": "en",
+        "@value": "Grant"
+      },
+      "skos:topConceptOf": {
+        "@id": "ucm:ConsentInteractionType"
+      }
+    },
+    {
+      "@id": "ucm:ConsentGrantorRole",
+      "@type": "owl:Class",
+      "rdfs:comment": "The role of a person who grants, renews, amends or revokes consent.",
+      "rdfs:label": "Consent Grantor Role",
+      "rdfs:subClassOf": {
+        "@id": "ucm:Role"
+      }
+    },
+    {
+      "@id": "ucm:ConsentInteraction",
+      "@type": "owl:Class",
+      "rdfs:comment": "The act of granting, renewing, amending or revoking consent, at a time (ucm:occursDuring), with its participants.",
+      "rdfs:label": "Consent Interaction",
+      "rdfs:subClassOf": {
+        "@id": "ucm:Process"
+      }
+    },
+    {
+      "@id": "ucm:ConsentInteractionType",
+      "@type": [
+        "owl:NamedIndividual",
+        "skos:ConceptScheme"
+      ],
+      "dcterms:created": {
+        "@type": "xsd:date",
+        "@value": "2026-12-10"
+      },
+      "dcterms:description": {
+        "@language": "en",
+        "@value": "What did this consent interaction do?"
+      },
+      "dcterms:title": {
+        "@language": "en",
+        "@value": "UCM Consent Interaction Type"
+      },
+      "skos:definition": {
+        "@language": "en",
+        "@value": "What a consent interaction did to a consent directive."
+      },
+      "skos:hasTopConcept": [
+        {
+          "@id": "ucm:ConsentAmendment"
+        },
+        {
+          "@id": "ucm:ConsentGrant"
+        },
+        {
+          "@id": "ucm:ConsentRenewal"
+        },
+        {
+          "@id": "ucm:ConsentRevocation"
+        }
+      ],
+      "skos:prefLabel": {
+        "@language": "en",
+        "@value": "Consent Interaction Type"
+      }
+    },
+    {
+      "@id": "ucm:ConsentProxyRole",
+      "@type": "owl:Class",
+      "rdfs:comment": "The role of a person who grants or revokes consent on behalf of another (ucm:consentOnBehalfOf), such as a parent for a minor or a guardian.",
+      "rdfs:label": "Consent Proxy Role",
+      "rdfs:subClassOf": {
+        "@id": "ucm:ConsentGrantorRole"
+      }
+    },
+    {
+      "@id": "ucm:ConsentRenewal",
+      "@type": [
+        "owl:NamedIndividual",
+        "skos:Concept"
+      ],
+      "skos:definition": {
+        "@language": "en",
+        "@value": "Extended a directive's validity on the same terms. The result is a new version that supersedes the earlier one."
+      },
+      "skos:inScheme": {
+        "@id": "ucm:ConsentInteractionType"
+      },
+      "skos:prefLabel": {
+        "@language": "en",
+        "@value": "Renewal"
+      },
+      "skos:topConceptOf": {
+        "@id": "ucm:ConsentInteractionType"
+      }
+    },
+    {
+      "@id": "ucm:ConsentRevocation",
+      "@type": [
+        "owl:NamedIndividual",
+        "skos:Concept"
+      ],
+      "skos:definition": {
+        "@language": "en",
+        "@value": "Ended a directive from the revocation's time (ucm:revokes). Acts before it stay authorized."
+      },
+      "skos:inScheme": {
+        "@id": "ucm:ConsentInteractionType"
+      },
+      "skos:prefLabel": {
+        "@language": "en",
+        "@value": "Revocation"
+      },
+      "skos:topConceptOf": {
+        "@id": "ucm:ConsentInteractionType"
+      }
+    },
+    {
+      "@id": "ucm:ConsentScope",
+      "@type": [
+        "owl:NamedIndividual",
+        "skos:ConceptScheme"
+      ],
+      "dcterms:created": {
+        "@type": "xsd:date",
+        "@value": "2026-12-10"
+      },
+      "dcterms:description": {
+        "@language": "en",
+        "@value": "Which kinds of sharing does this consent cover?"
+      },
+      "dcterms:title": {
+        "@language": "en",
+        "@value": "UCM Consent Scope"
+      },
+      "skos:definition": {
+        "@language": "en",
+        "@value": "The kinds of sharing a consent directive covers. A directive may carry both: a household's release of information across providers is cross-client and cross-provider."
+      },
+      "skos:hasTopConcept": [
+        {
+          "@id": "ucm:CrossClientConsent"
+        },
+        {
+          "@id": "ucm:CrossProviderConsent"
+        }
+      ],
+      "skos:prefLabel": {
+        "@language": "en",
+        "@value": "Consent Scope"
+      }
+    },
+    {
       "@id": "ucm:CoordinationRequest",
       "@type": "owl:Class",
       "rdfs:comment": "A process in which coordination is requested between participating entities.",
@@ -614,6 +814,48 @@
       "rdfs:label": "Coordinator Role",
       "rdfs:subClassOf": {
         "@id": "ucm:Role"
+      }
+    },
+    {
+      "@id": "ucm:CrossClientConsent",
+      "@type": [
+        "owl:NamedIndividual",
+        "skos:Concept"
+      ],
+      "skos:definition": {
+        "@language": "en",
+        "@value": "The consent covers more than one person, or is given by one person for others: a household, a family, a parent and a minor, a guardian."
+      },
+      "skos:inScheme": {
+        "@id": "ucm:ConsentScope"
+      },
+      "skos:prefLabel": {
+        "@language": "en",
+        "@value": "Cross-client"
+      },
+      "skos:topConceptOf": {
+        "@id": "ucm:ConsentScope"
+      }
+    },
+    {
+      "@id": "ucm:CrossProviderConsent",
+      "@type": [
+        "owl:NamedIndividual",
+        "skos:Concept"
+      ],
+      "skos:definition": {
+        "@language": "en",
+        "@value": "The consent lets several providers share the subject's information and coordinate their care."
+      },
+      "skos:inScheme": {
+        "@id": "ucm:ConsentScope"
+      },
+      "skos:prefLabel": {
+        "@language": "en",
+        "@value": "Cross-provider"
+      },
+      "skos:topConceptOf": {
+        "@id": "ucm:ConsentScope"
       }
     },
     {
@@ -1656,6 +1898,54 @@
       }
     },
     {
+      "@id": "ucm:authorizedByConsent",
+      "@type": "owl:ObjectProperty",
+      "rdfs:comment": "Relates a coordination act, such as a request, a handshake or a disclosure, to the consent directive version it relied on. The act is judged as of its own time.",
+      "rdfs:domain": {
+        "@id": "ucm:Process"
+      },
+      "rdfs:label": "authorized by consent",
+      "rdfs:range": {
+        "@id": "ucm:ConsentDirective"
+      }
+    },
+    {
+      "@id": "ucm:consentOnBehalfOf",
+      "@type": "owl:ObjectProperty",
+      "rdfs:comment": "Relates a proxy's participation in a consent interaction to the person the proxy acts for, such as a minor or a person under guardianship. The proxy's authority ends when the participation's validity ends.",
+      "rdfs:domain": {
+        "@id": "ucm:Participation"
+      },
+      "rdfs:label": "consent on behalf of",
+      "rdfs:range": {
+        "@id": "ucm:Entity"
+      }
+    },
+    {
+      "@id": "ucm:consentSubject",
+      "@type": "owl:ObjectProperty",
+      "rdfs:comment": "Relates a consent directive to the participation of a person whose information and coordination it covers. A directive with several subjects is a cross-client consent.",
+      "rdfs:domain": {
+        "@id": "ucm:ConsentDirective"
+      },
+      "rdfs:label": "consent subject",
+      "rdfs:range": {
+        "@id": "ucm:Participation"
+      }
+    },
+    {
+      "@id": "ucm:coversInformation",
+      "@type": "owl:ObjectProperty",
+      "rdfs:comment": "Relates a consent directive to a category of information it lets the recipients share, a concept from an external vocabulary such as a DPV personal-data category or an HL7 sensitivity code.",
+      "rdfs:domain": {
+        "@id": "ucm:ConsentDirective"
+      },
+      "rdfs:label": "covers information",
+      "rdfs:range": {
+        "@id": "skos:Concept"
+      }
+    },
+    {
       "@id": "ucm:definedByArtifact",
       "@type": "owl:ObjectProperty",
       "rdfs:domain": {
@@ -1753,6 +2043,30 @@
         "@id": "ucm:CareCommitment"
       },
       "rdfs:label": "has commitment status",
+      "rdfs:range": {
+        "@id": "skos:Concept"
+      }
+    },
+    {
+      "@id": "ucm:hasConsentInteractionType",
+      "@type": "owl:ObjectProperty",
+      "rdfs:comment": "Relates a consent interaction to what it did: a grant, renewal, amendment or revocation.",
+      "rdfs:domain": {
+        "@id": "ucm:ConsentInteraction"
+      },
+      "rdfs:label": "has consent interaction type",
+      "rdfs:range": {
+        "@id": "skos:Concept"
+      }
+    },
+    {
+      "@id": "ucm:hasConsentScope",
+      "@type": "owl:ObjectProperty",
+      "rdfs:comment": "Relates a consent directive to the kinds of sharing it covers: across providers, across clients, or both.",
+      "rdfs:domain": {
+        "@id": "ucm:ConsentDirective"
+      },
+      "rdfs:label": "has consent scope",
       "rdfs:range": {
         "@id": "skos:Concept"
       }
@@ -1997,6 +2311,30 @@
       }
     },
     {
+      "@id": "ucm:permitsPurpose",
+      "@type": "owl:ObjectProperty",
+      "rdfs:comment": "Relates a consent directive to a purpose its recipients may act for, a concept from an external vocabulary such as a DPV purpose or an HL7 purpose of use code.",
+      "rdfs:domain": {
+        "@id": "ucm:ConsentDirective"
+      },
+      "rdfs:label": "permits purpose",
+      "rdfs:range": {
+        "@id": "skos:Concept"
+      }
+    },
+    {
+      "@id": "ucm:permitsRecipient",
+      "@type": "owl:ObjectProperty",
+      "rdfs:comment": "Relates a consent directive to an organization or person it lets receive the subject's information and take part in coordinating their care.",
+      "rdfs:domain": {
+        "@id": "ucm:ConsentDirective"
+      },
+      "rdfs:label": "permits recipient",
+      "rdfs:range": {
+        "@id": "ucm:Entity"
+      }
+    },
+    {
       "@id": "ucm:qualifiesForMembership",
       "@type": "owl:ObjectProperty",
       "rdfs:domain": {
@@ -2005,6 +2343,30 @@
       "rdfs:label": "qualifies for membership",
       "rdfs:range": {
         "@id": "ucm:MembershipCriteria"
+      }
+    },
+    {
+      "@id": "ucm:recordsConsentFrom",
+      "@type": "owl:ObjectProperty",
+      "rdfs:comment": "Relates a consent directive version to the interaction that produced it: the grant, renewal or amendment.",
+      "rdfs:domain": {
+        "@id": "ucm:ConsentDirective"
+      },
+      "rdfs:label": "records consent from",
+      "rdfs:range": {
+        "@id": "ucm:ConsentInteraction"
+      }
+    },
+    {
+      "@id": "ucm:revokes",
+      "@type": "owl:ObjectProperty",
+      "rdfs:comment": "Relates a revocation to the consent directive version it ends. The directive stops authorizing acts from the revocation's time; acts before it stay authorized.",
+      "rdfs:domain": {
+        "@id": "ucm:ConsentInteraction"
+      },
+      "rdfs:label": "revokes",
+      "rdfs:range": {
+        "@id": "ucm:ConsentDirective"
       }
     },
     {
@@ -2039,6 +2401,18 @@
       "rdfs:label": "statement subject",
       "rdfs:range": {
         "@id": "ucm:Participation"
+      }
+    },
+    {
+      "@id": "ucm:supersedes",
+      "@type": "owl:ObjectProperty",
+      "rdfs:comment": "Relates a consent directive version to the earlier version it replaces, through an amendment or renewal. The earlier version stops authorizing acts from the time of the interaction that produced the later one.",
+      "rdfs:domain": {
+        "@id": "ucm:ConsentDirective"
+      },
+      "rdfs:label": "supersedes",
+      "rdfs:range": {
+        "@id": "ucm:ConsentDirective"
       }
     },
     {

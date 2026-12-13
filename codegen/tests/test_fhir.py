@@ -1,20 +1,45 @@
 """FHIR target: mapping overlay validation and the generated adapter"""
 
+import functools
 import importlib.util
 
 import pytest
 from fhir.resources.R4B.bundle import Bundle
+from fhir.resources.R4B.provenance import Provenance
 
+from ucm_codegen.builder import SpecBuilder
 from ucm_codegen.fhir_target import FhirCompiler, FhirMapping, FhirMappingError
 from ucm_codegen.generator import Generator
 from ucm_codegen.utils import load_yaml_safe
 
-from .conftest import FHIR_MAPPING, example_nodes
+from .conftest import EXAMPLE_TTL, FHIR_MAPPING, example_nodes
+
+TIME = "http://www.w3.org/2006/time#"
 
 
-def load_adapter(tmp_path_factory, compilation, name):
+@functools.lru_cache(maxsize=1)
+def time_nodes():
+    """The example's time instants and intervals as JSON-LD nodes. The API examples frame only
+    typed UCM nodes, so these are added back for dateTime, periods and Provenance.recorded."""
+    from pyld import jsonld
+    from rdflib import Graph, URIRef
+    from rdflib.namespace import RDF
+    data = Graph().parse(EXAMPLE_TTL)
+    keep = Graph()
+    for cls in ("Instant", "ProperInterval"):
+        for subject in data.subjects(RDF.type, URIRef(TIME + cls)):
+            for triple in data.cbd(subject):
+                keep.add(triple)
+    expanded = jsonld.from_rdf(keep.serialize(format="nt"), {"format": "application/n-quads"})
+    compact = jsonld.compact(expanded, {"time": TIME})
+    return compact.get("@graph", [compact] if "@id" in compact else [])
+
+
+def load_adapter(tmp_path_factory, compilation, profile, name):
+    """Compile as the build does: the API profile's scheme bindings type governsAction and the like"""
     mapping = FhirMapping.model_validate(load_yaml_safe(FHIR_MAPPING))
-    source = Generator().generate_fhir_adapter(FhirCompiler(compilation.ir, mapping).compile())
+    api = SpecBuilder(compilation.ir, profile)
+    source = Generator().generate_fhir_adapter(FhirCompiler(compilation.ir, mapping, api).compile())
     path = tmp_path_factory.mktemp(name) / f"{name}.py"
     path.write_text(source, encoding="utf-8")
     spec = importlib.util.spec_from_file_location(name, path)
@@ -24,24 +49,35 @@ def load_adapter(tmp_path_factory, compilation, name):
 
 
 @pytest.fixture(scope="module")
-def adapter(tmp_path_factory, compilation):
-    return load_adapter(tmp_path_factory, compilation, "adapter_shipped")
+def adapter(tmp_path_factory, compilation, profile):
+    return load_adapter(tmp_path_factory, compilation, profile, "adapter_shipped")
 
 
 @pytest.fixture(scope="module")
-def regressed_adapter(tmp_path_factory, regressed_compilation):
-    return load_adapter(tmp_path_factory, regressed_compilation, "adapter_regressed")
+def regressed_adapter(tmp_path_factory, regressed_compilation, profile):
+    return load_adapter(tmp_path_factory, regressed_compilation, profile, "adapter_regressed")
 
 
 @pytest.fixture(scope="module")
 def bundle(adapter, spec):
-    bundle, warnings = adapter.to_fhir_bundle(example_nodes(spec))
-    assert warnings == []
+    bundle, warnings = adapter.to_fhir_bundle(example_nodes(spec) + time_nodes())
+    assert warnings == EXPECTED_WARNINGS
     return bundle
 
 
+# R4 limits the examples run into, each reported rather than written wrongly (none in the example)
+EXPECTED_WARNINGS = []
+
+
+def iri_of(resource):
+    """A resource's UCM IRI: its identifier, or the node-iri extension on a type with no identifier (Provenance)"""
+    if "identifier" in resource:
+        return resource["identifier"][0]["value"]
+    return next(x["valueUri"] for x in resource["extension"] if x["url"].endswith("#fhirNode"))
+
+
 def resources(bundle):
-    return {e["resource"]["identifier"][0]["value"].rsplit("/", 1)[-1]: e["resource"] for e in bundle["entry"]}
+    return {iri_of(e["resource"]).rsplit("/", 1)[-1]: e["resource"] for e in bundle["entry"]}
 
 
 # ---------- Overlay validation ----------
@@ -90,6 +126,12 @@ def test_resource_types_and_identity(bundle):
         "enc-1": "Encounter",
         "req-1": "Task",
         "stmt-1": "Observation",   # HousingEligibilityStatement via HousingStatement
+        # consent examples: people, organizations, the requests that cite consent
+        **{p: "Patient" for p in ("jamie", "dana", "eli")},
+        **{o: "Organization" for o in ("org-clinic", "org-housing", "org-shelter")},
+        **{r: "Task" for r in ("req-jamie", "req-eli")},
+        # one Provenance per consent interaction; directives are not exported as Consent (yet)
+        **{i: "Provenance" for i in ("ci-jamie-grant", "ci-jamie-amend", "ci-jamie-revoke", "ci-dana-grant")},
     }
     assert found["req-1"]["meta"]["tag"] == [{"system": "https://www.w3.org/ns/ucm#", "code": "CoordinationRequest"}]
 
@@ -98,7 +140,7 @@ def test_task_from_coordination_request(bundle):
     task = resources(bundle)["req-1"]
     assert task["status"] == "accepted"
     assert task["description"] == "Tenancy preservation"
-    entries = {e["resource"]["identifier"][0]["value"]: e["fullUrl"] for e in bundle["entry"]}
+    entries = {iri_of(e["resource"]): e["fullUrl"] for e in bundle["entry"]}
     assert task["requester"]["reference"] == entries["http://example.org/ucm/cm-1"]
     assert task["owner"]["reference"] == entries["http://example.org/ucm/org-fund"]
     assert "for" not in task  # no subject-role participation in the example
@@ -115,18 +157,20 @@ def test_observation_follows_the_participation_chain(bundle):
     assert observation["code"]["coding"][0]["code"] == "HousingEligibilityStatement"
     assert observation["effectiveDateTime"] == "2026-09-02T10:45:00-07:00"  # read from the value object
     patient_url = next(e["fullUrl"] for e in bundle["entry"]
-                       if e["resource"]["identifier"][0]["value"].endswith("person-a"))
+                       if iri_of(e["resource"]).endswith("person-a"))
     assert observation["subject"]["reference"] == patient_url
 
 
 def test_namespace_drift_reaches_the_adapter(regressed_adapter, regressed_spec):
     bundle, warnings = regressed_adapter.to_fhir_bundle(example_nodes(regressed_spec))
     assert resources(bundle)["req-1"]["status"] == "draft"  # mapping default
-    assert warnings == ["http://example.org/ucm/req-1 Task.status: 'ucm:Accepted' has no FHIR code in the mapping"]
+    # the consent vocabularies drift too; outside Consent, only the request's status is affected
+    assert [w for w in warnings if " Consent." not in w and " Provenance." not in w] == [
+        "http://example.org/ucm/req-1 Task.status: 'ucm:Accepted' has no FHIR code in the mapping"]
 
 
 def test_output_is_deterministic(adapter, spec, bundle):
-    assert adapter.to_fhir_bundle(example_nodes(spec))[0] == bundle
+    assert adapter.to_fhir_bundle(example_nodes(spec) + time_nodes())[0] == bundle
 
 
 def test_multi_typed_node_is_mapped(adapter):
@@ -154,12 +198,14 @@ def facts(nodes, keys):
                 continue
             term = next((t for t, aliases in keys.items() if key in aliases), key)
             for v in value if isinstance(value, list) else [value]:
-                out.add((node["@id"], term, v["@value"] if isinstance(v, dict) and "@value" in v else v))
+                if isinstance(v, dict):
+                    v = v["@value"] if "@value" in v else v.get("@id")
+                out.add((node["@id"], term, v))
     return out
 
 
 def test_round_trip_invents_nothing(adapter, spec, bundle):
-    original = facts(example_nodes(spec), adapter.KEYS)
+    original = facts(example_nodes(spec) + time_nodes(), adapter.KEYS)
     back = facts(adapter.from_fhir_bundle(bundle), adapter.KEYS)
     assert back <= original, back - original
 
@@ -223,3 +269,169 @@ def test_concept_coding_is_checked(compilation, field, message):
         FhirCompiler(compilation.ir, mapping_with({"CoordinationRequest": {"resource": "Task", "fields": {
             "statusReason": field}}})).compile()
     assert any(message in e for e in error.value.errors), error.value.errors
+
+
+
+# ---------- Consent ----------
+
+EX = "http://example.org/ucm/"
+
+
+def url_of(bundle, local):
+    return next(e["fullUrl"] for e in bundle["entry"] if iri_of(e["resource"]) == EX + local)
+
+
+def by_identifier(element):
+    return element["identifier"]["value"]
+
+
+def test_directives_are_not_exported_as_consent(bundle):
+    """R4 requires Consent.status; the minimal model derives status as of a time, which the
+    adapter cannot compute, so directives travel only as Provenance targets (by identifier)"""
+    assert not [e for e in bundle["entry"] if e["resource"]["resourceType"] == "Consent"]
+
+
+# A test-only Consent mapping: exercises the mapping options (via, multi-hop paths, a code
+# in another system, one-way, resource-types) on the minimal model. Not shipped: its
+# constant status would be wrong for a revoked or superseded directive.
+TEST_CONSENT = {"ConsentDirective": {"resource": "Consent", "constants": {"status": "active"}, "fields": {
+    "scope": {"property": "hasConsentScope", "transform": "code", "one-way": True,
+              "system": "http://terminology.hl7.org/CodeSystem/consentscope",
+              "map": {"CrossProviderConsent": "patient-privacy", "CrossClientConsent": "patient-privacy"}},
+    "category": {"property": "hasConsentScope", "transform": "concept-coding", "list": True},
+    "patient": {"property": ["consentSubject", "participatingEntity"], "transform": "reference",
+                "resource-types": ["Patient"]},
+    "dateTime": {"property": ["recordsConsentFrom", "occursDuring", "time:inXSDDateTimeStamp"]},
+    "performer": {"via": "recordsConsentFrom", "inverse": "occursWithin", "class": "Participation",
+                  "roles": ["ConsentGrantorRole"], "property": "participatingEntity",
+                  "transform": "reference", "list": True},
+    "provision.period.start": {"property": ["validDuring", "time:hasBeginning", "time:inXSDDateTimeStamp"]},
+    "provision.period.end": {"property": ["validDuring", "time:hasEnd", "time:inXSDDateTimeStamp"]},
+}}}
+
+
+@pytest.fixture(scope="module")
+def consent_adapter(tmp_path_factory, compilation, profile):
+    shipped = load_yaml_safe(FHIR_MAPPING)
+    mapping = FhirMapping.model_validate({**shipped, "resources": {**shipped["resources"], **TEST_CONSENT}})
+    api = SpecBuilder(compilation.ir, profile)
+    source = Generator().generate_fhir_adapter(FhirCompiler(compilation.ir, mapping, api).compile())
+    path = tmp_path_factory.mktemp("consent") / "adapter_consent.py"
+    path.write_text(source, encoding="utf-8")
+    spec = importlib.util.spec_from_file_location("adapter_consent", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_mapping_options_on_a_consent_directive(consent_adapter, spec):
+    bundle, warnings = consent_adapter.to_fhir_bundle(example_nodes(spec) + time_nodes())
+    # a cross-client directive has two subjects; R4 Consent.patient holds one
+    assert warnings == [f"{EX}cd-dana Consent.patient: FHIR allows one value here; kept the first of 2"]
+    Bundle.model_validate(bundle)
+    consent = resources(bundle)["cd-jamie-1"]
+    assert consent["scope"]["coding"][0] == {
+        "system": "http://terminology.hl7.org/CodeSystem/consentscope", "code": "patient-privacy"}
+    assert consent["category"] == [{"coding": [{"system": UCM_CODES, "code": "CrossProviderConsent"}]}]
+    assert consent["patient"]["reference"] == url_of(bundle, "jamie")              # two hops
+    assert consent["dateTime"] == "2026-12-01T10:00:00-08:00"                      # three hops
+    assert [p["reference"] for p in consent["performer"]] == [url_of(bundle, "jamie")]  # via
+    assert consent["provision"]["period"] == {"start": "2026-12-01T10:00:00-08:00", "end": "2027-12-01T00:00:00-08:00"}
+    back = facts(consent_adapter.from_fhir_bundle(bundle), consent_adapter.KEYS)
+    assert {
+        (EX + "cd-jamie-1", "hasConsentScope", "CrossProviderConsent"),
+        (EX + "cd-jamie-1", "consentSubject", EX + "p-jamie-subject"),
+        (EX + "p-jamie-subject", "participatingEntity", EX + "jamie"),
+    } <= back
+
+
+@pytest.mark.parametrize("field, message", [
+    ({"via": "recordsConsentFrom", "property": "participatingEntity"}, "via needs inverse"),
+    ({"property": "hasConsentScope", "transform": "code", "coding": True}, "coding applies only to transform concept-coding"),
+    ({"property": "hasConsentScope", "transform": "concept-coding", "system": "http://x"}, "system applies only to transform code"),
+    ({"property": "consentSubject", "transform": "reference", "resource-types": ["Human"]}, "'Human' is not a FHIR R4 resource type"),
+], ids=["via", "coding", "system", "resource-types"])
+def test_consent_options_are_checked(compilation, profile, field, message):
+    with pytest.raises(FhirMappingError) as error:
+        FhirCompiler(compilation.ir, mapping_with({"ConsentDirective": {"resource": "Consent", "fields": {
+            "x": field}}}), SpecBuilder(compilation.ir, profile)).compile()
+    assert any(message in e for e in error.value.errors), error.value.errors
+
+
+# ---------- Provenance for the consent interaction ----------
+
+def test_provenance_from_interaction(bundle):
+    prov = resources(bundle)["ci-jamie-grant"]
+    assert prov["resourceType"] == "Provenance"
+    assert [by_identifier(t) for t in prov["target"]] == [EX + "cd-jamie-1"]
+    assert prov["recorded"] == "2026-12-01T10:00:00-08:00"
+    assert prov["activity"] == {"coding": [{"system": UCM_CODES, "code": "ConsentGrant"}]}
+    # the grantor is an agent; the subject is not an agent of the act
+    assert [a["who"]["reference"] for a in prov["agent"]] == [url_of(bundle, "jamie")]
+    assert prov["agent"][0]["role"][0]["coding"][0]["code"] == "ConsentGrantorRole"
+
+
+def test_provenance_of_an_amendment_and_a_revocation(bundle):
+    amend = resources(bundle)["ci-jamie-amend"]
+    assert [by_identifier(t) for t in amend["target"]] == [EX + "cd-jamie-2"]   # the version it produced
+    assert amend["activity"]["coding"][0]["code"] == "ConsentAmendment"
+    revoke = resources(bundle)["ci-jamie-revoke"]
+    assert [by_identifier(t) for t in revoke["target"]] == [EX + "cd-jamie-2"]  # the version it ended
+    assert revoke["activity"]["coding"][0]["code"] == "ConsentRevocation"
+    assert [a["who"]["reference"] for a in revoke["agent"]] == [url_of(bundle, "jamie")]
+
+
+def test_provenance_names_the_proxy_principal(bundle):
+    prov = resources(bundle)["ci-dana-grant"]
+    proxy = next(a for a in prov["agent"] if "ConsentProxyRole" in [c["coding"][0]["code"] for c in a["role"]])
+    assert proxy["who"]["reference"] == url_of(bundle, "dana")
+    assert proxy["onBehalfOf"]["reference"] == url_of(bundle, "eli")
+
+
+def test_provenance_needs_a_time(adapter):
+    """Provenance.recorded is required in R4; an interaction with no time instant warns, one with it does not"""
+    nodes = [
+        {"@id": EX + "cd-t", "@type": "ConsentDirective", "recordsConsentFrom": [EX + "ci-t"]},
+        {"@id": EX + "ci-t", "@type": "ConsentInteraction", "hasConsentInteractionType": "ConsentGrant",
+         "occursDuring": [EX + "t-signed"]},
+        {"@id": EX + "p-t", "@type": "Participation", "occursWithin": [EX + "ci-t"],
+         "participatingEntity": [EX + "pat"], "assumesRole": [EX + "r-g"]},
+        {"@id": EX + "r-g", "@type": "ConsentGrantorRole"},
+        {"@id": EX + "pat", "@type": "Person"},
+    ]
+    _, warnings = adapter.to_fhir_bundle(nodes)
+    assert f"{EX}ci-t Provenance.recorded: FHIR R4 requires a value here and UCM has none" in warnings
+    nodes.append({"@id": EX + "t-signed", "time:inXSDDateTimeStamp": {"@value": "2026-10-05T10:00:00-05:00"}})
+    bundle, warnings = adapter.to_fhir_bundle(nodes)
+    assert not [w for w in warnings if "Provenance" in w]
+    prov = next(e["resource"] for e in bundle["entry"] if e["resource"]["resourceType"] == "Provenance")
+    assert prov["recorded"] == "2026-10-05T10:00:00-05:00"
+    Provenance.model_validate(prov)
+
+
+def test_provenance_round_trip(adapter):
+    nodes = [
+        {"@id": EX + "cd-t", "@type": "ConsentDirective", "recordsConsentFrom": [EX + "ci-t"]},
+        {"@id": EX + "ci-t", "@type": "ConsentInteraction", "hasConsentInteractionType": "ConsentGrant",
+         "occursDuring": [EX + "t-1"]},
+        {"@id": EX + "ci-r", "@type": "ConsentInteraction", "hasConsentInteractionType": "ConsentRevocation",
+         "revokes": [EX + "cd-t"], "occursDuring": [EX + "t-2"]},
+        {"@id": EX + "t-1", "time:inXSDDateTimeStamp": {"@value": "2026-10-05T10:00:00-05:00"}},
+        {"@id": EX + "t-2", "time:inXSDDateTimeStamp": {"@value": "2026-11-05T10:00:00-05:00"}},
+        {"@id": EX + "p-t", "@type": "Participation", "occursWithin": [EX + "ci-t"],
+         "participatingEntity": [EX + "pat"], "assumesRole": [EX + "r-g"]},
+        {"@id": EX + "r-g", "@type": "ConsentGrantorRole"},
+        {"@id": EX + "pat", "@type": "Person"},
+    ]
+    bundle, warnings = adapter.to_fhir_bundle(nodes)
+    assert [w for w in warnings if "Provenance" in w] == [
+        f"{EX}ci-r Provenance.agent: FHIR R4 requires a value here and UCM has none"]
+    back = facts(adapter.from_fhir_bundle(bundle), adapter.KEYS)
+    assert {
+        (EX + "cd-t", "recordsConsentFrom", EX + "ci-t"),
+        (EX + "ci-r", "revokes", EX + "cd-t"),
+        (EX + "ci-t", "hasConsentInteractionType", "ConsentGrant"),
+        (EX + "ci-r", "hasConsentInteractionType", "ConsentRevocation"),
+        (EX + "p-t", "occursWithin", EX + "ci-t"),
+        (EX + "p-t", "participatingEntity", EX + "pat"),
+    } <= back

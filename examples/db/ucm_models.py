@@ -30,9 +30,9 @@ from sqlalchemy.types import TypeDecorator
 
 ONTOLOGY_IRI = 'https://www.w3.org/ns/ucm#'
 ONTOLOGY_VERSION = 'v0.0.1'
-REVISION = 'ucm_a70bfb3a0625'
-SOURCES = ['sha256:a713a4085c0c1c7ff568062211c8e5dbb150efdf6198b296ca3330a1e91903f2',
- 'sha256:4b0748714ef584d8e0441eb8b612b1438dbc0abb1894a75b6b9c7ec3bd54bb75']
+REVISION = 'ucm_7365223ca6b0'
+SOURCES = ['sha256:d102c2c9c60e7cc86b05db5b6aa604bb66b4636c202b6de9b29da909ef13742c',
+ 'sha256:3d9a41cf26a3aa402e2980efd828d57134f64ed433f4604975e54b51b989bf93']
 
 JSONType = sa.JSON().with_variant(postgresql.JSONB(), "postgresql")
 SurrogateKey = sa.BigInteger().with_variant(sa.Integer(), "sqlite")
@@ -259,13 +259,18 @@ class Entity(Base):
     __tablename__ = 'entity'
     __table_args__ = (
         sa.CheckConstraint(("type IN ('Entity', 'Device', 'InformationArtifact', 'Location', 'Organization', 'Person', "
- "'SocialGroupEntity', 'CareTeam', 'CommunityGroup', 'Household')"), name='type'),
+ "'SocialGroupEntity', 'CareTeam', 'CommunityGroup', 'ConsentDirective', 'Household')"), name='type'),
+        sa.CheckConstraint("type NOT IN ('ConsentDirective') OR records_consent_from IS NOT NULL", name='records_consent_from_consent_directive'),
         {"comment": 'ucm:Entity: A stable independently identifiable semantic thing.'},
     )
     __mapper_args__ = {"polymorphic_on": "type", "polymorphic_identity": 'Entity'}
 
     iri: Mapped[str] = mapped_column(sa.Text(), primary_key=True)
     type: Mapped[str] = mapped_column(sa.Text(), nullable=False, index=True)
+    records_consent_from: Mapped[Optional[str]] = mapped_column(
+        sa.Text(), nullable=True, index=True, comment=('ucm:recordsConsentFrom: Relates a consent directive version to the interaction that produced it: '
+ 'the grant, renewal or amendment.')
+    )
     extra: Mapped[Dict[str, Any]] = mapped_column(
         JSONType, nullable=False, default=dict, server_default=sa.text("'{}'"),
         comment="Predicates outside UCM, as compacted JSON-LD",
@@ -318,6 +323,12 @@ class CommunityGroup(SocialGroupEntity):
     """Community Group"""
 
     __mapper_args__ = {"polymorphic_identity": 'CommunityGroup'}
+
+
+class ConsentDirective(InformationArtifact):
+    """One version of a recorded grant of consent: whose information and coordination it covers, which recipients may act, for what purposes, on what information, and for how long (ucm:validDuring)."""
+
+    __mapper_args__ = {"polymorphic_identity": 'ConsentDirective'}
 
 
 class Household(SocialGroupEntity):
@@ -418,9 +429,10 @@ class Process(Base):
 
     __tablename__ = 'process'
     __table_args__ = (
-        sa.CheckConstraint(("type IN ('Process', 'CareCoordinationInteraction', 'CoordinationRequest', "
+        sa.CheckConstraint(("type IN ('Process', 'CareCoordinationInteraction', 'ConsentInteraction', 'CoordinationRequest', "
  "'CoordinativeActivity', 'EligibilityDetermination', 'Encounter', 'HousingAssessment', "
  "'SocialCareInteraction', 'ClinicalEncounter', 'Handshake')"), name='type'),
+        sa.CheckConstraint("type NOT IN ('ConsentInteraction') OR has_consent_interaction_type IS NOT NULL", name='has_consent_interaction_type_consent_interaction'),
         {"comment": 'ucm:Process: A bounded interaction or activity occurring over time.'},
     )
     __mapper_args__ = {"polymorphic_on": "type", "polymorphic_identity": 'Process'}
@@ -429,6 +441,10 @@ class Process(Base):
     type: Mapped[str] = mapped_column(sa.Text(), nullable=False, index=True)
     has_closure_reason: Mapped[Optional[str]] = mapped_column(
         sa.Text(), nullable=True, index=True, comment='ucm:hasClosureReason: Relates a closed care coordination request to the reason it was closed.'
+    )
+    has_consent_interaction_type: Mapped[Optional[str]] = mapped_column(
+        sa.Text(), nullable=True, index=True, comment=('ucm:hasConsentInteractionType: Relates a consent interaction to what it did: a grant, renewal, '
+ 'amendment or revocation.')
     )
     has_handoff_status: Mapped[Optional[str]] = mapped_column(
         sa.Text(), nullable=True, index=True, comment=('ucm:hasHandoffStatus: Relates a handshake to where responsibility for its agreed services stands '
@@ -455,6 +471,12 @@ class CareCoordinationInteraction(Process):
     """Care Coordination Interaction"""
 
     __mapper_args__ = {"polymorphic_identity": 'CareCoordinationInteraction'}
+
+
+class ConsentInteraction(Process):
+    """The act of granting, renewing, amending or revoking consent, at a time (ucm:occursDuring), with its participants."""
+
+    __mapper_args__ = {"polymorphic_identity": 'ConsentInteraction'}
 
 
 class CoordinationRequest(Process):
@@ -528,8 +550,9 @@ class Role(Base):
 
     __tablename__ = 'role'
     __table_args__ = (
-        sa.CheckConstraint(("type IN ('Role', 'CaregiverRole', 'CoordinatorRole', 'ProviderRole', 'SubjectRole', "
- "'BeneficiaryRole', 'ClientRole', 'PatientRole', 'ResidentRole')"), name='type'),
+        sa.CheckConstraint(("type IN ('Role', 'CaregiverRole', 'ConsentGrantorRole', 'CoordinatorRole', 'ProviderRole', "
+ "'SubjectRole', 'BeneficiaryRole', 'ClientRole', 'ConsentProxyRole', 'PatientRole', "
+ "'ResidentRole')"), name='type'),
         {"comment": 'ucm:Role: A contextual, anti-rigid classification assumed through participation.'},
     )
     __mapper_args__ = {"polymorphic_on": "type", "polymorphic_identity": 'Role'}
@@ -546,6 +569,12 @@ class CaregiverRole(Role):
     """Caregiver Role"""
 
     __mapper_args__ = {"polymorphic_identity": 'CaregiverRole'}
+
+
+class ConsentGrantorRole(Role):
+    """The role of a person who grants, renews, amends or revokes consent."""
+
+    __mapper_args__ = {"polymorphic_identity": 'ConsentGrantorRole'}
 
 
 class CoordinatorRole(Role):
@@ -576,6 +605,12 @@ class ClientRole(SubjectRole):
     """Client Role"""
 
     __mapper_args__ = {"polymorphic_identity": 'ClientRole'}
+
+
+class ConsentProxyRole(ConsentGrantorRole):
+    """The role of a person who grants or revokes consent on behalf of another (ucm:consentOnBehalfOf), such as a parent for a minor or a guardian."""
+
+    __mapper_args__ = {"polymorphic_identity": 'ConsentProxyRole'}
 
 
 class PatientRole(SubjectRole):
@@ -771,6 +806,57 @@ participation__assumes_role = sa.Table(
     comment='ucm:assumesRole: assumes role',
 )
 
+process__authorized_by_consent = sa.Table(
+    'process__authorized_by_consent',
+    Base.metadata,
+    sa.Column("id", SurrogateKey, primary_key=True, autoincrement=True),
+    sa.Column("subject_iri", sa.Text(), sa.ForeignKey('process.iri', ondelete="CASCADE"), nullable=False, index=True, unique=False),
+    sa.Column("object_iri", sa.Text(), nullable=True, index=True),
+    sa.Column("object_node", JSONType, nullable=True),
+    sa.CheckConstraint("(object_iri IS NULL) <> (object_node IS NULL)", name="one_value"),
+    comment=('ucm:authorizedByConsent: Relates a coordination act, such as a request, a handshake or a '
+ 'disclosure, to the consent directive version it relied on. The act is judged as of its own time.'),
+)
+
+participation__consent_on_behalf_of = sa.Table(
+    'participation__consent_on_behalf_of',
+    Base.metadata,
+    sa.Column("id", SurrogateKey, primary_key=True, autoincrement=True),
+    sa.Column("subject_iri", sa.Text(), sa.ForeignKey('participation.iri', ondelete="CASCADE"), nullable=False, index=True, unique=False),
+    sa.Column("object_iri", sa.Text(), nullable=True, index=True),
+    sa.Column("object_node", JSONType, nullable=True),
+    sa.CheckConstraint("(object_iri IS NULL) <> (object_node IS NULL)", name="one_value"),
+    comment=("ucm:consentOnBehalfOf: Relates a proxy's participation in a consent interaction to the person "
+ "the proxy acts for, such as a minor or a person under guardianship. The proxy's authority ends "
+ "when the participation's validity ends."),
+)
+
+entity__consent_subject = sa.Table(
+    'entity__consent_subject',
+    Base.metadata,
+    sa.Column("id", SurrogateKey, primary_key=True, autoincrement=True),
+    sa.Column("subject_iri", sa.Text(), sa.ForeignKey('entity.iri', ondelete="CASCADE"), nullable=False, index=True, unique=False),
+    sa.Column("object_iri", sa.Text(), nullable=True, index=True),
+    sa.Column("object_node", JSONType, nullable=True),
+    sa.CheckConstraint("(object_iri IS NULL) <> (object_node IS NULL)", name="one_value"),
+    comment=('ucm:consentSubject: Relates a consent directive to the participation of a person whose '
+ 'information and coordination it covers. A directive with several subjects is a cross-client '
+ 'consent.'),
+)
+
+entity__covers_information = sa.Table(
+    'entity__covers_information',
+    Base.metadata,
+    sa.Column("id", SurrogateKey, primary_key=True, autoincrement=True),
+    sa.Column("subject_iri", sa.Text(), sa.ForeignKey('entity.iri', ondelete="CASCADE"), nullable=False, index=True, unique=False),
+    sa.Column("object_iri", sa.Text(), nullable=True, index=True),
+    sa.Column("object_node", JSONType, nullable=True),
+    sa.CheckConstraint("(object_iri IS NULL) <> (object_node IS NULL)", name="one_value"),
+    comment=('ucm:coversInformation: Relates a consent directive to a category of information it lets the '
+ 'recipients share, a concept from an external vocabulary such as a DPV personal-data category or '
+ 'an HL7 sensitivity code.'),
+)
+
 semantic_context__defined_by_artifact = sa.Table(
     'semantic_context__defined_by_artifact',
     Base.metadata,
@@ -849,6 +935,18 @@ process__has_client = sa.Table(
     sa.Column("object_node", JSONType, nullable=True),
     sa.CheckConstraint("(object_iri IS NULL) <> (object_node IS NULL)", name="one_value"),
     comment='ucm:hasClient: Convenience projection derived from participation semantics.',
+)
+
+entity__has_consent_scope = sa.Table(
+    'entity__has_consent_scope',
+    Base.metadata,
+    sa.Column("id", SurrogateKey, primary_key=True, autoincrement=True),
+    sa.Column("subject_iri", sa.Text(), sa.ForeignKey('entity.iri', ondelete="CASCADE"), nullable=False, index=True, unique=False),
+    sa.Column("object_iri", sa.Text(), nullable=True, index=True),
+    sa.Column("object_node", JSONType, nullable=True),
+    sa.CheckConstraint("(object_iri IS NULL) <> (object_node IS NULL)", name="one_value"),
+    comment=('ucm:hasConsentScope: Relates a consent directive to the kinds of sharing it covers: across '
+ 'providers, across clients, or both.'),
 )
 
 entity__has_member = sa.Table(
@@ -996,6 +1094,30 @@ participation__participation_context = sa.Table(
     comment='ucm:participationContext: participation context',
 )
 
+entity__permits_purpose = sa.Table(
+    'entity__permits_purpose',
+    Base.metadata,
+    sa.Column("id", SurrogateKey, primary_key=True, autoincrement=True),
+    sa.Column("subject_iri", sa.Text(), sa.ForeignKey('entity.iri', ondelete="CASCADE"), nullable=False, index=True, unique=False),
+    sa.Column("object_iri", sa.Text(), nullable=True, index=True),
+    sa.Column("object_node", JSONType, nullable=True),
+    sa.CheckConstraint("(object_iri IS NULL) <> (object_node IS NULL)", name="one_value"),
+    comment=('ucm:permitsPurpose: Relates a consent directive to a purpose its recipients may act for, a '
+ 'concept from an external vocabulary such as a DPV purpose or an HL7 purpose of use code.'),
+)
+
+entity__permits_recipient = sa.Table(
+    'entity__permits_recipient',
+    Base.metadata,
+    sa.Column("id", SurrogateKey, primary_key=True, autoincrement=True),
+    sa.Column("subject_iri", sa.Text(), sa.ForeignKey('entity.iri', ondelete="CASCADE"), nullable=False, index=True, unique=False),
+    sa.Column("object_iri", sa.Text(), nullable=True, index=True),
+    sa.Column("object_node", JSONType, nullable=True),
+    sa.CheckConstraint("(object_iri IS NULL) <> (object_node IS NULL)", name="one_value"),
+    comment=('ucm:permitsRecipient: Relates a consent directive to an organization or person it lets receive '
+ "the subject's information and take part in coordinating their care."),
+)
+
 entity__qualifies_for_membership = sa.Table(
     'entity__qualifies_for_membership',
     Base.metadata,
@@ -1005,6 +1127,18 @@ entity__qualifies_for_membership = sa.Table(
     sa.Column("object_node", JSONType, nullable=True),
     sa.CheckConstraint("(object_iri IS NULL) <> (object_node IS NULL)", name="one_value"),
     comment='ucm:qualifiesForMembership: qualifies for membership',
+)
+
+process__revokes = sa.Table(
+    'process__revokes',
+    Base.metadata,
+    sa.Column("id", SurrogateKey, primary_key=True, autoincrement=True),
+    sa.Column("subject_iri", sa.Text(), sa.ForeignKey('process.iri', ondelete="CASCADE"), nullable=False, index=True, unique=False),
+    sa.Column("object_iri", sa.Text(), nullable=True, index=True),
+    sa.Column("object_node", JSONType, nullable=True),
+    sa.CheckConstraint("(object_iri IS NULL) <> (object_node IS NULL)", name="one_value"),
+    comment=('ucm:revokes: Relates a revocation to the consent directive version it ends. The directive stops '
+ "authorizing acts from the revocation's time; acts before it stay authorized."),
 )
 
 participation__scoped_by = sa.Table(
@@ -1029,11 +1163,24 @@ statement__statement_subject = sa.Table(
     comment='ucm:statementSubject: Relates a statement to the contextual participation it is about.',
 )
 
+entity__supersedes = sa.Table(
+    'entity__supersedes',
+    Base.metadata,
+    sa.Column("id", SurrogateKey, primary_key=True, autoincrement=True),
+    sa.Column("subject_iri", sa.Text(), sa.ForeignKey('entity.iri', ondelete="CASCADE"), nullable=False, index=True, unique=False),
+    sa.Column("object_iri", sa.Text(), nullable=True, index=True),
+    sa.Column("object_node", JSONType, nullable=True),
+    sa.CheckConstraint("(object_iri IS NULL) <> (object_node IS NULL)", name="one_value"),
+    comment=('ucm:supersedes: Relates a consent directive version to the earlier version it replaces, through '
+ 'an amendment or renewal. The earlier version stops authorizing acts from the time of the '
+ 'interaction that produced the later one.'),
+)
+
 node__valid_during = sa.Table(
     'node__valid_during',
     Base.metadata,
     sa.Column("id", SurrogateKey, primary_key=True, autoincrement=True),
-    sa.Column("subject_iri", sa.Text(), nullable=False, index=True, unique=False),
+    sa.Column("subject_iri", sa.Text(), nullable=False, index=True, unique=True),
     sa.Column("object_iri", sa.Text(), nullable=True, index=True),
     sa.Column("object_node", JSONType, nullable=True),
     sa.CheckConstraint("(object_iri IS NULL) <> (object_node IS NULL)", name="one_value"),
@@ -1132,6 +1279,36 @@ CONCEPTS: List[Dict[str, Optional[str]]] =[{'iri': 'https://www.w3.org/ns/ucm#Cl
   'scheme_iri': 'https://www.w3.org/ns/ucm#CommitmentStatus',
   'term': 'CommitmentSuspended',
   'label': 'Suspended',
+  'broader_iri': None},
+ {'iri': 'https://www.w3.org/ns/ucm#ConsentAmendment',
+  'scheme_iri': 'https://www.w3.org/ns/ucm#ConsentInteractionType',
+  'term': 'ConsentAmendment',
+  'label': 'Amendment',
+  'broader_iri': None},
+ {'iri': 'https://www.w3.org/ns/ucm#ConsentGrant',
+  'scheme_iri': 'https://www.w3.org/ns/ucm#ConsentInteractionType',
+  'term': 'ConsentGrant',
+  'label': 'Grant',
+  'broader_iri': None},
+ {'iri': 'https://www.w3.org/ns/ucm#ConsentRenewal',
+  'scheme_iri': 'https://www.w3.org/ns/ucm#ConsentInteractionType',
+  'term': 'ConsentRenewal',
+  'label': 'Renewal',
+  'broader_iri': None},
+ {'iri': 'https://www.w3.org/ns/ucm#ConsentRevocation',
+  'scheme_iri': 'https://www.w3.org/ns/ucm#ConsentInteractionType',
+  'term': 'ConsentRevocation',
+  'label': 'Revocation',
+  'broader_iri': None},
+ {'iri': 'https://www.w3.org/ns/ucm#CrossClientConsent',
+  'scheme_iri': 'https://www.w3.org/ns/ucm#ConsentScope',
+  'term': 'CrossClientConsent',
+  'label': 'Cross-client',
+  'broader_iri': None},
+ {'iri': 'https://www.w3.org/ns/ucm#CrossProviderConsent',
+  'scheme_iri': 'https://www.w3.org/ns/ucm#ConsentScope',
+  'term': 'CrossProviderConsent',
+  'label': 'Cross-provider',
   'broader_iri': None},
  {'iri': 'https://www.w3.org/ns/ucm#HandoffAcknowledged',
   'scheme_iri': 'https://www.w3.org/ns/ucm#HandoffStatus',
@@ -1253,6 +1430,7 @@ CLASSES: Dict[str, Type[Base]] = {
     'SocialGroupEntity': SocialGroupEntity,
     'CareTeam': CareTeam,
     'CommunityGroup': CommunityGroup,
+    'ConsentDirective': ConsentDirective,
     'Household': Household,
     'HousingDomain': HousingDomain,
     'Membership': Membership,
@@ -1260,6 +1438,7 @@ CLASSES: Dict[str, Type[Base]] = {
     'Participation': Participation,
     'Process': Process,
     'CareCoordinationInteraction': CareCoordinationInteraction,
+    'ConsentInteraction': ConsentInteraction,
     'CoordinationRequest': CoordinationRequest,
     'CoordinativeActivity': CoordinativeActivity,
     'EligibilityDetermination': EligibilityDetermination,
@@ -1271,11 +1450,13 @@ CLASSES: Dict[str, Type[Base]] = {
     'PublicHealthDomain': PublicHealthDomain,
     'Role': Role,
     'CaregiverRole': CaregiverRole,
+    'ConsentGrantorRole': ConsentGrantorRole,
     'CoordinatorRole': CoordinatorRole,
     'ProviderRole': ProviderRole,
     'SubjectRole': SubjectRole,
     'BeneficiaryRole': BeneficiaryRole,
     'ClientRole': ClientRole,
+    'ConsentProxyRole': ConsentProxyRole,
     'PatientRole': PatientRole,
     'ResidentRole': ResidentRole,
     'SemanticContext': SemanticContext,
@@ -1300,12 +1481,14 @@ CLASSES: Dict[str, Type[Base]] = {
 # property term -> (table, attribute, conversion)
 COLUMNS: Dict[str, Tuple[str, str, str]] = {
     'hasCommitmentStatus': ('care_commitment', 'has_commitment_status', 'reference'),
+    'recordsConsentFrom': ('entity', 'records_consent_from', 'reference'),
     'membershipIn': ('membership', 'membership_in', 'reference'),
     'occursWithin': ('participation', 'occurs_within', 'reference'),
     'participatingEntity': ('participation', 'participating_entity', 'reference'),
     'validFrom': ('participation', 'valid_from', 'datetime'),
     'validTo': ('participation', 'valid_to', 'datetime'),
     'hasClosureReason': ('process', 'has_closure_reason', 'reference'),
+    'hasConsentInteractionType': ('process', 'has_consent_interaction_type', 'reference'),
     'hasHandoffStatus': ('process', 'has_handoff_status', 'reference'),
     'hasHandshakeFulfillment': ('process', 'has_handshake_fulfillment', 'reference'),
     'hasLifecycleState': ('process', 'has_lifecycle_state', 'reference'),
@@ -1318,6 +1501,10 @@ ASSOCIATIONS: Dict[str, Tuple[sa.Table, Optional[str], str]] = {
     'acceptsRequest': (entity__accepts_request, 'entity', 'reference'),
     'affiliatedWith': (entity__affiliated_with, 'entity', 'reference'),
     'assumesRole': (participation__assumes_role, 'participation', 'reference'),
+    'authorizedByConsent': (process__authorized_by_consent, 'process', 'reference'),
+    'consentOnBehalfOf': (participation__consent_on_behalf_of, 'participation', 'reference'),
+    'consentSubject': (entity__consent_subject, 'entity', 'reference'),
+    'coversInformation': (entity__covers_information, 'entity', 'reference'),
     'definedByArtifact': (semantic_context__defined_by_artifact, 'semantic_context', 'reference'),
     'definedByCriteria': (entity__defined_by_criteria, 'entity', 'reference'),
     'enactiveDuring': (participation__enactive_during, 'participation', 'reference'),
@@ -1325,6 +1512,7 @@ ASSOCIATIONS: Dict[str, Tuple[sa.Table, Optional[str], str]] = {
     'hasActivityFocus': (process__has_activity_focus, 'process', 'reference'),
     'hasCareTrajectoryContext': (node__has_care_trajectory_context, None, 'reference'),
     'hasClient': (process__has_client, 'process', 'reference'),
+    'hasConsentScope': (entity__has_consent_scope, 'entity', 'reference'),
     'hasMember': (entity__has_member, 'entity', 'reference'),
     'hasMembership': (entity__has_membership, 'entity', 'reference'),
     'hasParticipant': (process__has_participant, 'process', 'reference'),
@@ -1338,9 +1526,13 @@ ASSOCIATIONS: Dict[str, Tuple[sa.Table, Optional[str], str]] = {
     'occursDuring': (process__occurs_during, 'process', 'reference'),
     'participatesThrough': (entity__participates_through, 'entity', 'reference'),
     'participationContext': (participation__participation_context, 'participation', 'reference'),
+    'permitsPurpose': (entity__permits_purpose, 'entity', 'reference'),
+    'permitsRecipient': (entity__permits_recipient, 'entity', 'reference'),
     'qualifiesForMembership': (entity__qualifies_for_membership, 'entity', 'reference'),
+    'revokes': (process__revokes, 'process', 'reference'),
     'scopedBy': (participation__scoped_by, 'participation', 'reference'),
     'statementSubject': (statement__statement_subject, 'statement', 'reference'),
+    'supersedes': (entity__supersedes, 'entity', 'reference'),
     'validDuring': (node__valid_during, None, 'reference'),
 }
 
@@ -1478,8 +1670,11 @@ def dump(session: Session, iri: str) -> Optional[Dict[str, Any]]:
         ).mappings().all()
         if rows:
             if kind == "reference":
-                node[term] = [r["object_iri"] if r["object_iri"] is not None else r["object_node"] for r in rows]
+                values = [r["object_iri"] if r["object_iri"] is not None else r["object_node"] for r in rows]
             else:
-                node[term] = [_to_json(r["value"], kind) for r in rows]
+                values = [_to_json(r["value"], kind) for r in rows]
+            # A single-valued property with no home class (a union domain) is stored
+            # here with a unique subject; the context term carries one value, not a set.
+            node[term] = values[0] if assoc.c.subject_iri.unique else values
     node.update(row.extra or {})
     return node

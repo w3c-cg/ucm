@@ -746,4 +746,145 @@ ucm:SubjectRole rdf:type owl:Class ;
                 rdfs:label "Subject Role" .
 
 
+#################################################################
+#    Consent (minimal model)
+#
+#    A consent directive is a time-limited grant: a subject, or a proxy
+#    acting for them, lets named recipients coordinate care and share
+#    information for a purpose, during a validity period
+#    (ucm:validDuring). Coordination acts cite the directive version
+#    they rely on (ucm:authorizedByConsent).
+#
+#    Semantics, stated in doc/design/consent-minimal-model.md:
+#      - An act is authorized if the version it cites permitted it at
+#        the act's own time, never "now". Revoking a consent does not
+#        undo acts that came before the revocation.
+#      - An amendment or renewal is a new version (ucm:supersedes); a
+#        revocation is an interaction that ends a version from its own
+#        time (ucm:revokes).
+#      - A proxy's authority lasts as long as the proxy's participation
+#        is valid (ucm:validFrom, ucm:validTo); when it ends, the grant
+#        it made for that subject ends too.
+#
+#    Purposes and information categories are open values from external
+#    vocabularies (DPV purposes and personal-data categories, HL7 purpose
+#    of use and sensitivity codes), not UCM concept schemes.
+#################################################################
+
+###  https://www.w3.org/ns/ucm#authorizedByConsent
+ucm:authorizedByConsent rdf:type owl:ObjectProperty ;
+                        rdfs:domain ucm:Process ;
+                        rdfs:range ucm:ConsentDirective ;
+                        rdfs:comment "Relates a coordination act, such as a request, a handshake or a disclosure, to the consent directive version it relied on. The act is judged as of its own time." ;
+                        rdfs:label "authorized by consent" .
+
+
+###  https://www.w3.org/ns/ucm#consentOnBehalfOf
+ucm:consentOnBehalfOf rdf:type owl:ObjectProperty ;
+                      rdfs:domain ucm:Participation ;
+                      rdfs:range ucm:Entity ;
+                      rdfs:comment "Relates a proxy's participation in a consent interaction to the person the proxy acts for, such as a minor or a person under guardianship. The proxy's authority ends when the participation's validity ends." ;
+                      rdfs:label "consent on behalf of" .
+
+
+###  https://www.w3.org/ns/ucm#consentSubject
+ucm:consentSubject rdf:type owl:ObjectProperty ;
+                   rdfs:domain ucm:ConsentDirective ;
+                   rdfs:range ucm:Participation ;
+                   rdfs:comment "Relates a consent directive to the participation of a person whose information and coordination it covers. A directive with several subjects is a cross-client consent." ;
+                   rdfs:label "consent subject" .
+
+
+###  https://www.w3.org/ns/ucm#coversInformation
+ucm:coversInformation rdf:type owl:ObjectProperty ;
+                      rdfs:domain ucm:ConsentDirective ;
+                      rdfs:range skos:Concept ;
+                      rdfs:comment "Relates a consent directive to a category of information it lets the recipients share, a concept from an external vocabulary such as a DPV personal-data category or an HL7 sensitivity code." ;
+                      rdfs:label "covers information" .
+
+
+###  https://www.w3.org/ns/ucm#hasConsentInteractionType
+ucm:hasConsentInteractionType rdf:type owl:ObjectProperty ;
+                              rdfs:domain ucm:ConsentInteraction ;
+                              rdfs:range skos:Concept ;
+                              rdfs:comment "Relates a consent interaction to what it did: a grant, renewal, amendment or revocation." ;
+                              rdfs:label "has consent interaction type" .
+
+
+###  https://www.w3.org/ns/ucm#hasConsentScope
+ucm:hasConsentScope rdf:type owl:ObjectProperty ;
+                    rdfs:domain ucm:ConsentDirective ;
+                    rdfs:range skos:Concept ;
+                    rdfs:comment "Relates a consent directive to the kinds of sharing it covers: across providers, across clients, or both." ;
+                    rdfs:label "has consent scope" .
+
+
+###  https://www.w3.org/ns/ucm#permitsPurpose
+ucm:permitsPurpose rdf:type owl:ObjectProperty ;
+                   rdfs:domain ucm:ConsentDirective ;
+                   rdfs:range skos:Concept ;
+                   rdfs:comment "Relates a consent directive to a purpose its recipients may act for, a concept from an external vocabulary such as a DPV purpose or an HL7 purpose of use code." ;
+                   rdfs:label "permits purpose" .
+
+
+###  https://www.w3.org/ns/ucm#permitsRecipient
+ucm:permitsRecipient rdf:type owl:ObjectProperty ;
+                     rdfs:domain ucm:ConsentDirective ;
+                     rdfs:range ucm:Entity ;
+                     rdfs:comment "Relates a consent directive to an organization or person it lets receive the subject's information and take part in coordinating their care." ;
+                     rdfs:label "permits recipient" .
+
+
+###  https://www.w3.org/ns/ucm#recordsConsentFrom
+ucm:recordsConsentFrom rdf:type owl:ObjectProperty ;
+                       rdfs:domain ucm:ConsentDirective ;
+                       rdfs:range ucm:ConsentInteraction ;
+                       rdfs:comment "Relates a consent directive version to the interaction that produced it: the grant, renewal or amendment." ;
+                       rdfs:label "records consent from" .
+
+
+###  https://www.w3.org/ns/ucm#revokes
+ucm:revokes rdf:type owl:ObjectProperty ;
+            rdfs:domain ucm:ConsentInteraction ;
+            rdfs:range ucm:ConsentDirective ;
+            rdfs:comment "Relates a revocation to the consent directive version it ends. The directive stops authorizing acts from the revocation's time; acts before it stay authorized." ;
+            rdfs:label "revokes" .
+
+
+###  https://www.w3.org/ns/ucm#supersedes
+ucm:supersedes rdf:type owl:ObjectProperty ;
+               rdfs:domain ucm:ConsentDirective ;
+               rdfs:range ucm:ConsentDirective ;
+               rdfs:comment "Relates a consent directive version to the earlier version it replaces, through an amendment or renewal. The earlier version stops authorizing acts from the time of the interaction that produced the later one." ;
+               rdfs:label "supersedes" .
+
+
+###  https://www.w3.org/ns/ucm#ConsentDirective
+ucm:ConsentDirective rdf:type owl:Class ;
+                     rdfs:subClassOf ucm:InformationArtifact ;
+                     rdfs:comment "One version of a recorded grant of consent: whose information and coordination it covers, which recipients may act, for what purposes, on what information, and for how long (ucm:validDuring)." ;
+                     rdfs:label "Consent Directive" .
+
+
+###  https://www.w3.org/ns/ucm#ConsentGrantorRole
+ucm:ConsentGrantorRole rdf:type owl:Class ;
+                       rdfs:subClassOf ucm:Role ;
+                       rdfs:comment "The role of a person who grants, renews, amends or revokes consent." ;
+                       rdfs:label "Consent Grantor Role" .
+
+
+###  https://www.w3.org/ns/ucm#ConsentInteraction
+ucm:ConsentInteraction rdf:type owl:Class ;
+                       rdfs:subClassOf ucm:Process ;
+                       rdfs:comment "The act of granting, renewing, amending or revoking consent, at a time (ucm:occursDuring), with its participants." ;
+                       rdfs:label "Consent Interaction" .
+
+
+###  https://www.w3.org/ns/ucm#ConsentProxyRole
+ucm:ConsentProxyRole rdf:type owl:Class ;
+                     rdfs:subClassOf ucm:ConsentGrantorRole ;
+                     rdfs:comment "The role of a person who grants or revokes consent on behalf of another (ucm:consentOnBehalfOf), such as a parent for a minor or a guardian." ;
+                     rdfs:label "Consent Proxy Role" .
+
+
 ###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi
