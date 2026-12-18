@@ -4,5 +4,5 @@
 
 # Issue Discussion
 
-* recommendations for data element semantics https://github.com/w3c-cg/ucm/issues/70
+* recommendations for data element semantics https://github.com/w3c-cg/ucm/issues/70 @rrivilis
 
