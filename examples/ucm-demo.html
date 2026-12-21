@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>UCM Demo — Unified Care Model</title>
+<meta name="description" content="A standalone, bilingual hands-on demo of the W3C Unified Care Model (UCM): persons, care teams, participations and consent directives, with a consent checker and a live JSON-LD view.">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f4f7f8;--surface:#ffffff;--surface-alt:#eaf1f3;--text:#10222e;--dim:#5b6f7a;
+  --border:#d8e2e6;--accent:#0e7c86;--on-accent:#ffffff;
+  --consent:#c93a35;--consent-bg:#fbeae9;--role:#b06f10;--role-bg:#faf0dd;
+  --ok:#177245;--ok-bg:#e4f3ea;--radius:12px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b161c;--surface:#12242e;--surface-alt:#18303d;--text:#e8f1f4;--dim:#9db4be;
+  --border:#24404c;--accent:#2bb3bf;--on-accent:#04222a;--consent:#ff8a80;--consent-bg:#3a1d1c;
+  --role:#f0b35e;--role-bg:#38300f;--ok:#5fd598;--ok-bg:#123325;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.55;font-size:16px;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+main{max-width:960px;margin:0 auto;padding:20px 16px 64px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,5vw,38px);line-height:1.2;margin:14px 0 10px}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;margin:0 0 6px}
+p{margin:0 0 12px}
+a{color:var(--accent)}
+code,.code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.88em;color:var(--accent)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.langtoggle{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:var(--surface)}
+.langtoggle button{border:0;background:transparent;color:var(--dim);padding:8px 16px;min-height:36px;cursor:pointer;font:inherit;font-weight:600}
+.langtoggle button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.model-line{color:var(--dim);font-size:14px}
+section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin:20px 0}
+.intro{color:var(--dim);max-width:70ch}
+.grid{display:grid;gap:12px}
+@media(min-width:700px){.grid.cols2{grid-template-columns:1fr 1fr}.grid.cols3{grid-template-columns:1fr 1fr 1fr}.grid.cols4{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+.card .name{font-weight:700}
+.card .sub,.sub{color:var(--dim);font-size:14px}
+.badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:700;margin-left:6px;vertical-align:1px}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.bad{background:var(--consent-bg);color:var(--consent)}
+.badge.role{background:var(--role-bg);color:var(--role)}
+.badge.kind{background:var(--surface);color:var(--dim);border:1px solid var(--border)}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select{width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit}
+button.btn{min-height:40px;padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+button.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+button.btn.danger{color:var(--consent)}
+button.btn.small{min-height:36px;padding:4px 12px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.spread{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.verdict{border-radius:var(--radius);padding:16px;margin-top:16px;border:1px solid var(--border)}
+.verdict.allowed{background:var(--ok-bg);border-color:var(--ok)}
+.verdict.denied{background:var(--consent-bg);border-color:var(--consent)}
+.verdict .big{font-weight:800;font-size:18px}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius);padding:14px;overflow:auto;font-size:13px;line-height:1.5;max-height:480px}
+pre code{color:var(--text)}
+.notice{background:var(--ok-bg);color:var(--ok);border-radius:8px;padding:10px 14px;margin:14px 0;font-weight:600}
+.error{color:var(--consent);font-weight:600;font-size:14px;margin-top:8px}
+.empty{color:var(--dim)}
+footer{color:var(--dim);font-size:14.5px;max-width:75ch}
+.map-col h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.map-item{border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--surface)}
+.map-item.part{border-color:var(--role);background:var(--role-bg)}
+.map-item.consent{border-style:dashed;border-color:var(--consent)}
+.legend{color:var(--dim);font-size:13.5px;margin-top:10px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+/* UCM Demo — standalone single-file demo of the W3C Unified Care Model.
+   Vocabulary from the public ontology: https://github.com/w3c-cg/ucm
+   Everything runs locally in this page; nothing is sent anywhere. */
+
+var LABELS = {
+  hu: {
+    roles:{PatientRole:"Beteg",ClientRole:"Ügyfél",ResidentRole:"Lakó",CaregiverRole:"Gondozó",ProviderRole:"Szakember / szolgáltató",CoordinatorRole:"Koordinátor",BeneficiaryRole:"Kedvezményezett"},
+    contexts:{ClinicalCareContext:"Klinikai ellátás",SocialCareContext:"Szociális ellátás",HousingContext:"Lakhatás",BehavioralHealthContext:"Mentális egészség",PublicHealthContext:"Népegészségügy"},
+    statements:{ClinicalStatement:"Klinikai állítás",DiagnosisStatement:"Diagnózis",SocialCareStatement:"Szociális állítás",HousingStatement:"Lakhatási állítás",CareCoordinationStatement:"Koordinációs állítás",ObservationStatement:"Megfigyelés"},
+    purposes:{"care-coordination":"Gondozáskoordináció",treatment:"Kezelés","housing-support":"Lakhatási támogatás","benefits-eligibility":"Jogosultság elbírálása",research:"Kutatás"}
+  },
+  en: {
+    roles:{PatientRole:"Patient",ClientRole:"Client",ResidentRole:"Resident",CaregiverRole:"Caregiver",ProviderRole:"Provider",CoordinatorRole:"Coordinator",BeneficiaryRole:"Beneficiary"},
+    contexts:{ClinicalCareContext:"Clinical care",SocialCareContext:"Social care",HousingContext:"Housing",BehavioralHealthContext:"Behavioral health",PublicHealthContext:"Public health"},
+    statements:{ClinicalStatement:"Clinical statement",DiagnosisStatement:"Diagnosis",SocialCareStatement:"Social care statement",HousingStatement:"Housing statement",CareCoordinationStatement:"Care coordination statement",ObservationStatement:"Observation"},
+    purposes:{"care-coordination":"Care coordination",treatment:"Treatment","housing-support":"Housing support","benefits-eligibility":"Benefits eligibility",research:"Research"}
+  }
+};
+
+var STR = {
+  hu:{
+    headline:"Ugyanaz a személy, több szerep — egy közös nyelv.",
+    intro:"Ez egy kézzelfogható demó a W3C Unified Care Modelről (UCM): építs fel egy gondozási forgatókönyvet személyekkel, csapatokkal, szerepekkel és beleegyezésekkel, majd ellenőrizd, ki mit láthat — pontosan úgy, ahogy a modell előírja. A részvétel és a beleegyezés nem a személyre van „ráírva”, hanem külön objektumként köti össze a szerepet, a kontextust és a megosztási szabályokat.",
+    model:"Modell:",
+    sampleLoaded:"Mintaforgatókönyv betöltve. Szabadon szerkesztheted.",
+    demoCleared:"A demó kiürítve — építsd fel a saját forgatókönyvedet.",
+    emptyTitle:"Kezdd egy mintával",
+    emptyBody:"Kovács Anna egyszerre beteg a gondozási csapatban, ügyfél a családsegítőnél és lakó a lakhatási irodánál — mindegyikhez külön beleegyezéssel. A mintát betöltés után szabadon átírhatod, bővítheted vagy törölheted. Vagy építsd fel a sajátodat a lenti lépésekben.",
+    loadSample:"Mintaforgatókönyv betöltése",
+    mapTitle:"A forgatókönyv térképe", colPersons:"Személyek", colParts:"Részvételek", colTeams:"Csapatok, szervezetek",
+    legend:"Sárga: részvétel (személy + szerep + kontextus). Piros szaggatott: beleegyezés a címzettnek.",
+    checkerTitle:"Ki mit láthat?",
+    checkerIntro:"A beleegyezés-ellenőrző: válassz egy részvételt, egy címzettet, információtípust és célt — a demó a ConsentDirective szabályok alapján dönt, ahogy egy UCM-et ismerő rendszer tenné.",
+    qSubject:"Kinek az adatairól van szó?", qViewer:"Ki szeretné látni?", qInfo:"Milyen információt?", qPurpose:"Milyen célra?",
+    allowed:"Megosztható.", denied:"Nem osztható meg.",
+    verdict:function(team,ok,person,info,purpose){return team+" "+(ok?"láthatja":"nem láthatja")+" "+person+" "+info.toLowerCase()+"ait „"+purpose+"” célra.";},
+    basis:function(covers,purpose,validTo,sub){return "Alapja egy aktív ConsentDirective: coversInformation = "+covers+", permitsPurpose = "+purpose+(validTo?", érvényes "+validTo+"-ig":"")+"."+(sub?" A diagnózis a klinikai állítás altípusa, ezért a beleegyezés azt is fedi.":"");},
+    noConsent:"Ehhez a címzetthez nincs beleegyezés rögzítve — beleegyezés nélkül nincs megosztás.",
+    reason:function(r){return "Ok: "+r+".";},
+    blockerRevoked:"van beleegyezés, de vissza lett vonva",
+    blockerExpired:function(d){return "van beleegyezés, de lejárt ("+d+")";},
+    blockerFuture:function(d){return "van beleegyezés, de csak "+d+"-tól érvényes";},
+    blockerCovers:function(s){return "az aktív beleegyezés "+s.toLowerCase()+"ra vonatkozik, nem erre az információra";},
+    blockerPurpose:function(a,w){return "az aktív beleegyezés célja „"+a+"”, nem „"+w+"”";},
+    personsTitle:"Személyek",
+    personsIntro:"A személy stabil identitást kap — a szerepe kontextusonként változhat, ő maga ugyanaz marad minden rendszerben.",
+    newPersonName:"Új személy neve", personPlaceholder:"pl. Tóth Éva",
+    noteOptional:"Megjegyzés (nem kötelező)", notePlaceholder:"pl. gondozott hozzátartozó",
+    addPerson:"Személy hozzáadása", personNameError:"Add meg a személy nevét.",
+    teamsTitle:"Gondozási csapatok és szervezetek",
+    teamsIntro:"A kórház, a háziorvos, a családsegítő és a lakhatási iroda ugyanazt a személyt látja — nem kell minden rendszerben újra felvenni az embert.",
+    careTeam:"Gondozási csapat", organization:"Szervezet",
+    newTeamName:"Új csapat / szervezet neve", teamPlaceholder:"pl. Otthonápolási szolgálat",
+    kind:"Típus", kindCareTeam:"Gondozási csapat (CareTeam)", kindOrg:"Szervezet (Organization)",
+    add:"Hozzáadás", teamNameError:"Add meg a csapat vagy szervezet nevét.",
+    partsTitle:"Részvételek — szerep és kontextus",
+    partsIntro:"A részvétel köti össze a személyt, a szerepet és a kontextust. Ezért lehet ugyanaz az ember máshol beteg, máshol ügyfél, máshol lakó — eltérő beleegyezésekkel.",
+    partsNeedFirst:"Részvételhez előbb adj hozzá legalább egy személyt és egy csapatot/szervezetet.",
+    person:"Személy", team:"Csapat / szervezet", role:"Szerep (assumesRole)", context:"Kontextus (participationContext)",
+    addPart:"Részvétel hozzáadása",
+    consentsTitle:"Beleegyezések",
+    consentsIntro:"Minden beleegyezés megmondja: kinek a részvételéről van szó, milyen információra vonatkozik, ki kaphatja meg, milyen célra és meddig. Visszavonható — onnantól nem engedélyez megosztást.",
+    consentSentence:function(name,role,statement,recipient,purpose){
+      return "<strong>"+name+"</strong>"+(role?" ("+role.toLowerCase()+")":"")+" "+statement.toLowerCase()+"ai megoszthatók ezzel: <strong>"+recipient+"</strong>, cél: "+purpose.toLowerCase()+".";},
+    consentStates:{active:"Aktív",revoked:"Visszavonva",expired:"Lejárt",future:"Még nem érvényes"},
+    revoke:"Visszavonás", del:"Törlés",
+    consentsNeedFirst:"Beleegyezéshez előbb hozz létre legalább egy részvételt és egy címzett csapatot/szervezetet.",
+    consentSubject:"Kinek a részvételéről szól? (consentSubject)",
+    consentRecipient:"Ki kaphatja meg? (permitsRecipient)",
+    consentCovers:"Milyen információ? (coversInformation)",
+    consentPurpose:"Milyen célra? (permitsPurpose)",
+    validFrom:"Érvényes ettől (nem kötelező)", validTo:"Érvényes eddig (nem kötelező)",
+    dateError:"A kezdő dátum nem lehet későbbi, mint a záró dátum.",
+    addConsent:"Beleegyezés rögzítése",
+    jsonTitle:"Ugyanez JSON-LD-ben",
+    jsonIntro:"Így néz ki a forgatókönyv gépileg olvasható formában, a https://www.w3.org/ns/ucm# kontextussal — bármelyik másik rendszer, amelyik ismeri az UCM-et, azonnal értelmezi, kiről, milyen szerepről és milyen beleegyezésről van szó.",
+    copyJson:"JSON-LD másolása", downloadJson:"Letöltés (.jsonld)",
+    copied:"A JSON-LD a vágólapra másolva.", copyFailed:"A másolás nem sikerült — jelöld ki kézzel a szöveget.",
+    scenarioTitle:"Forgatókönyv",
+    scenarioBody:"A minta újratöltése és az ürítés felülírja a jelenlegi forgatókönyvet. A demó csak ebben a lapban él — újratöltéskor a minta jön vissza.",
+    reloadSample:"Mintaforgatókönyv újratöltése", clearDemo:"Demó ürítése",
+    confirmSample:"Biztosan felülírod a jelenlegi forgatókönyvet a mintával?",
+    confirmReset:"Biztosan törölsz mindent a demóból?",
+    yesContinue:"Igen, folytatom", cancel:"Mégse",
+    footer:"A demó a modell négy alapfogalmát mutatja: Person, CareTeam / Organization, Participation (személy + szerep + kontextus) és ConsentDirective (kit, milyen információra, milyen célra, meddig enged megosztani). A teljes ontológia 67+ osztályt tartalmaz — állításokat, találkozásokat, gondozási vállalásokat és életciklus-szótárakat is —, megfeleltetésekkel a FHIR, HMIS és ISO 27560 szabványokhoz."
+  },
+  en:{
+    headline:"The same person, many roles — one shared language.",
+    intro:"This is a hands-on demo of the W3C Unified Care Model (UCM): build a care scenario with persons, teams, roles and consents, then check who may see what — exactly as the model prescribes. Participation and consent are not written onto the person; they are separate objects that bind together the role, the context and the sharing rules.",
+    model:"Model:",
+    sampleLoaded:"Sample scenario loaded. Edit it freely.",
+    demoCleared:"Demo cleared — build your own scenario.",
+    emptyTitle:"Start with a sample",
+    emptyBody:"Anna Kovács is a patient in her care team, a client at the family support service and a resident at the housing office — with a separate consent for each. After loading, you can rewrite, extend or delete the sample freely. Or build your own in the steps below.",
+    loadSample:"Load the sample scenario",
+    mapTitle:"Map of the scenario", colPersons:"Persons", colParts:"Participations", colTeams:"Teams, organizations",
+    legend:"Amber: participation (person + role + context). Red dashed: consent to the recipient.",
+    checkerTitle:"Who may see what?",
+    checkerIntro:"The consent checker: pick a participation, a recipient, an information type and a purpose — the demo decides by the ConsentDirective rules, just as a UCM-aware system would.",
+    qSubject:"Whose information is it?", qViewer:"Who wants to see it?", qInfo:"What information?", qPurpose:"For what purpose?",
+    allowed:"Sharing allowed.", denied:"Sharing not allowed.",
+    verdict:function(team,ok,person,info,purpose){return team+" "+(ok?"may":"may not")+" see "+person+"'s "+info+" for “"+purpose+"”.";},
+    basis:function(covers,purpose,validTo,sub){return "Based on an active ConsentDirective: coversInformation = "+covers+", permitsPurpose = "+purpose+(validTo?", valid until "+validTo:"")+"."+(sub?" A diagnosis is a subclass of clinical statement, so the consent covers it too.":"");},
+    noConsent:"No consent is recorded for this recipient — without consent, there is no sharing.",
+    reason:function(r){return "Reason: "+r+".";},
+    blockerRevoked:"a consent exists, but it was revoked",
+    blockerExpired:function(d){return "a consent exists, but it expired ("+d+")";},
+    blockerFuture:function(d){return "a consent exists, but it is only valid from "+d;},
+    blockerCovers:function(s){return "the active consent covers "+s+", not this information";},
+    blockerPurpose:function(a,w){return "the active consent's purpose is “"+a+"”, not “"+w+"”";},
+    personsTitle:"Persons",
+    personsIntro:"A person gets a stable identity — their role may change with the context, but they remain the same person in every system.",
+    newPersonName:"New person's name", personPlaceholder:"e.g. Éva Tóth",
+    noteOptional:"Note (optional)", notePlaceholder:"e.g. family caregiver",
+    addPerson:"Add person", personNameError:"Enter the person's name.",
+    teamsTitle:"Care teams and organizations",
+    teamsIntro:"The hospital, the GP, the family support service and the housing office all see the same person — nobody has to be re-registered in every system.",
+    careTeam:"Care team", organization:"Organization",
+    newTeamName:"New team / organization name", teamPlaceholder:"e.g. Home care service",
+    kind:"Type", kindCareTeam:"Care team (CareTeam)", kindOrg:"Organization (Organization)",
+    add:"Add", teamNameError:"Enter the team or organization name.",
+    partsTitle:"Participations — role and context",
+    partsIntro:"A participation binds together the person, the role and the context. That is how the same person can be a patient in one place, a client in another and a resident in a third — with different consents for each.",
+    partsNeedFirst:"To add a participation, first add at least one person and one team/organization.",
+    person:"Person", team:"Team / organization", role:"Role (assumesRole)", context:"Context (participationContext)",
+    addPart:"Add participation",
+    consentsTitle:"Consents",
+    consentsIntro:"Every consent says: whose participation it concerns, what information it covers, who may receive it, for what purpose and for how long. It can be revoked — from then on it no longer permits sharing.",
+    consentSentence:function(name,role,statement,recipient,purpose){
+      return "<strong>"+name+"</strong>"+(role?" ("+role.toLowerCase()+")":"")+"'s "+statement+" may be shared with <strong>"+recipient+"</strong>, purpose: "+purpose.toLowerCase()+".";},
+    consentStates:{active:"Active",revoked:"Revoked",expired:"Expired",future:"Not yet valid"},
+    revoke:"Revoke", del:"Delete",
+    consentsNeedFirst:"To add a consent, first create at least one participation and one recipient team/organization.",
+    consentSubject:"Whose participation is it about? (consentSubject)",
+    consentRecipient:"Who may receive it? (permitsRecipient)",
+    consentCovers:"What information? (coversInformation)",
+    consentPurpose:"For what purpose? (permitsPurpose)",
+    validFrom:"Valid from (optional)", validTo:"Valid until (optional)",
+    dateError:"The start date cannot be later than the end date.",
+    addConsent:"Record consent",
+    jsonTitle:"The same thing in JSON-LD",
+    jsonIntro:"This is the scenario in machine-readable form, with the https://www.w3.org/ns/ucm# context — any other system that knows UCM immediately understands who it is about, in what role, and under what consent.",
+    copyJson:"Copy JSON-LD", downloadJson:"Download (.jsonld)",
+    copied:"JSON-LD copied to the clipboard.", copyFailed:"Copying failed — select the text manually.",
+    scenarioTitle:"Scenario",
+    scenarioBody:"Reloading the sample or clearing overwrites the current scenario. The demo lives only in this page — reloading brings the sample back.",
+    reloadSample:"Reload the sample scenario", clearDemo:"Clear the demo",
+    confirmSample:"Overwrite the current scenario with the sample?",
+    confirmReset:"Delete everything from the demo?",
+    yesContinue:"Yes, continue", cancel:"Cancel",
+    footer:"The demo shows the model's four core concepts: Person, CareTeam / Organization, Participation (person + role + context) and ConsentDirective (whose information, what kind, for what purpose, and for how long sharing is permitted). The full ontology has 67+ classes — statements, encounters, care commitments and lifecycle vocabularies too — with mappings to FHIR, HMIS and ISO 27560."
+  }
+};
+
+/* ---------------------------------------------------------------- state */
+var lang = "en";
+var seq = 0;
+function uid(p){ seq += 1; return p + "-" + seq; }
+var state = { persons:[], teams:[], parts:[], consents:[] };
+var notice = "";
+var confirmAction = null;
+var checker = { partId:"", teamId:"", info:"ClinicalStatement", purpose:"care-coordination" };
+
+function isoDate(offsetDays){
+  var d = new Date(); d.setDate(d.getDate() + offsetDays);
+  function pad(n){ return String(n).padStart(2,"0"); }
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+}
+function todayIso(){ return isoDate(0); }
+
+function loadSample(l){
+  seq = 0;
+  var en = l === "en";
+  var anna = uid("person"), nagy = uid("person"), szabo = uid("person");
+  var careTeam = uid("team"), gp = uid("team"), family = uid("team"), housing = uid("team");
+  var pPatient = uid("participation"), pClient = uid("participation"), pResident = uid("participation");
+  state = {
+    persons: en ? [
+      {id:anna,name:"Anna Kovács",note:"The sample scenario's main character — present in three roles."},
+      {id:nagy,name:"Dr. Péter Nagy",note:"GP"},
+      {id:szabo,name:"Mária Szabó",note:"Care coordinator"}
+    ] : [
+      {id:anna,name:"Kovács Anna",note:"A mintaforgatókönyv főszereplője — három szerepben is jelen van."},
+      {id:nagy,name:"Dr. Nagy Péter",note:"Háziorvos"},
+      {id:szabo,name:"Szabó Mária",note:"Gondozáskoordinátor"}
+    ],
+    teams: en ? [
+      {id:careTeam,name:"Downtown care team",kind:"CareTeam",note:"Shared care team"},
+      {id:gp,name:"GP practice",kind:"Organization",note:""},
+      {id:family,name:"Family support service",kind:"Organization",note:""},
+      {id:housing,name:"Municipal housing office",kind:"Organization",note:""}
+    ] : [
+      {id:careTeam,name:"Belvárosi gondozási csapat",kind:"CareTeam",note:"Közös gondozási csapat"},
+      {id:gp,name:"Háziorvosi rendelő",kind:"Organization",note:""},
+      {id:family,name:"Családsegítő szolgálat",kind:"Organization",note:""},
+      {id:housing,name:"Önkormányzati lakhatási iroda",kind:"Organization",note:""}
+    ],
+    parts: [
+      {id:pPatient,personId:anna,teamId:careTeam,role:"PatientRole",context:"ClinicalCareContext"},
+      {id:pClient,personId:anna,teamId:family,role:"ClientRole",context:"SocialCareContext"},
+      {id:pResident,personId:anna,teamId:housing,role:"ResidentRole",context:"HousingContext"},
+      {id:uid("participation"),personId:nagy,teamId:gp,role:"ProviderRole",context:"ClinicalCareContext"},
+      {id:uid("participation"),personId:szabo,teamId:careTeam,role:"CoordinatorRole",context:"ClinicalCareContext"}
+    ],
+    consents: [
+      {id:uid("consent"),partId:pPatient,recipientTeamId:careTeam,covers:"ClinicalStatement",purpose:"care-coordination",validFrom:isoDate(-30),validTo:isoDate(335),status:"active"},
+      {id:uid("consent"),partId:pClient,recipientTeamId:family,covers:"SocialCareStatement",purpose:"care-coordination",validFrom:isoDate(-30),validTo:isoDate(335),status:"active"},
+      {id:uid("consent"),partId:pResident,recipientTeamId:housing,covers:"HousingStatement",purpose:"housing-support",validFrom:isoDate(-30),validTo:isoDate(150),status:"active"},
+      {id:uid("consent"),partId:pPatient,recipientTeamId:gp,covers:"DiagnosisStatement",purpose:"research",validFrom:isoDate(-90),validTo:isoDate(275),status:"revoked"}
+    ]
+  };
+  checker = { partId:pPatient, teamId:gp, info:"DiagnosisStatement", purpose:"research" };
+}
+
+/* -------------------------------------------------------------- helpers */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function byId(list,id){ for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i]; return null; }
+function lab(dict,key){ return (LABELS[lang][dict]||{})[key] || key; }
+var PLURALS_EN = {ClinicalStatement:"clinical statements",DiagnosisStatement:"diagnoses",
+  SocialCareStatement:"social care statements",HousingStatement:"housing statements",
+  CareCoordinationStatement:"care coordination statements",ObservationStatement:"observations"};
+function infoPlural(key){
+  if(lang==="en") return PLURALS_EN[key] || (lab("statements",key).toLowerCase()+"s");
+  return lab("statements",key);
+}
+function consentState(c){
+  var t = todayIso();
+  if(c.status==="revoked") return "revoked";
+  if(c.validFrom && t < c.validFrom) return "future";
+  if(c.validTo && t > c.validTo) return "expired";
+  return "active";
+}
+/* DiagnosisStatement is a subclass of ClinicalStatement in the ontology. */
+function coversMatches(covers,info){
+  return covers===info || (covers==="ClinicalStatement" && info==="DiagnosisStatement");
+}
+function partLabel(p){
+  var person = byId(state.persons,p.personId), team = byId(state.teams,p.teamId);
+  return (person?person.name:"?")+" — "+lab("roles",p.role)+" @ "+(team?team.name:"?");
+}
+
+function checkAccess(){
+  var s = STR[lang];
+  var part = byId(state.parts,checker.partId);
+  var team = byId(state.teams,checker.teamId);
+  if(!part || !team) return null;
+  var person = byId(state.persons,part.personId);
+  var relevant = state.consents.filter(function(c){
+    return c.partId===part.id && c.recipientTeamId===team.id; });
+  var grant = null;
+  relevant.forEach(function(c){
+    if(consentState(c)==="active" && coversMatches(c.covers,checker.info) && c.purpose===checker.purpose) grant = c;
+  });
+  var infoLabel = infoPlural(checker.info), purposeLabel = lab("purposes",checker.purpose);
+  if(grant){
+    return { allowed:true,
+      verdict:s.verdict(team.name,true,person?person.name:"?",infoLabel,purposeLabel),
+      detail:s.basis(grant.covers,grant.purpose,grant.validTo,
+        grant.covers==="ClinicalStatement" && checker.info==="DiagnosisStatement") };
+  }
+  var reasons = [];
+  if(relevant.length===0) reasons.push(s.noConsent);
+  relevant.forEach(function(c){
+    var st = consentState(c);
+    if(st==="revoked") reasons.push(s.blockerRevoked);
+    else if(st==="expired") reasons.push(s.blockerExpired(c.validTo));
+    else if(st==="future") reasons.push(s.blockerFuture(c.validFrom));
+    else if(!coversMatches(c.covers,checker.info)) reasons.push(s.blockerCovers(infoPlural(c.covers)));
+    else if(c.purpose!==checker.purpose) reasons.push(s.blockerPurpose(lab("purposes",c.purpose),purposeLabel));
+  });
+  return { allowed:false,
+    verdict:s.verdict(team.name,false,person?person.name:"?",infoLabel,purposeLabel),
+    detail: relevant.length===0 ? reasons[0] : s.reason(reasons.join("; ")) };
+}
+
+function jsonLd(){
+  var graph = [];
+  state.persons.forEach(function(p){
+    var o = {"@id":"#"+p.id,"@type":"Person",name:p.name};
+    if(p.note) o.description = p.note;
+    graph.push(o);
+  });
+  state.teams.forEach(function(t){
+    var o = {"@id":"#"+t.id,"@type":t.kind,name:t.name};
+    if(t.note) o.description = t.note;
+    graph.push(o);
+  });
+  state.parts.forEach(function(p){
+    graph.push({"@id":"#"+p.id,"@type":"Participation",
+      participatingEntity:{"@id":"#"+p.personId},
+      assumesRole:{"@id":"ucm:"+p.role},
+      participationContext:{"@id":"ucm:"+p.context},
+      memberOf:{"@id":"#"+p.teamId}});
+  });
+  state.consents.forEach(function(c){
+    var o = {"@id":"#"+c.id,"@type":"ConsentDirective",
+      consentSubject:{"@id":"#"+c.partId},
+      coversInformation:{"@id":"ucm:"+c.covers},
+      permitsPurpose:{"@id":"purpose:"+c.purpose},
+      permitsRecipient:{"@id":"#"+c.recipientTeamId},
+      status:c.status};
+    if(c.validFrom || c.validTo){
+      o.validDuring = {"@type":"TimeInterval"};
+      if(c.validFrom) o.validDuring.startDate = c.validFrom;
+      if(c.validTo) o.validDuring.endDate = c.validTo;
+    }
+    graph.push(o);
+  });
+  return JSON.stringify({
+    "@context":{ ucm:"https://www.w3.org/ns/ucm#", "@vocab":"https://www.w3.org/ns/ucm#",
+      purpose:"https://example.org/ucm-demo/purpose/", name:"http://schema.org/name",
+      description:"http://schema.org/description" },
+    "@graph":graph
+  }, null, 2);
+}
+
+/* ----------------------------------------------------------------- view */
+function options(list, selected, labelFn){
+  return list.map(function(item){
+    var v = typeof item === "string" ? item : item.id;
+    var t = labelFn ? labelFn(item) : item;
+    return '<option value="'+esc(v)+'"'+(v===selected?" selected":"")+'>'+esc(t)+"</option>";
+  }).join("");
+}
+function vocabOptions(dict, selected){
+  return Object.keys(LABELS[lang][dict]).map(function(k){
+    return '<option value="'+esc(k)+'"'+(k===selected?" selected":"")+'>'+esc(lab(dict,k))+" ("+esc(k)+")</option>";
+  }).join("");
+}
+
+function render(){
+  var s = STR[lang];
+  document.documentElement.lang = lang;
+  var empty = state.persons.length===0 && state.teams.length===0;
+  var h = "";
+
+  h += '<div class="topbar"><div class="model-line">'+esc(s.model)+
+    ' <a href="https://github.com/w3c-cg/ucm" target="_blank" rel="noopener">w3c-cg/ucm</a> · '+
+    '<span class="code">unified-care-model.ttl</span></div>'+
+    '<div class="langtoggle" role="group" aria-label="Language / Nyelv">'+
+    '<button type="button" data-lang="hu" aria-pressed="'+(lang==="hu")+'">Magyar</button>'+
+    '<button type="button" data-lang="en" aria-pressed="'+(lang==="en")+'">English</button></div></div>';
+
+  h += "<h1>"+esc(s.headline)+"</h1><p class='intro'>"+esc(s.intro)+"</p>";
+  if(notice) h += '<div class="notice" role="status">'+esc(notice)+"</div>";
+
+  if(empty){
+    h += "<section><h2>"+esc(s.emptyTitle)+"</h2><p class='intro'>"+esc(s.emptyBody)+"</p>"+
+      '<div class="row"><button type="button" class="btn primary" data-act="sample">'+esc(s.loadSample)+"</button></div></section>";
+  } else {
+    h += "<section><h2>"+esc(s.mapTitle)+'</h2><div class="grid cols3">';
+    h += '<div class="map-col"><h3>'+esc(s.colPersons)+"</h3>"+state.persons.map(function(p){
+      return '<div class="map-item"><strong>'+esc(p.name)+"</strong>"+
+        (p.note?'<div class="sub">'+esc(p.note)+"</div>":"")+"</div>";
+    }).join("")+"</div>";
+    h += '<div class="map-col"><h3>'+esc(s.colParts)+"</h3>"+state.parts.map(function(p){
+      var person=byId(state.persons,p.personId), team=byId(state.teams,p.teamId);
+      return '<div class="map-item part"><strong>'+esc(person?person.name:"?")+"</strong>"+
+        '<span class="badge role">'+esc(lab("roles",p.role))+"</span>"+
+        '<div class="sub">'+esc(lab("contexts",p.context))+" · "+esc(team?team.name:"?")+"</div></div>";
+    }).join("")+state.consents.map(function(c){
+      var part=byId(state.parts,c.partId), team=byId(state.teams,c.recipientTeamId);
+      var person=part?byId(state.persons,part.personId):null;
+      return '<div class="map-item consent" style="font-size:13.5px">🔒 '+
+        esc(person?person.name:"?")+" → "+esc(team?team.name:"?")+"<br>"+
+        '<span class="code">'+esc(c.covers)+"</span> · "+esc(lab("purposes",c.purpose))+
+        ' <span class="badge '+(consentState(c)==="active"?"ok":"bad")+'">'+esc(s.consentStates[consentState(c)])+"</span></div>";
+    }).join("")+"</div>";
+    h += '<div class="map-col"><h3>'+esc(s.colTeams)+"</h3>"+state.teams.map(function(t){
+      return '<div class="map-item"><strong>'+esc(t.name)+'</strong><span class="badge kind">'+
+        esc(t.kind==="CareTeam"?s.careTeam:s.organization)+"</span></div>";
+    }).join("")+"</div></div>";
+    h += '<p class="legend">'+esc(s.legend)+"</p></section>";
+
+    var verdict = checkAccess();
+    h += "<section><h2>"+esc(s.checkerTitle)+"</h2><p class='intro'>"+esc(s.checkerIntro)+'</p><div class="grid cols4">';
+    h += "<div><label for='q-subject'>"+esc(s.qSubject)+"</label><select id='q-subject'>"+
+      options(state.parts,checker.partId,partLabel)+"</select></div>";
+    h += "<div><label for='q-viewer'>"+esc(s.qViewer)+"</label><select id='q-viewer'>"+
+      options(state.teams,checker.teamId,function(t){return t.name;})+"</select></div>";
+    h += "<div><label for='q-info'>"+esc(s.qInfo)+"</label><select id='q-info'>"+
+      vocabOptions("statements",checker.info)+"</select></div>";
+    h += "<div><label for='q-purpose'>"+esc(s.qPurpose)+"</label><select id='q-purpose'>"+
+      vocabOptions("purposes",checker.purpose)+"</select></div></div>";
+    if(verdict){
+      h += '<div class="verdict '+(verdict.allowed?"allowed":"denied")+'" role="status">'+
+        '<div class="big">'+(verdict.allowed?"✓ ":"✗ ")+esc(verdict.allowed?s.allowed:s.denied)+"</div>"+
+        "<p>"+esc(verdict.verdict)+"</p><p style='margin:0'>"+esc(verdict.detail)+"</p></div>";
+    }
+    h += "</section>";
+  }
+
+  h += "<section><h2>"+esc(s.personsTitle)+"</h2><p class='intro'>"+esc(s.personsIntro)+'</p><div class="grid cols2">';
+  h += state.persons.map(function(p){
+    return '<div class="card spread"><div><span class="name">'+esc(p.name)+"</span>"+
+      (p.note?'<div class="sub">'+esc(p.note)+"</div>":"")+
+      '</div><button type="button" class="btn small danger" data-del-person="'+esc(p.id)+'" aria-label="'+esc(s.del+": "+p.name)+'">'+esc(s.del)+"</button></div>";
+  }).join("")+"</div>";
+  h += '<form id="form-person"><div class="grid cols2"><div><label for="p-name">'+esc(s.newPersonName)+
+    '</label><input id="p-name" placeholder="'+esc(s.personPlaceholder)+'"></div>'+
+    '<div><label for="p-note">'+esc(s.noteOptional)+'</label><input id="p-note" placeholder="'+esc(s.notePlaceholder)+'"></div></div>'+
+    '<div class="error" id="p-error"></div><div class="row"><button type="submit" class="btn primary">'+esc(s.addPerson)+"</button></div></form></section>";
+
+  h += "<section><h2>"+esc(s.teamsTitle)+"</h2><p class='intro'>"+esc(s.teamsIntro)+'</p><div class="grid cols2">';
+  h += state.teams.map(function(t){
+    return '<div class="card spread"><div><span class="name">'+esc(t.name)+'</span><span class="badge kind">'+
+      esc(t.kind==="CareTeam"?s.careTeam:s.organization)+"</span>"+
+      (t.note?'<div class="sub">'+esc(t.note)+"</div>":"")+
+      '</div><button type="button" class="btn small danger" data-del-team="'+esc(t.id)+'" aria-label="'+esc(s.del+": "+t.name)+'">'+esc(s.del)+"</button></div>";
+  }).join("")+"</div>";
+  h += '<form id="form-team"><div class="grid cols2"><div><label for="t-name">'+esc(s.newTeamName)+
+    '</label><input id="t-name" placeholder="'+esc(s.teamPlaceholder)+'"></div>'+
+    '<div><label for="t-kind">'+esc(s.kind)+'</label><select id="t-kind">'+
+    '<option value="CareTeam">'+esc(s.kindCareTeam)+'</option><option value="Organization">'+esc(s.kindOrg)+"</option></select></div></div>"+
+    '<div class="error" id="t-error"></div><div class="row"><button type="submit" class="btn primary">'+esc(s.add)+"</button></div></form></section>";
+
+  h += "<section><h2>"+esc(s.partsTitle)+"</h2><p class='intro'>"+esc(s.partsIntro)+'</p><div class="grid cols2">';
+  h += state.parts.map(function(p){
+    var person=byId(state.persons,p.personId), team=byId(state.teams,p.teamId);
+    return '<div class="card spread"><div><span class="name">'+esc(person?person.name:"?")+'</span><span class="badge role">'+
+      esc(lab("roles",p.role))+'</span><div class="sub">'+esc(team?team.name:"?")+" · "+esc(lab("contexts",p.context))+
+      ' · <span class="code">'+esc(p.role)+"</span></div></div>"+
+      '<button type="button" class="btn small danger" data-del-part="'+esc(p.id)+'">'+esc(s.del)+"</button></div>";
+  }).join("")+"</div>";
+  if(state.persons.length && state.teams.length){
+    h += '<form id="form-part"><div class="grid cols2">'+
+      '<div><label for="part-person">'+esc(s.person)+'</label><select id="part-person">'+
+        options(state.persons,"",function(p){return p.name;})+"</select></div>"+
+      '<div><label for="part-team">'+esc(s.team)+'</label><select id="part-team">'+
+        options(state.teams,"",function(t){return t.name;})+"</select></div>"+
+      '<div><label for="part-role">'+esc(s.role)+'</label><select id="part-role">'+vocabOptions("roles","PatientRole")+"</select></div>"+
+      '<div><label for="part-context">'+esc(s.context)+'</label><select id="part-context">'+vocabOptions("contexts","ClinicalCareContext")+"</select></div></div>"+
+      '<div class="row"><button type="submit" class="btn primary">'+esc(s.addPart)+"</button></div></form>";
+  } else {
+    h += '<p class="empty">'+esc(s.partsNeedFirst)+"</p>";
+  }
+  h += "</section>";
+
+  h += "<section><h2>"+esc(s.consentsTitle)+"</h2><p class='intro'>"+esc(s.consentsIntro)+"</p>";
+  var sorted = state.consents.slice().sort(function(a,b){
+    return (consentState(a)==="active"?0:1)-(consentState(b)==="active"?0:1); });
+  h += sorted.map(function(c){
+    var part=byId(state.parts,c.partId), team=byId(state.teams,c.recipientTeamId);
+    var person=part?byId(state.persons,part.personId):null;
+    var st=consentState(c);
+    return '<div class="card" style="margin-bottom:10px"><div class="spread"><div>'+
+      s.consentSentence(esc(person?person.name:"?"), part?esc(lab("roles",part.role)):null,
+        esc(infoPlural(c.covers)), esc(team?team.name:"?"), esc(lab("purposes",c.purpose)))+
+      '<div class="sub"><span class="code">'+esc(c.covers)+"</span> · "+esc(c.purpose)+
+      (c.validFrom||c.validTo ? " · "+esc(c.validFrom||"…")+" – "+esc(c.validTo||"…") : "")+"</div></div>"+
+      '<span class="badge '+(st==="active"?"ok":"bad")+'">'+esc(s.consentStates[st])+"</span></div>"+
+      '<div class="row">'+(c.status!=="revoked"
+        ? '<button type="button" class="btn small" data-revoke="'+esc(c.id)+'">'+esc(s.revoke)+"</button>" : "")+
+      '<button type="button" class="btn small danger" data-del-consent="'+esc(c.id)+'">'+esc(s.del)+"</button></div></div>";
+  }).join("");
+  if(state.parts.length && state.teams.length){
+    h += '<form id="form-consent"><div class="grid cols2">'+
+      '<div><label for="c-subject">'+esc(s.consentSubject)+'</label><select id="c-subject">'+
+        options(state.parts,"",partLabel)+"</select></div>"+
+      '<div><label for="c-recipient">'+esc(s.consentRecipient)+'</label><select id="c-recipient">'+
+        options(state.teams,"",function(t){return t.name;})+"</select></div>"+
+      '<div><label for="c-covers">'+esc(s.consentCovers)+'</label><select id="c-covers">'+vocabOptions("statements","ClinicalStatement")+"</select></div>"+
+      '<div><label for="c-purpose">'+esc(s.consentPurpose)+'</label><select id="c-purpose">'+vocabOptions("purposes","care-coordination")+"</select></div>"+
+      '<div><label for="c-from">'+esc(s.validFrom)+'</label><input id="c-from" type="date"></div>'+
+      '<div><label for="c-to">'+esc(s.validTo)+'</label><input id="c-to" type="date"></div></div>'+
+      '<div class="error" id="c-error"></div><div class="row"><button type="submit" class="btn primary">'+esc(s.addConsent)+"</button></div></form>";
+  } else {
+    h += '<p class="empty">'+esc(s.consentsNeedFirst)+"</p>";
+  }
+  h += "</section>";
+
+  h += "<section><h2>"+esc(s.jsonTitle)+"</h2><p class='intro'>"+esc(s.jsonIntro)+"</p>"+
+    '<pre id="jsonld"><code>'+esc(jsonLd())+"</code></pre>"+
+    '<div class="row"><button type="button" class="btn" data-act="copy">'+esc(s.copyJson)+"</button>"+
+    '<button type="button" class="btn" data-act="download">'+esc(s.downloadJson)+"</button></div></section>";
+
+  h += "<section><h2>"+esc(s.scenarioTitle)+"</h2><p class='intro'>"+esc(s.scenarioBody)+"</p>";
+  if(confirmAction){
+    h += "<p><strong>"+esc(confirmAction==="sample"?s.confirmSample:s.confirmReset)+"</strong></p>"+
+      '<div class="row"><button type="button" class="btn primary" data-act="confirm-yes">'+esc(s.yesContinue)+"</button>"+
+      '<button type="button" class="btn" data-act="confirm-no">'+esc(s.cancel)+"</button></div>";
+  } else {
+    h += '<div class="row"><button type="button" class="btn" data-act="ask-sample">'+esc(s.reloadSample)+"</button>"+
+      '<button type="button" class="btn danger" data-act="ask-clear">'+esc(s.clearDemo)+"</button></div>";
+  }
+  h += "</section>";
+
+  h += "<footer><p>"+esc(s.footer)+'</p><p><a href="https://github.com/w3c-cg/ucm" target="_blank" rel="noopener">github.com/w3c-cg/ucm</a></p></footer>';
+
+  document.getElementById("app").innerHTML = h;
+  bind();
+}
+
+/* --------------------------------------------------------------- events */
+function val(id){ var el=document.getElementById(id); return el?el.value:""; }
+function on(id,ev,fn){ var el=document.getElementById(id); if(el) el.addEventListener(ev,fn); }
+
+function bind(){
+  var s = STR[lang];
+  Array.prototype.forEach.call(document.querySelectorAll("[data-lang]"),function(b){
+    b.addEventListener("click",function(){ lang=b.getAttribute("data-lang"); notice=""; render(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-act]"),function(b){
+    b.addEventListener("click",function(){
+      var act=b.getAttribute("data-act");
+      if(act==="sample"){ loadSample(lang); notice=s.sampleLoaded; render(); }
+      else if(act==="ask-sample"){ confirmAction="sample"; render(); }
+      else if(act==="ask-clear"){ confirmAction="clear"; render(); }
+      else if(act==="confirm-no"){ confirmAction=null; render(); }
+      else if(act==="confirm-yes"){
+        if(confirmAction==="sample"){ loadSample(lang); notice=s.sampleLoaded; }
+        else { state={persons:[],teams:[],parts:[],consents:[]}; notice=s.demoCleared; }
+        confirmAction=null; render();
+      }
+      else if(act==="copy"){
+        var text=jsonLd();
+        function done(ok){ notice=ok?s.copied:s.copyFailed; render(); }
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);});
+        } else done(false);
+      }
+      else if(act==="download"){
+        var blob=new Blob([jsonLd()],{type:"application/ld+json"});
+        var a=document.createElement("a");
+        a.href=URL.createObjectURL(blob); a.download="ucm-scenario.jsonld";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+      }
+    });
+  });
+
+  on("q-subject","change",function(){ checker.partId=val("q-subject"); render(); });
+  on("q-viewer","change",function(){ checker.teamId=val("q-viewer"); render(); });
+  on("q-info","change",function(){ checker.info=val("q-info"); render(); });
+  on("q-purpose","change",function(){ checker.purpose=val("q-purpose"); render(); });
+
+  on("form-person","submit",function(e){
+    e.preventDefault();
+    var name=val("p-name").trim();
+    if(!name){ document.getElementById("p-error").textContent=s.personNameError; return; }
+    state.persons.push({id:uid("person"),name:name,note:val("p-note").trim()});
+    notice=""; render();
+  });
+  on("form-team","submit",function(e){
+    e.preventDefault();
+    var name=val("t-name").trim();
+    if(!name){ document.getElementById("t-error").textContent=s.teamNameError; return; }
+    state.teams.push({id:uid("team"),name:name,kind:val("t-kind"),note:""});
+    notice=""; render();
+  });
+  on("form-part","submit",function(e){
+    e.preventDefault();
+    state.parts.push({id:uid("participation"),personId:val("part-person"),teamId:val("part-team"),
+      role:val("part-role"),context:val("part-context")});
+    notice=""; render();
+  });
+  on("form-consent","submit",function(e){
+    e.preventDefault();
+    var from=val("c-from")||null, to=val("c-to")||null;
+    if(from && to && from>to){ document.getElementById("c-error").textContent=s.dateError; return; }
+    state.consents.push({id:uid("consent"),partId:val("c-subject"),recipientTeamId:val("c-recipient"),
+      covers:val("c-covers"),purpose:val("c-purpose"),validFrom:from,validTo:to,status:"active"});
+    notice=""; render();
+  });
+
+  function del(attr,fn){
+    Array.prototype.forEach.call(document.querySelectorAll("["+attr+"]"),function(b){
+      b.addEventListener("click",function(){ fn(b.getAttribute(attr)); notice=""; render(); });
+    });
+  }
+  del("data-del-person",function(id){
+    var partIds=state.parts.filter(function(p){return p.personId===id;}).map(function(p){return p.id;});
+    state.consents=state.consents.filter(function(c){return partIds.indexOf(c.partId)<0;});
+    state.parts=state.parts.filter(function(p){return p.personId!==id;});
+    state.persons=state.persons.filter(function(p){return p.id!==id;});
+  });
+  del("data-del-team",function(id){
+    var partIds=state.parts.filter(function(p){return p.teamId===id;}).map(function(p){return p.id;});
+    state.consents=state.consents.filter(function(c){
+      return c.recipientTeamId!==id && partIds.indexOf(c.partId)<0; });
+    state.parts=state.parts.filter(function(p){return p.teamId!==id;});
+    state.teams=state.teams.filter(function(t){return t.id!==id;});
+  });
+  del("data-del-part",function(id){
+    state.consents=state.consents.filter(function(c){return c.partId!==id;});
+    state.parts=state.parts.filter(function(p){return p.id!==id;});
+  });
+  del("data-del-consent",function(id){
+    state.consents=state.consents.filter(function(c){return c.id!==id;});
+  });
+  del("data-revoke",function(id){
+    var c=byId(state.consents,id); if(c) c.status="revoked";
+  });
+}
+
+loadSample(lang);
+render();
+</script>
+</body>
+</html>
