@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>UCM Demo — Unified Care Model</title>
+<meta name="description" content="A standalone, bilingual hands-on demo of the W3C Unified Care Model (UCM): a guided timeline, persons, care teams, participations and consent directives, a consent checker, a hospital-discharge scenario, live JSON-LD and FHIR views, and a QR code for sharing on a call.">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f4f7f8;--surface:#ffffff;--surface-alt:#eaf1f3;--text:#10222e;--dim:#5b6f7a;
+  --border:#d8e2e6;--accent:#0e7c86;--on-accent:#ffffff;
+  --consent:#c93a35;--consent-bg:#fbeae9;--role:#b06f10;--role-bg:#faf0dd;
+  --ok:#177245;--ok-bg:#e4f3ea;--radius:12px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b161c;--surface:#12242e;--surface-alt:#18303d;--text:#e8f1f4;--dim:#9db4be;
+  --border:#24404c;--accent:#2bb3bf;--on-accent:#04222a;--consent:#ff8a80;--consent-bg:#3a1d1c;
+  --role:#f0b35e;--role-bg:#38300f;--ok:#5fd598;--ok-bg:#123325;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.55;font-size:16px;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+main{max-width:960px;margin:0 auto;padding:20px 16px 64px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,5vw,38px);line-height:1.2;margin:14px 0 10px}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;margin:0 0 6px}
+p{margin:0 0 12px}
+a{color:var(--accent)}
+code,.code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.88em;color:var(--accent)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.langtoggle{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:var(--surface)}
+.langtoggle button{border:0;background:transparent;color:var(--dim);padding:8px 16px;min-height:36px;cursor:pointer;font:inherit;font-weight:600}
+.langtoggle button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.model-line{color:var(--dim);font-size:14px}
+section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin:20px 0}
+.intro{color:var(--dim);max-width:70ch}
+.grid{display:grid;gap:12px}
+@media(min-width:700px){.grid.cols2{grid-template-columns:1fr 1fr}.grid.cols3{grid-template-columns:1fr 1fr 1fr}.grid.cols4{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+.card .name{font-weight:700}
+.card .sub,.sub{color:var(--dim);font-size:14px}
+.badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:700;margin-left:6px;vertical-align:1px}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.bad{background:var(--consent-bg);color:var(--consent)}
+.badge.role{background:var(--role-bg);color:var(--role)}
+.badge.kind{background:var(--surface);color:var(--dim);border:1px solid var(--border)}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select{width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit}
+button.btn{min-height:40px;padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+button.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+button.btn.danger{color:var(--consent)}
+button.btn.small{min-height:36px;padding:4px 12px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.spread{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.verdict{border-radius:var(--radius);padding:16px;margin-top:16px;border:1px solid var(--border)}
+.verdict.allowed{background:var(--ok-bg);border-color:var(--ok)}
+.verdict.denied{background:var(--consent-bg);border-color:var(--consent)}
+.verdict .big{font-weight:800;font-size:18px}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius);padding:14px;overflow:auto;font-size:13px;line-height:1.5;max-height:480px}
+pre code{color:var(--text)}
+.notice{background:var(--ok-bg);color:var(--ok);border-radius:8px;padding:10px 14px;margin:14px 0;font-weight:600}
+.error{color:var(--consent);font-weight:600;font-size:14px;margin-top:8px}
+.empty{color:var(--dim)}
+footer{color:var(--dim);font-size:14.5px;max-width:75ch}
+.map-col h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.map-item{border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--surface)}
+.map-item.part{border-color:var(--role);background:var(--role-bg)}
+.map-item.consent{border-style:dashed;border-color:var(--consent)}
+.legend{color:var(--dim);font-size:13.5px;margin-top:10px}
+.jumpnav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.jumpnav a{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 14px;text-decoration:none;font-weight:600;font-size:14px}
+.stepnav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.stepdots{display:inline-flex;gap:6px;flex-wrap:wrap}
+.stepdots button{width:34px;height:34px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--dim);font:inherit;font-weight:700;cursor:pointer}
+.stepdots button[aria-current="step"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+button.btn[disabled]{opacity:.45;cursor:default}
+.matrix{margin-top:14px;display:grid;gap:8px}
+.matrix-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:var(--surface-alt)}
+.matrix-row .who{font-weight:700}
+.matrix-row .why{color:var(--dim);font-size:14px}
+.chip{flex:none;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:800}
+.chip.yes{background:var(--ok-bg);color:var(--ok)}
+.chip.no{background:var(--consent-bg);color:var(--consent)}
+.mapping{display:grid;gap:8px;margin:14px 0}
+@media(min-width:700px){.mapping{grid-template-columns:1fr 1fr}}
+.mapping .card .arrow{color:var(--accent);font-weight:800}
+.qrwrap{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;margin-top:14px}
+.qrbox{background:#ffffff;border:1px solid var(--border);border-radius:var(--radius);padding:14px;line-height:0}
+.qrbox img,.qrbox canvas{max-width:100%;height:auto}
+.qrform{flex:1 1 260px;min-width:min(260px,100%)}
+.qrurl{word-break:break-all;font-size:14px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>/* QRCode for JavaScript (qrcodejs 1.0.0, MIT) — inlined so the demo stays a single standalone file. */
+var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this.parsedData=[];for(var b=[],d=0,e=this.data.length;e>d;d++){var f=this.data.charCodeAt(d);f>65536?(b[0]=240|(1835008&f)>>>18,b[1]=128|(258048&f)>>>12,b[2]=128|(4032&f)>>>6,b[3]=128|63&f):f>2048?(b[0]=224|(61440&f)>>>12,b[1]=128|(4032&f)>>>6,b[2]=128|63&f):f>128?(b[0]=192|(1984&f)>>>6,b[1]=128|63&f):b[0]=f,this.parsedData=this.parsedData.concat(b)}this.parsedData.length!=this.data.length&&(this.parsedData.unshift(191),this.parsedData.unshift(187),this.parsedData.unshift(239))}function b(a,b){this.typeNumber=a,this.errorCorrectLevel=b,this.modules=null,this.moduleCount=0,this.dataCache=null,this.dataList=[]}function i(a,b){if(void 0==a.length)throw new Error(a.length+"/"+b);for(var c=0;c<a.length&&0==a[c];)c++;this.num=new Array(a.length-c+b);for(var d=0;d<a.length-c;d++)this.num[d]=a[d+c]}function j(a,b){this.totalCount=a,this.dataCount=b}function k(){this.buffer=[],this.length=0}function m(){return"undefined"!=typeof CanvasRenderingContext2D}function n(){var a=!1,b=navigator.userAgent;return/android/i.test(b)&&(a=!0,aMat=b.toString().match(/android ([0-9]\.[0-9])/i),aMat&&aMat[1]&&(a=parseFloat(aMat[1]))),a}function r(a,b){for(var c=1,e=s(a),f=0,g=l.length;g>=f;f++){var h=0;switch(b){case d.L:h=l[f][0];break;case d.M:h=l[f][1];break;case d.Q:h=l[f][2];break;case d.H:h=l[f][3]}if(h>=e)break;c++}if(c>l.length)throw new Error("Too long data");return c}function s(a){var b=encodeURI(a).toString().replace(/\%[0-9a-fA-F]{2}/g,"a");return b.length+(b.length!=a?3:0)}a.prototype={getLength:function(){return this.parsedData.length},write:function(a){for(var b=0,c=this.parsedData.length;c>b;b++)a.put(this.parsedData[b],8)}},b.prototype={addData:function(b){var c=new a(b);this.dataList.push(c),this.dataCache=null},isDark:function(a,b){if(0>a||this.moduleCount<=a||0>b||this.moduleCount<=b)throw new Error(a+","+b);return this.modules[a][b]},getModuleCount:function(){return this.moduleCount},make:function(){this.makeImpl(!1,this.getBestMaskPattern())},makeImpl:function(a,c){this.moduleCount=4*this.typeNumber+17,this.modules=new Array(this.moduleCount);for(var d=0;d<this.moduleCount;d++){this.modules[d]=new Array(this.moduleCount);for(var e=0;e<this.moduleCount;e++)this.modules[d][e]=null}this.setupPositionProbePattern(0,0),this.setupPositionProbePattern(this.moduleCount-7,0),this.setupPositionProbePattern(0,this.moduleCount-7),this.setupPositionAdjustPattern(),this.setupTimingPattern(),this.setupTypeInfo(a,c),this.typeNumber>=7&&this.setupTypeNumber(a),null==this.dataCache&&(this.dataCache=b.createData(this.typeNumber,this.errorCorrectLevel,this.dataList)),this.mapData(this.dataCache,c)},setupPositionProbePattern:function(a,b){for(var c=-1;7>=c;c++)if(!(-1>=a+c||this.moduleCount<=a+c))for(var d=-1;7>=d;d++)-1>=b+d||this.moduleCount<=b+d||(this.modules[a+c][b+d]=c>=0&&6>=c&&(0==d||6==d)||d>=0&&6>=d&&(0==c||6==c)||c>=2&&4>=c&&d>=2&&4>=d?!0:!1)},getBestMaskPattern:function(){for(var a=0,b=0,c=0;8>c;c++){this.makeImpl(!0,c);var d=f.getLostPoint(this);(0==c||a>d)&&(a=d,b=c)}return b},createMovieClip:function(a,b,c){var d=a.createEmptyMovieClip(b,c),e=1;this.make();for(var f=0;f<this.modules.length;f++)for(var g=f*e,h=0;h<this.modules[f].length;h++){var i=h*e,j=this.modules[f][h];j&&(d.beginFill(0,100),d.moveTo(i,g),d.lineTo(i+e,g),d.lineTo(i+e,g+e),d.lineTo(i,g+e),d.endFill())}return d},setupTimingPattern:function(){for(var a=8;a<this.moduleCount-8;a++)null==this.modules[a][6]&&(this.modules[a][6]=0==a%2);for(var b=8;b<this.moduleCount-8;b++)null==this.modules[6][b]&&(this.modules[6][b]=0==b%2)},setupPositionAdjustPattern:function(){for(var a=f.getPatternPosition(this.typeNumber),b=0;b<a.length;b++)for(var c=0;c<a.length;c++){var d=a[b],e=a[c];if(null==this.modules[d][e])for(var g=-2;2>=g;g++)for(var h=-2;2>=h;h++)this.modules[d+g][e+h]=-2==g||2==g||-2==h||2==h||0==g&&0==h?!0:!1}},setupTypeNumber:function(a){for(var b=f.getBCHTypeNumber(this.typeNumber),c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[Math.floor(c/3)][c%3+this.moduleCount-8-3]=d}for(var c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[c%3+this.moduleCount-8-3][Math.floor(c/3)]=d}},setupTypeInfo:function(a,b){for(var c=this.errorCorrectLevel<<3|b,d=f.getBCHTypeInfo(c),e=0;15>e;e++){var g=!a&&1==(1&d>>e);6>e?this.modules[e][8]=g:8>e?this.modules[e+1][8]=g:this.modules[this.moduleCount-15+e][8]=g}for(var e=0;15>e;e++){var g=!a&&1==(1&d>>e);8>e?this.modules[8][this.moduleCount-e-1]=g:9>e?this.modules[8][15-e-1+1]=g:this.modules[8][15-e-1]=g}this.modules[this.moduleCount-8][8]=!a},mapData:function(a,b){for(var c=-1,d=this.moduleCount-1,e=7,g=0,h=this.moduleCount-1;h>0;h-=2)for(6==h&&h--;;){for(var i=0;2>i;i++)if(null==this.modules[d][h-i]){var j=!1;g<a.length&&(j=1==(1&a[g]>>>e));var k=f.getMask(b,d,h-i);k&&(j=!j),this.modules[d][h-i]=j,e--,-1==e&&(g++,e=7)}if(d+=c,0>d||this.moduleCount<=d){d-=c,c=-c;break}}}},b.PAD0=236,b.PAD1=17,b.createData=function(a,c,d){for(var e=j.getRSBlocks(a,c),g=new k,h=0;h<d.length;h++){var i=d[h];g.put(i.mode,4),g.put(i.getLength(),f.getLengthInBits(i.mode,a)),i.write(g)}for(var l=0,h=0;h<e.length;h++)l+=e[h].dataCount;if(g.getLengthInBits()>8*l)throw new Error("code length overflow. ("+g.getLengthInBits()+">"+8*l+")");for(g.getLengthInBits()+4<=8*l&&g.put(0,4);0!=g.getLengthInBits()%8;)g.putBit(!1);for(;;){if(g.getLengthInBits()>=8*l)break;if(g.put(b.PAD0,8),g.getLengthInBits()>=8*l)break;g.put(b.PAD1,8)}return b.createBytes(g,e)},b.createBytes=function(a,b){for(var c=0,d=0,e=0,g=new Array(b.length),h=new Array(b.length),j=0;j<b.length;j++){var k=b[j].dataCount,l=b[j].totalCount-k;d=Math.max(d,k),e=Math.max(e,l),g[j]=new Array(k);for(var m=0;m<g[j].length;m++)g[j][m]=255&a.buffer[m+c];c+=k;var n=f.getErrorCorrectPolynomial(l),o=new i(g[j],n.getLength()-1),p=o.mod(n);h[j]=new Array(n.getLength()-1);for(var m=0;m<h[j].length;m++){var q=m+p.getLength()-h[j].length;h[j][m]=q>=0?p.get(q):0}}for(var r=0,m=0;m<b.length;m++)r+=b[m].totalCount;for(var s=new Array(r),t=0,m=0;d>m;m++)for(var j=0;j<b.length;j++)m<g[j].length&&(s[t++]=g[j][m]);for(var m=0;e>m;m++)for(var j=0;j<b.length;j++)m<h[j].length&&(s[t++]=h[j][m]);return s};for(var c={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},d={L:1,M:0,Q:3,H:2},e={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},f={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],G15:1335,G18:7973,G15_MASK:21522,getBCHTypeInfo:function(a){for(var b=a<<10;f.getBCHDigit(b)-f.getBCHDigit(f.G15)>=0;)b^=f.G15<<f.getBCHDigit(b)-f.getBCHDigit(f.G15);return(a<<10|b)^f.G15_MASK},getBCHTypeNumber:function(a){for(var b=a<<12;f.getBCHDigit(b)-f.getBCHDigit(f.G18)>=0;)b^=f.G18<<f.getBCHDigit(b)-f.getBCHDigit(f.G18);return a<<12|b},getBCHDigit:function(a){for(var b=0;0!=a;)b++,a>>>=1;return b},getPatternPosition:function(a){return f.PATTERN_POSITION_TABLE[a-1]},getMask:function(a,b,c){switch(a){case e.PATTERN000:return 0==(b+c)%2;case e.PATTERN001:return 0==b%2;case e.PATTERN010:return 0==c%3;case e.PATTERN011:return 0==(b+c)%3;case e.PATTERN100:return 0==(Math.floor(b/2)+Math.floor(c/3))%2;case e.PATTERN101:return 0==b*c%2+b*c%3;case e.PATTERN110:return 0==(b*c%2+b*c%3)%2;case e.PATTERN111:return 0==(b*c%3+(b+c)%2)%2;default:throw new Error("bad maskPattern:"+a)}},getErrorCorrectPolynomial:function(a){for(var b=new i([1],0),c=0;a>c;c++)b=b.multiply(new i([1,g.gexp(c)],0));return b},getLengthInBits:function(a,b){if(b>=1&&10>b)switch(a){case c.MODE_NUMBER:return 10;case c.MODE_ALPHA_NUM:return 9;case c.MODE_8BIT_BYTE:return 8;case c.MODE_KANJI:return 8;default:throw new Error("mode:"+a)}else if(27>b)switch(a){case c.MODE_NUMBER:return 12;case c.MODE_ALPHA_NUM:return 11;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 10;default:throw new Error("mode:"+a)}else{if(!(41>b))throw new Error("type:"+b);switch(a){case c.MODE_NUMBER:return 14;case c.MODE_ALPHA_NUM:return 13;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 12;default:throw new Error("mode:"+a)}}},getLostPoint:function(a){for(var b=a.getModuleCount(),c=0,d=0;b>d;d++)for(var e=0;b>e;e++){for(var f=0,g=a.isDark(d,e),h=-1;1>=h;h++)if(!(0>d+h||d+h>=b))for(var i=-1;1>=i;i++)0>e+i||e+i>=b||(0!=h||0!=i)&&g==a.isDark(d+h,e+i)&&f++;f>5&&(c+=3+f-5)}for(var d=0;b-1>d;d++)for(var e=0;b-1>e;e++){var j=0;a.isDark(d,e)&&j++,a.isDark(d+1,e)&&j++,a.isDark(d,e+1)&&j++,a.isDark(d+1,e+1)&&j++,(0==j||4==j)&&(c+=3)}for(var d=0;b>d;d++)for(var e=0;b-6>e;e++)a.isDark(d,e)&&!a.isDark(d,e+1)&&a.isDark(d,e+2)&&a.isDark(d,e+3)&&a.isDark(d,e+4)&&!a.isDark(d,e+5)&&a.isDark(d,e+6)&&(c+=40);for(var e=0;b>e;e++)for(var d=0;b-6>d;d++)a.isDark(d,e)&&!a.isDark(d+1,e)&&a.isDark(d+2,e)&&a.isDark(d+3,e)&&a.isDark(d+4,e)&&!a.isDark(d+5,e)&&a.isDark(d+6,e)&&(c+=40);for(var k=0,e=0;b>e;e++)for(var d=0;b>d;d++)a.isDark(d,e)&&k++;var l=Math.abs(100*k/b/b-50)/5;return c+=10*l}},g={glog:function(a){if(1>a)throw new Error("glog("+a+")");return g.LOG_TABLE[a]},gexp:function(a){for(;0>a;)a+=255;for(;a>=256;)a-=255;return g.EXP_TABLE[a]},EXP_TABLE:new Array(256),LOG_TABLE:new Array(256)},h=0;8>h;h++)g.EXP_TABLE[h]=1<<h;for(var h=8;256>h;h++)g.EXP_TABLE[h]=g.EXP_TABLE[h-4]^g.EXP_TABLE[h-5]^g.EXP_TABLE[h-6]^g.EXP_TABLE[h-8];for(var h=0;255>h;h++)g.LOG_TABLE[g.EXP_TABLE[h]]=h;i.prototype={get:function(a){return this.num[a]},getLength:function(){return this.num.length},multiply:function(a){for(var b=new Array(this.getLength()+a.getLength()-1),c=0;c<this.getLength();c++)for(var d=0;d<a.getLength();d++)b[c+d]^=g.gexp(g.glog(this.get(c))+g.glog(a.get(d)));return new i(b,0)},mod:function(a){if(this.getLength()-a.getLength()<0)return this;for(var b=g.glog(this.get(0))-g.glog(a.get(0)),c=new Array(this.getLength()),d=0;d<this.getLength();d++)c[d]=this.get(d);for(var d=0;d<a.getLength();d++)c[d]^=g.gexp(g.glog(a.get(d))+b);return new i(c,0).mod(a)}},j.RS_BLOCK_TABLE=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],j.getRSBlocks=function(a,b){var c=j.getRsBlockTable(a,b);if(void 0==c)throw new Error("bad rs block @ typeNumber:"+a+"/errorCorrectLevel:"+b);for(var d=c.length/3,e=[],f=0;d>f;f++)for(var g=c[3*f+0],h=c[3*f+1],i=c[3*f+2],k=0;g>k;k++)e.push(new j(h,i));return e},j.getRsBlockTable=function(a,b){switch(b){case d.L:return j.RS_BLOCK_TABLE[4*(a-1)+0];case d.M:return j.RS_BLOCK_TABLE[4*(a-1)+1];case d.Q:return j.RS_BLOCK_TABLE[4*(a-1)+2];case d.H:return j.RS_BLOCK_TABLE[4*(a-1)+3];default:return void 0}},k.prototype={get:function(a){var b=Math.floor(a/8);return 1==(1&this.buffer[b]>>>7-a%8)},put:function(a,b){for(var c=0;b>c;c++)this.putBit(1==(1&a>>>b-c-1))},getLengthInBits:function(){return this.length},putBit:function(a){var b=Math.floor(this.length/8);this.buffer.length<=b&&this.buffer.push(0),a&&(this.buffer[b]|=128>>>this.length%8),this.length++}};var l=[[17,14,11,7],[32,26,20,14],[53,42,32,24],[78,62,46,34],[106,84,60,44],[134,106,74,58],[154,122,86,64],[192,152,108,84],[230,180,130,98],[271,213,151,119],[321,251,177,137],[367,287,203,155],[425,331,241,177],[458,362,258,194],[520,412,292,220],[586,450,322,250],[644,504,364,280],[718,560,394,310],[792,624,442,338],[858,666,482,382],[929,711,509,403],[1003,779,565,439],[1091,857,611,461],[1171,911,661,511],[1273,997,715,535],[1367,1059,751,593],[1465,1125,805,625],[1528,1190,868,658],[1628,1264,908,698],[1732,1370,982,742],[1840,1452,1030,790],[1952,1538,1112,842],[2068,1628,1168,898],[2188,1722,1228,958],[2303,1809,1283,983],[2431,1911,1351,1051],[2563,1989,1423,1093],[2699,2099,1499,1139],[2809,2213,1579,1219],[2953,2331,1663,1273]],o=function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){function g(a,b){var c=document.createElementNS("http://www.w3.org/2000/svg",a);for(var d in b)b.hasOwnProperty(d)&&c.setAttribute(d,b[d]);return c}var b=this._htOption,c=this._el,d=a.getModuleCount();Math.floor(b.width/d),Math.floor(b.height/d),this.clear();var h=g("svg",{viewBox:"0 0 "+String(d)+" "+String(d),width:"100%",height:"100%",fill:b.colorLight});h.setAttributeNS("http://www.w3.org/2000/xmlns/","xmlns:xlink","http://www.w3.org/1999/xlink"),c.appendChild(h),h.appendChild(g("rect",{fill:b.colorDark,width:"1",height:"1",id:"template"}));for(var i=0;d>i;i++)for(var j=0;d>j;j++)if(a.isDark(i,j)){var k=g("use",{x:String(i),y:String(j)});k.setAttributeNS("http://www.w3.org/1999/xlink","href","#template"),h.appendChild(k)}},a.prototype.clear=function(){for(;this._el.hasChildNodes();)this._el.removeChild(this._el.lastChild)},a}(),p="svg"===document.documentElement.tagName.toLowerCase(),q=p?o:m()?function(){function a(){this._elImage.src=this._elCanvas.toDataURL("image/png"),this._elImage.style.display="block",this._elCanvas.style.display="none"}function d(a,b){var c=this;if(c._fFail=b,c._fSuccess=a,null===c._bSupportDataURI){var d=document.createElement("img"),e=function(){c._bSupportDataURI=!1,c._fFail&&_fFail.call(c)},f=function(){c._bSupportDataURI=!0,c._fSuccess&&c._fSuccess.call(c)};return d.onabort=e,d.onerror=e,d.onload=f,d.src="data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==",void 0}c._bSupportDataURI===!0&&c._fSuccess?c._fSuccess.call(c):c._bSupportDataURI===!1&&c._fFail&&c._fFail.call(c)}if(this._android&&this._android<=2.1){var b=1/window.devicePixelRatio,c=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(a,d,e,f,g,h,i,j){if("nodeName"in a&&/img/i.test(a.nodeName))for(var l=arguments.length-1;l>=1;l--)arguments[l]=arguments[l]*b;else"undefined"==typeof j&&(arguments[1]*=b,arguments[2]*=b,arguments[3]*=b,arguments[4]*=b);c.apply(this,arguments)}}var e=function(a,b){this._bIsPainted=!1,this._android=n(),this._htOption=b,this._elCanvas=document.createElement("canvas"),this._elCanvas.width=b.width,this._elCanvas.height=b.height,a.appendChild(this._elCanvas),this._el=a,this._oContext=this._elCanvas.getContext("2d"),this._bIsPainted=!1,this._elImage=document.createElement("img"),this._elImage.style.display="none",this._el.appendChild(this._elImage),this._bSupportDataURI=null};return e.prototype.draw=function(a){var b=this._elImage,c=this._oContext,d=this._htOption,e=a.getModuleCount(),f=d.width/e,g=d.height/e,h=Math.round(f),i=Math.round(g);b.style.display="none",this.clear();for(var j=0;e>j;j++)for(var k=0;e>k;k++){var l=a.isDark(j,k),m=k*f,n=j*g;c.strokeStyle=l?d.colorDark:d.colorLight,c.lineWidth=1,c.fillStyle=l?d.colorDark:d.colorLight,c.fillRect(m,n,f,g),c.strokeRect(Math.floor(m)+.5,Math.floor(n)+.5,h,i),c.strokeRect(Math.ceil(m)-.5,Math.ceil(n)-.5,h,i)}this._bIsPainted=!0},e.prototype.makeImage=function(){this._bIsPainted&&d.call(this,a)},e.prototype.isPainted=function(){return this._bIsPainted},e.prototype.clear=function(){this._oContext.clearRect(0,0,this._elCanvas.width,this._elCanvas.height),this._bIsPainted=!1},e.prototype.round=function(a){return a?Math.floor(1e3*a)/1e3:a},e}():function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){for(var b=this._htOption,c=this._el,d=a.getModuleCount(),e=Math.floor(b.width/d),f=Math.floor(b.height/d),g=['<table style="border:0;border-collapse:collapse;">'],h=0;d>h;h++){g.push("<tr>");for(var i=0;d>i;i++)g.push('<td style="border:0;border-collapse:collapse;padding:0;margin:0;width:'+e+"px;height:"+f+"px;background-color:"+(a.isDark(h,i)?b.colorDark:b.colorLight)+';"></td>');g.push("</tr>")}g.push("</table>"),c.innerHTML=g.join("");var j=c.childNodes[0],k=(b.width-j.offsetWidth)/2,l=(b.height-j.offsetHeight)/2;k>0&&l>0&&(j.style.margin=l+"px "+k+"px")},a.prototype.clear=function(){this._el.innerHTML=""},a}();QRCode=function(a,b){if(this._htOption={width:256,height:256,typeNumber:4,colorDark:"#000000",colorLight:"#ffffff",correctLevel:d.H},"string"==typeof b&&(b={text:b}),b)for(var c in b)this._htOption[c]=b[c];"string"==typeof a&&(a=document.getElementById(a)),this._android=n(),this._el=a,this._oQRCode=null,this._oDrawing=new q(this._el,this._htOption),this._htOption.text&&this.makeCode(this._htOption.text)},QRCode.prototype.makeCode=function(a){this._oQRCode=new b(r(a,this._htOption.correctLevel),this._htOption.correctLevel),this._oQRCode.addData(a),this._oQRCode.make(),this._el.title=a,this._oDrawing.draw(this._oQRCode),this.makeImage()},QRCode.prototype.makeImage=function(){"function"==typeof this._oDrawing.makeImage&&(!this._android||this._android>=3)&&this._oDrawing.makeImage()},QRCode.prototype.clear=function(){this._oDrawing.clear()},QRCode.CorrectLevel=d}();
+</script>
+<script>
+"use strict";
+/* UCM Demo — standalone single-file demo of the W3C Unified Care Model.
+   Vocabulary from the public ontology: https://github.com/w3c-cg/ucm
+   Everything runs locally in this page; nothing is sent anywhere. */
+
+var LABELS = {
+  hu: {
+    roles:{PatientRole:"Beteg",ClientRole:"Ügyfél",ResidentRole:"Lakó",CaregiverRole:"Gondozó",ProviderRole:"Szakember / szolgáltató",CoordinatorRole:"Koordinátor",BeneficiaryRole:"Kedvezményezett"},
+    contexts:{ClinicalCareContext:"Klinikai ellátás",SocialCareContext:"Szociális ellátás",HousingContext:"Lakhatás",BehavioralHealthContext:"Mentális egészség",PublicHealthContext:"Népegészségügy"},
+    statements:{ClinicalStatement:"Klinikai állítás",DiagnosisStatement:"Diagnózis",SocialCareStatement:"Szociális állítás",HousingStatement:"Lakhatási állítás",CareCoordinationStatement:"Koordinációs állítás",ObservationStatement:"Megfigyelés"},
+    purposes:{"care-coordination":"Gondozáskoordináció",treatment:"Kezelés","housing-support":"Lakhatási támogatás","benefits-eligibility":"Jogosultság elbírálása",research:"Kutatás"}
+  },
+  en: {
+    roles:{PatientRole:"Patient",ClientRole:"Client",ResidentRole:"Resident",CaregiverRole:"Caregiver",ProviderRole:"Provider",CoordinatorRole:"Coordinator",BeneficiaryRole:"Beneficiary"},
+    contexts:{ClinicalCareContext:"Clinical care",SocialCareContext:"Social care",HousingContext:"Housing",BehavioralHealthContext:"Behavioral health",PublicHealthContext:"Public health"},
+    statements:{ClinicalStatement:"Clinical statement",DiagnosisStatement:"Diagnosis",SocialCareStatement:"Social care statement",HousingStatement:"Housing statement",CareCoordinationStatement:"Care coordination statement",ObservationStatement:"Observation"},
+    purposes:{"care-coordination":"Care coordination",treatment:"Treatment","housing-support":"Housing support","benefits-eligibility":"Benefits eligibility",research:"Research"}
+  }
+};
+
+var STR = {
+  hu:{
+    headline:"Ugyanaz a személy, több szerep — egy közös nyelv.",
+    intro:"Ez egy kézzelfogható demó a W3C Unified Care Modelről (UCM): építs fel egy gondozási forgatókönyvet személyekkel, csapatokkal, szerepekkel és beleegyezésekkel, majd ellenőrizd, ki mit láthat — pontosan úgy, ahogy a modell előírja. A részvétel és a beleegyezés nem a személyre van „ráírva”, hanem külön objektumként köti össze a szerepet, a kontextust és a megosztási szabályokat.",
+    model:"Modell:",
+    sampleLoaded:"Mintaforgatókönyv betöltve. Szabadon szerkesztheted.",
+    demoCleared:"A demó kiürítve — építsd fel a saját forgatókönyvedet.",
+    emptyTitle:"Kezdd egy mintával",
+    emptyBody:"Kovács Anna egyszerre beteg a gondozási csapatban, ügyfél a családsegítőnél és lakó a lakhatási irodánál — mindegyikhez külön beleegyezéssel. A mintát betöltés után szabadon átírhatod, bővítheted vagy törölheted. Vagy építsd fel a sajátodat a lenti lépésekben.",
+    loadSample:"Mintaforgatókönyv betöltése",
+    mapTitle:"A forgatókönyv térképe", colPersons:"Személyek", colParts:"Részvételek", colTeams:"Csapatok, szervezetek",
+    legend:"Sárga: részvétel (személy + szerep + kontextus). Piros szaggatott: beleegyezés a címzettnek.",
+    checkerTitle:"Ki mit láthat?",
+    checkerIntro:"A beleegyezés-ellenőrző: válassz egy részvételt, egy címzettet, információtípust és célt — a demó a ConsentDirective szabályok alapján dönt, ahogy egy UCM-et ismerő rendszer tenné.",
+    qSubject:"Kinek az adatairól van szó?", qViewer:"Ki szeretné látni?", qInfo:"Milyen információt?", qPurpose:"Milyen célra?",
+    allowed:"Megosztható.", denied:"Nem osztható meg.",
+    verdict:function(team,ok,person,info,purpose){return team+" "+(ok?"láthatja":"nem láthatja")+" "+person+" "+info.toLowerCase()+"ait „"+purpose+"” célra.";},
+    basis:function(covers,purpose,validTo,sub){return "Alapja egy aktív ConsentDirective: coversInformation = "+covers+", permitsPurpose = "+purpose+(validTo?", érvényes "+validTo+"-ig":"")+"."+(sub?" A diagnózis a klinikai állítás altípusa, ezért a beleegyezés azt is fedi.":"");},
+    noConsent:"Ehhez a címzetthez nincs beleegyezés rögzítve — beleegyezés nélkül nincs megosztás.",
+    reason:function(r){return "Ok: "+r+".";},
+    blockerRevoked:"van beleegyezés, de vissza lett vonva",
+    blockerExpired:function(d){return "van beleegyezés, de lejárt ("+d+")";},
+    blockerFuture:function(d){return "van beleegyezés, de csak "+d+"-tól érvényes";},
+    blockerCovers:function(s){return "az aktív beleegyezés "+s.toLowerCase()+"ra vonatkozik, nem erre az információra";},
+    blockerPurpose:function(a,w){return "az aktív beleegyezés célja „"+a+"”, nem „"+w+"”";},
+    personsTitle:"Személyek",
+    personsIntro:"A személy stabil identitást kap — a szerepe kontextusonként változhat, ő maga ugyanaz marad minden rendszerben.",
+    newPersonName:"Új személy neve", personPlaceholder:"pl. Tóth Éva",
+    noteOptional:"Megjegyzés (nem kötelező)", notePlaceholder:"pl. gondozott hozzátartozó",
+    addPerson:"Személy hozzáadása", personNameError:"Add meg a személy nevét.",
+    teamsTitle:"Gondozási csapatok és szervezetek",
+    teamsIntro:"A kórház, a háziorvos, a családsegítő és a lakhatási iroda ugyanazt a személyt látja — nem kell minden rendszerben újra felvenni az embert.",
+    careTeam:"Gondozási csapat", organization:"Szervezet",
+    newTeamName:"Új csapat / szervezet neve", teamPlaceholder:"pl. Otthonápolási szolgálat",
+    kind:"Típus", kindCareTeam:"Gondozási csapat (CareTeam)", kindOrg:"Szervezet (Organization)",
+    add:"Hozzáadás", teamNameError:"Add meg a csapat vagy szervezet nevét.",
+    partsTitle:"Részvételek — szerep és kontextus",
+    partsIntro:"A részvétel köti össze a személyt, a szerepet és a kontextust. Ezért lehet ugyanaz az ember máshol beteg, máshol ügyfél, máshol lakó — eltérő beleegyezésekkel.",
+    partsNeedFirst:"Részvételhez előbb adj hozzá legalább egy személyt és egy csapatot/szervezetet.",
+    person:"Személy", team:"Csapat / szervezet", role:"Szerep (assumesRole)", context:"Kontextus (participationContext)",
+    addPart:"Részvétel hozzáadása",
+    consentsTitle:"Beleegyezések",
+    consentsIntro:"Minden beleegyezés megmondja: kinek a részvételéről van szó, milyen információra vonatkozik, ki kaphatja meg, milyen célra és meddig. Visszavonható — onnantól nem engedélyez megosztást.",
+    consentSentence:function(name,role,statement,recipient,purpose){
+      return "<strong>"+name+"</strong>"+(role?" ("+role.toLowerCase()+")":"")+" "+statement.toLowerCase()+"ai megoszthatók ezzel: <strong>"+recipient+"</strong>, cél: "+purpose.toLowerCase()+".";},
+    consentStates:{active:"Aktív",revoked:"Visszavonva",expired:"Lejárt",future:"Még nem érvényes"},
+    revoke:"Visszavonás", del:"Törlés",
+    consentsNeedFirst:"Beleegyezéshez előbb hozz létre legalább egy részvételt és egy címzett csapatot/szervezetet.",
+    consentSubject:"Kinek a részvételéről szól? (consentSubject)",
+    consentRecipient:"Ki kaphatja meg? (permitsRecipient)",
+    consentCovers:"Milyen információ? (coversInformation)",
+    consentPurpose:"Milyen célra? (permitsPurpose)",
+    validFrom:"Érvényes ettől (nem kötelező)", validTo:"Érvényes eddig (nem kötelező)",
+    dateError:"A kezdő dátum nem lehet későbbi, mint a záró dátum.",
+    addConsent:"Beleegyezés rögzítése",
+    jsonTitle:"Ugyanez JSON-LD-ben",
+    jsonIntro:"Így néz ki a forgatókönyv gépileg olvasható formában, a https://www.w3.org/ns/ucm# kontextussal — bármelyik másik rendszer, amelyik ismeri az UCM-et, azonnal értelmezi, kiről, milyen szerepről és milyen beleegyezésről van szó.",
+    copyJson:"JSON-LD másolása", downloadJson:"Letöltés (.jsonld)",
+    copied:"A JSON-LD a vágólapra másolva.", copyFailed:"A másolás nem sikerült — jelöld ki kézzel a szöveget.",
+    scenarioTitle:"Forgatókönyv",
+    scenarioBody:"A minta újratöltése és az ürítés felülírja a jelenlegi forgatókönyvet. A demó csak ebben a lapban él — újratöltéskor a minta jön vissza.",
+    reloadSample:"Mintaforgatókönyv újratöltése", clearDemo:"Demó ürítése",
+    confirmSample:"Biztosan felülírod a jelenlegi forgatókönyvet a mintával?",
+    confirmReset:"Biztosan törölsz mindent a demóból?",
+    yesContinue:"Igen, folytatom", cancel:"Mégse",
+    navTimeline:"Idővonal", navChecker:"Ki mit láthat?", navFhir:"FHIR nézet", navShare:"QR kód",
+    timelineTitle:"Idővonal — Anna története lépésről lépésre",
+    timelineIntro:"Járd végig a történetet a gombokkal: Anna bekerül a rendszerbe, beleegyezést ad, visszavonja az egyiket, végül az egyik szerepe megszűnik. Minden lépésnél látod, ki mit láthat éppen — és ki mit nem.",
+    stepOf:function(n,total){return n+". lépés / "+total;},
+    prevStep:"← Előző lépés", nextStep:"Következő lépés →",
+    whoSeesNow:"Ki mit láthat ebben a lépésben?",
+    sees:"Láthatja", seesNot:"Nem láthatja",
+    reasonAllowed:"Aktív beleegyezés fedi ezt az információt és célt.",
+    reasonNoConsent:"Még nincs beleegyezés ehhez a címzetthez.",
+    reasonRevoked:"A beleegyezést Anna visszavonta — a többi beleegyezése ettől még él.",
+    reasonNoPart:"Anna még nincs részvételként rögzítve ebben a kontextusban.",
+    reasonEnded:"A részvétel megszűnt, így a hozzá tartozó beleegyezés sem engedélyez már megosztást.",
+    fhirTitle:"Ugyanez FHIR-ben",
+    fhirIntro:"A kórházi rendszerek többsége FHIR-t beszél. Egy kattintásra megmutatjuk, hogyan lesz az UCM-forgatókönyvből FHIR Bundle: a személyből Patient, a csapatból CareTeam, a részvételből CareTeam-résztvevő, a beleegyezésből Consent erőforrás. Ez szemléltető megfeleltetés, nem hivatalos leképezés.",
+    fhirShow:"FHIR átalakítás mutatása", fhirHide:"FHIR nézet elrejtése",
+    fhirCopy:"FHIR JSON másolása", fhirDownload:"Letöltés (.json)",
+    fhirCopied:"A FHIR JSON a vágólapra másolva.",
+    fhirMap:[
+      ["Person (beteg szereppel)","Patient","A stabil személyazonosság marad; a szerep dönti el, milyen FHIR erőforrás lesz belőle."],
+      ["Person (szakember / koordinátor)","Practitioner","Ugyanaz a Person, másik részvétel — ezért nem kell duplikálni az embert."],
+      ["CareTeam / Organization","CareTeam / Organization","Szervezetnél a CareTeam managingOrganization mezője mutat a szervezetre."],
+      ["Participation","CareTeam.participant","A szerep kódolva kerül be (role), a személy hivatkozásként (member)."],
+      ["ConsentDirective","Consent","provision.type = permit, a cél permitsPurpose, az időszak validDuring, a címzett provision.actor."],
+      ["coversInformation","Consent kiterjesztés","Milyen információtípusra vonatkozik a beleegyezés — FHIR-ben kiterjesztésként visszük át."]
+    ],
+    dischargeLoaded:"Kórházi elbocsátás forgatókönyv betöltve. Próbáld ki az ellenőrzőben: a lakhatási ügyintéző a diagnózist nem láthatja.",
+    loadDischarge:"Kórházi elbocsátás forgatókönyv betöltése",
+    reloadDischarge:"Kórházi elbocsátás forgatókönyv újratöltése",
+    confirmDischarge:"Biztosan felülírod a jelenlegi forgatókönyvet a kórházi elbocsátás forgatókönyvvel?",
+    dischargeHint:"Valós helyzet: Kiss Jánost pénteken engedik haza a kórházból. Az orvos, a szociális munkás és a lakhatási ügyintéző koordinál — de mindegyik csak azt láthatja, amire János beleegyezést adott.",
+    qrTitle:"QR kód a csoporthívásra",
+    qrIntro:"Oszd meg ezt a képernyőt a hívásban: mindenki a telefonja kamerájával beolvassa a kódot, és a saját készülékén nyitja meg a demót. Alapból a W3C UCM repóra mutat — ha a demó fájljának címét szeretnéd megosztani, illeszd be alább, és generáld újra.",
+    qrLabel:"A QR kódba kerülő cím (URL)", qrGenerate:"QR kód generálása",
+    qrError:"Adj meg egy http:// vagy https:// kezdetű címet.",
+    qrFallback:"A QR-generátor nem töltődött be (nincs hálózat?) — a cím alább szövegként is megtalálható.",
+    footer:"A demó a modell négy alapfogalmát mutatja: Person, CareTeam / Organization, Participation (személy + szerep + kontextus) és ConsentDirective (kit, milyen információra, milyen célra, meddig enged megosztani). A teljes ontológia 67+ osztályt tartalmaz — állításokat, találkozásokat, gondozási vállalásokat és életciklus-szótárakat is —, megfeleltetésekkel a FHIR, HMIS és ISO 27560 szabványokhoz."
+  },
+  en:{
+    headline:"The same person, many roles — one shared language.",
+    intro:"This is a hands-on demo of the W3C Unified Care Model (UCM): build a care scenario with persons, teams, roles and consents, then check who may see what — exactly as the model prescribes. Participation and consent are not written onto the person; they are separate objects that bind together the role, the context and the sharing rules.",
+    model:"Model:",
+    sampleLoaded:"Sample scenario loaded. Edit it freely.",
+    demoCleared:"Demo cleared — build your own scenario.",
+    emptyTitle:"Start with a sample",
+    emptyBody:"Anna Kovács is a patient in her care team, a client at the family support service and a resident at the housing office — with a separate consent for each. After loading, you can rewrite, extend or delete the sample freely. Or build your own in the steps below.",
+    loadSample:"Load the sample scenario",
+    mapTitle:"Map of the scenario", colPersons:"Persons", colParts:"Participations", colTeams:"Teams, organizations",
+    legend:"Amber: participation (person + role + context). Red dashed: consent to the recipient.",
+    checkerTitle:"Who may see what?",
+    checkerIntro:"The consent checker: pick a participation, a recipient, an information type and a purpose — the demo decides by the ConsentDirective rules, just as a UCM-aware system would.",
+    qSubject:"Whose information is it?", qViewer:"Who wants to see it?", qInfo:"What information?", qPurpose:"For what purpose?",
+    allowed:"Sharing allowed.", denied:"Sharing not allowed.",
+    verdict:function(team,ok,person,info,purpose){return team+" "+(ok?"may":"may not")+" see "+person+"'s "+info+" for “"+purpose+"”.";},
+    basis:function(covers,purpose,validTo,sub){return "Based on an active ConsentDirective: coversInformation = "+covers+", permitsPurpose = "+purpose+(validTo?", valid until "+validTo:"")+"."+(sub?" A diagnosis is a subclass of clinical statement, so the consent covers it too.":"");},
+    noConsent:"No consent is recorded for this recipient — without consent, there is no sharing.",
+    reason:function(r){return "Reason: "+r+".";},
+    blockerRevoked:"a consent exists, but it was revoked",
+    blockerExpired:function(d){return "a consent exists, but it expired ("+d+")";},
+    blockerFuture:function(d){return "a consent exists, but it is only valid from "+d;},
+    blockerCovers:function(s){return "the active consent covers "+s+", not this information";},
+    blockerPurpose:function(a,w){return "the active consent's purpose is “"+a+"”, not “"+w+"”";},
+    personsTitle:"Persons",
+    personsIntro:"A person gets a stable identity — their role may change with the context, but they remain the same person in every system.",
+    newPersonName:"New person's name", personPlaceholder:"e.g. Éva Tóth",
+    noteOptional:"Note (optional)", notePlaceholder:"e.g. family caregiver",
+    addPerson:"Add person", personNameError:"Enter the person's name.",
+    teamsTitle:"Care teams and organizations",
+    teamsIntro:"The hospital, the GP, the family support service and the housing office all see the same person — nobody has to be re-registered in every system.",
+    careTeam:"Care team", organization:"Organization",
+    newTeamName:"New team / organization name", teamPlaceholder:"e.g. Home care service",
+    kind:"Type", kindCareTeam:"Care team (CareTeam)", kindOrg:"Organization (Organization)",
+    add:"Add", teamNameError:"Enter the team or organization name.",
+    partsTitle:"Participations — role and context",
+    partsIntro:"A participation binds together the person, the role and the context. That is how the same person can be a patient in one place, a client in another and a resident in a third — with different consents for each.",
+    partsNeedFirst:"To add a participation, first add at least one person and one team/organization.",
+    person:"Person", team:"Team / organization", role:"Role (assumesRole)", context:"Context (participationContext)",
+    addPart:"Add participation",
+    consentsTitle:"Consents",
+    consentsIntro:"Every consent says: whose participation it concerns, what information it covers, who may receive it, for what purpose and for how long. It can be revoked — from then on it no longer permits sharing.",
+    consentSentence:function(name,role,statement,recipient,purpose){
+      return "<strong>"+name+"</strong>"+(role?" ("+role.toLowerCase()+")":"")+"'s "+statement+" may be shared with <strong>"+recipient+"</strong>, purpose: "+purpose.toLowerCase()+".";},
+    consentStates:{active:"Active",revoked:"Revoked",expired:"Expired",future:"Not yet valid"},
+    revoke:"Revoke", del:"Delete",
+    consentsNeedFirst:"To add a consent, first create at least one participation and one recipient team/organization.",
+    consentSubject:"Whose participation is it about? (consentSubject)",
+    consentRecipient:"Who may receive it? (permitsRecipient)",
+    consentCovers:"What information? (coversInformation)",
+    consentPurpose:"For what purpose? (permitsPurpose)",
+    validFrom:"Valid from (optional)", validTo:"Valid until (optional)",
+    dateError:"The start date cannot be later than the end date.",
+    addConsent:"Record consent",
+    jsonTitle:"The same thing in JSON-LD",
+    jsonIntro:"This is the scenario in machine-readable form, with the https://www.w3.org/ns/ucm# context — any other system that knows UCM immediately understands who it is about, in what role, and under what consent.",
+    copyJson:"Copy JSON-LD", downloadJson:"Download (.jsonld)",
+    copied:"JSON-LD copied to the clipboard.", copyFailed:"Copying failed — select the text manually.",
+    scenarioTitle:"Scenario",
+    scenarioBody:"Reloading the sample or clearing overwrites the current scenario. The demo lives only in this page — reloading brings the sample back.",
+    reloadSample:"Reload the sample scenario", clearDemo:"Clear the demo",
+    confirmSample:"Overwrite the current scenario with the sample?",
+    confirmReset:"Delete everything from the demo?",
+    yesContinue:"Yes, continue", cancel:"Cancel",
+    navTimeline:"Timeline", navChecker:"Who may see what?", navFhir:"FHIR view", navShare:"QR code",
+    timelineTitle:"Timeline — Anna's story, step by step",
+    timelineIntro:"Walk through the story with the buttons: Anna enters the system, gives consent, revokes one of them, and finally one of her roles ends. At every step you can see who may see what right now — and who may not.",
+    stepOf:function(n,total){return "Step "+n+" of "+total;},
+    prevStep:"← Previous step", nextStep:"Next step →",
+    whoSeesNow:"Who may see what at this step?",
+    sees:"May see", seesNot:"May not see",
+    reasonAllowed:"An active consent covers this information and purpose.",
+    reasonNoConsent:"No consent for this recipient yet.",
+    reasonRevoked:"Anna revoked this consent — her other consents stay in force.",
+    reasonNoPart:"Anna is not recorded as participating in this context yet.",
+    reasonEnded:"The participation has ended, so its consent no longer permits sharing.",
+    fhirTitle:"The same thing in FHIR",
+    fhirIntro:"Most hospital systems speak FHIR. One click shows how the UCM scenario becomes a FHIR Bundle: the person becomes a Patient, the team a CareTeam, the participation a CareTeam participant, and the consent a Consent resource. This is an illustrative mapping, not an official one.",
+    fhirShow:"Show the FHIR conversion", fhirHide:"Hide the FHIR view",
+    fhirCopy:"Copy FHIR JSON", fhirDownload:"Download (.json)",
+    fhirCopied:"FHIR JSON copied to the clipboard.",
+    fhirMap:[
+      ["Person (with a patient role)","Patient","The stable identity stays; the role decides which FHIR resource it becomes."],
+      ["Person (provider / coordinator)","Practitioner","The same Person, a different participation — nobody has to be duplicated."],
+      ["CareTeam / Organization","CareTeam / Organization","For an organization, the CareTeam's managingOrganization points to it."],
+      ["Participation","CareTeam.participant","The role goes in as a coding (role), the person as a reference (member)."],
+      ["ConsentDirective","Consent","provision.type = permit, purpose from permitsPurpose, period from validDuring, recipient as provision.actor."],
+      ["coversInformation","Consent extension","Which information type the consent covers — carried across as a FHIR extension."]
+    ],
+    dischargeLoaded:"Hospital discharge scenario loaded. Try it in the checker: the housing officer may not see the diagnosis.",
+    loadDischarge:"Load the hospital discharge scenario",
+    reloadDischarge:"Reload the hospital discharge scenario",
+    confirmDischarge:"Overwrite the current scenario with the hospital discharge scenario?",
+    dischargeHint:"A real situation: János Kiss is discharged from hospital on Friday. The doctor, the social worker and the housing officer coordinate — but each may only see what János consented to share with them.",
+    qrTitle:"QR code for the group call",
+    qrIntro:"Share this screen on the call: everyone scans the code with their phone camera and opens the demo on their own device. By default it points to the W3C UCM repository — to share the demo file's address instead, paste it below and regenerate.",
+    qrLabel:"Address to put in the QR code (URL)", qrGenerate:"Generate QR code",
+    qrError:"Enter an address starting with http:// or https://.",
+    qrFallback:"The QR generator did not load (no network?) — the address is also written out below.",
+    footer:"The demo shows the model's four core concepts: Person, CareTeam / Organization, Participation (person + role + context) and ConsentDirective (whose information, what kind, for what purpose, and for how long sharing is permitted). The full ontology has 67+ classes — statements, encounters, care commitments and lifecycle vocabularies too — with mappings to FHIR, HMIS and ISO 27560."
+  }
+};
+
+/* ---------------------------------------------------------------- state */
+var lang = "en";
+var seq = 0;
+function uid(p){ seq += 1; return p + "-" + seq; }
+var state = { persons:[], teams:[], parts:[], consents:[] };
+var notice = "";
+var confirmAction = null;
+var checker = { partId:"", teamId:"", info:"ClinicalStatement", purpose:"care-coordination" };
+var timelineStep = 0;
+var showFhir = false;
+var qrUrl = "https://github.com/w3c-cg/ucm";
+var qrError = "";
+
+/* Guided timeline: the same four access questions at every step.
+   Grant states: allowed / no-consent / revoked / no-participation / ended. */
+var TIMELINE_QUERIES = [
+  {id:"care", viewer:{hu:"Belvárosi gondozási csapat",en:"Downtown care team"},
+   info:"ClinicalStatement", purpose:"care-coordination"},
+  {id:"gp", viewer:{hu:"Háziorvosi rendelő",en:"GP practice"},
+   info:"DiagnosisStatement", purpose:"research"},
+  {id:"family", viewer:{hu:"Családsegítő szolgálat",en:"Family support service"},
+   info:"SocialCareStatement", purpose:"care-coordination"},
+  {id:"housing", viewer:{hu:"Önkormányzati lakhatási iroda",en:"Municipal housing office"},
+   info:"HousingStatement", purpose:"housing-support"}
+];
+var TIMELINE = [
+  { hu:{title:"Anna bekerül a rendszerbe",
+        body:"Kovács Annát egyszer rögzítik Personként, stabil azonosítóval. Még nincs szerepe sehol, és senkinek nem adott beleegyezést — ezért senki nem láthat róla semmit."},
+    en:{title:"Anna enters the system",
+        body:"Anna Kovács is recorded once, as a Person with a stable identity. She has no role anywhere yet and has given no consent — so nobody may see anything about her."},
+    grants:{care:"no-participation",gp:"no-consent",family:"no-participation",housing:"no-participation"} },
+  { hu:{title:"Beteg lesz a gondozási csapatban",
+        body:"Létrejön az első részvétele: PatientRole, klinikai kontextusban. A részvétel önmagában még nem engedélyez megosztást — beleegyezés nélkül a csapat sem láthatja az adatait más rendszerből."},
+    en:{title:"She becomes a patient in the care team",
+        body:"Her first participation is created: PatientRole, in a clinical context. A participation alone does not permit sharing — without consent, not even the care team may see her information from another system."},
+    grants:{care:"no-consent",gp:"no-consent",family:"no-participation",housing:"no-participation"} },
+  { hu:{title:"Beleegyezést ad a gondozási csapatnak",
+        body:"Anna ConsentDirective-et rögzít: a klinikai állításai megoszthatók a gondozási csapattal, gondozáskoordináció célra, egy évre. Csak ez a címzett, csak ez az információ, csak erre a célra."},
+    en:{title:"She consents to the care team",
+        body:"Anna records a ConsentDirective: her clinical statements may be shared with the care team, for care coordination, for one year. Only this recipient, only this information, only for this purpose."},
+    grants:{care:"allowed",gp:"no-consent",family:"no-participation",housing:"no-participation"} },
+  { hu:{title:"Három ajtó, három szerep",
+        body:"Anna ügyfél lesz a családsegítőnél és lakó a lakhatási irodánál, mindkettőhöz külön beleegyezéssel — a háziorvosnak pedig kutatási célra engedi a diagnózisát. Ugyanaz a személy, három kontextus, három külön szabály."},
+    en:{title:"Three doors, three roles",
+        body:"Anna becomes a client at the family support service and a resident at the housing office, with a separate consent for each — and she lets her GP use her diagnosis for research. The same person, three contexts, three separate rules."},
+    grants:{care:"allowed",gp:"allowed",family:"allowed",housing:"allowed"} },
+  { hu:{title:"Visszavonja a kutatási beleegyezést",
+        body:"Anna meggondolja magát: a háziorvosi rendelő kutatási beleegyezését visszavonja. Onnantól a diagnózisa kutatásra nem osztható meg — de a gondozási, szociális és lakhatási beleegyezése változatlanul él."},
+    en:{title:"She revokes the research consent",
+        body:"Anna changes her mind: she revokes the GP practice's research consent. From then on her diagnosis may not be shared for research — but her care, social and housing consents remain fully in force."},
+    grants:{care:"allowed",gp:"revoked",family:"allowed",housing:"allowed"} },
+  { hu:{title:"A lakó szerep megszűnik",
+        body:"Anna lakhatási ügye lezárul, a ResidentRole részvétele véget ér. A lakhatási iroda ettől kezdve nem kaphat róla adatot — a többi szerepe és beleegyezése viszont tovább működik."},
+    en:{title:"The resident role ends",
+        body:"Anna's housing case is closed and her ResidentRole participation ends. From then on the housing office may no longer receive information about her — while her other roles and consents keep working."},
+    grants:{care:"allowed",gp:"revoked",family:"allowed",housing:"ended"} }
+];
+
+function isoDate(offsetDays){
+  var d = new Date(); d.setDate(d.getDate() + offsetDays);
+  function pad(n){ return String(n).padStart(2,"0"); }
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+}
+function todayIso(){ return isoDate(0); }
+
+function loadSample(l){
+  seq = 0;
+  var en = l === "en";
+  var anna = uid("person"), nagy = uid("person"), szabo = uid("person");
+  var careTeam = uid("team"), gp = uid("team"), family = uid("team"), housing = uid("team");
+  var pPatient = uid("participation"), pClient = uid("participation"), pResident = uid("participation");
+  state = {
+    persons: en ? [
+      {id:anna,name:"Anna Kovács",note:"The sample scenario's main character — present in three roles."},
+      {id:nagy,name:"Dr. Péter Nagy",note:"GP"},
+      {id:szabo,name:"Mária Szabó",note:"Care coordinator"}
+    ] : [
+      {id:anna,name:"Kovács Anna",note:"A mintaforgatókönyv főszereplője — három szerepben is jelen van."},
+      {id:nagy,name:"Dr. Nagy Péter",note:"Háziorvos"},
+      {id:szabo,name:"Szabó Mária",note:"Gondozáskoordinátor"}
+    ],
+    teams: en ? [
+      {id:careTeam,name:"Downtown care team",kind:"CareTeam",note:"Shared care team"},
+      {id:gp,name:"GP practice",kind:"Organization",note:""},
+      {id:family,name:"Family support service",kind:"Organization",note:""},
+      {id:housing,name:"Municipal housing office",kind:"Organization",note:""}
+    ] : [
+      {id:careTeam,name:"Belvárosi gondozási csapat",kind:"CareTeam",note:"Közös gondozási csapat"},
+      {id:gp,name:"Háziorvosi rendelő",kind:"Organization",note:""},
+      {id:family,name:"Családsegítő szolgálat",kind:"Organization",note:""},
+      {id:housing,name:"Önkormányzati lakhatási iroda",kind:"Organization",note:""}
+    ],
+    parts: [
+      {id:pPatient,personId:anna,teamId:careTeam,role:"PatientRole",context:"ClinicalCareContext"},
+      {id:pClient,personId:anna,teamId:family,role:"ClientRole",context:"SocialCareContext"},
+      {id:pResident,personId:anna,teamId:housing,role:"ResidentRole",context:"HousingContext"},
+      {id:uid("participation"),personId:nagy,teamId:gp,role:"ProviderRole",context:"ClinicalCareContext"},
+      {id:uid("participation"),personId:szabo,teamId:careTeam,role:"CoordinatorRole",context:"ClinicalCareContext"}
+    ],
+    consents: [
+      {id:uid("consent"),partId:pPatient,recipientTeamId:careTeam,covers:"ClinicalStatement",purpose:"care-coordination",validFrom:isoDate(-30),validTo:isoDate(335),status:"active"},
+      {id:uid("consent"),partId:pClient,recipientTeamId:family,covers:"SocialCareStatement",purpose:"care-coordination",validFrom:isoDate(-30),validTo:isoDate(335),status:"active"},
+      {id:uid("consent"),partId:pResident,recipientTeamId:housing,covers:"HousingStatement",purpose:"housing-support",validFrom:isoDate(-30),validTo:isoDate(150),status:"active"},
+      {id:uid("consent"),partId:pPatient,recipientTeamId:gp,covers:"DiagnosisStatement",purpose:"research",validFrom:isoDate(-90),validTo:isoDate(275),status:"revoked"}
+    ]
+  };
+  checker = { partId:pPatient, teamId:gp, info:"DiagnosisStatement", purpose:"research" };
+}
+
+function loadDischarge(l){
+  seq = 0;
+  var en = l === "en";
+  var janos = uid("person"), doctor = uid("person"), social = uid("person"), officer = uid("person");
+  var dischargeTeam = uid("team"), hospital = uid("team"), socialService = uid("team"), housing = uid("team");
+  var pPatient = uid("participation"), pClient = uid("participation"), pResident = uid("participation");
+  state = {
+    persons: en ? [
+      {id:janos,name:"János Kiss",note:"Discharged from hospital on Friday — needs home care and housing support."},
+      {id:doctor,name:"Dr. Éva Tóth",note:"Treating physician at the hospital"},
+      {id:social,name:"Gábor Fekete",note:"Social worker coordinating the discharge"},
+      {id:officer,name:"Réka Varga",note:"Housing officer"}
+    ] : [
+      {id:janos,name:"Kiss János",note:"Pénteken engedik haza a kórházból — otthonápolásra és lakhatási támogatásra van szüksége."},
+      {id:doctor,name:"Dr. Tóth Éva",note:"Kezelőorvos a kórházban"},
+      {id:social,name:"Fekete Gábor",note:"Szociális munkás, az elbocsátást koordinálja"},
+      {id:officer,name:"Varga Réka",note:"Lakhatási ügyintéző"}
+    ],
+    teams: en ? [
+      {id:dischargeTeam,name:"Discharge coordination team",kind:"CareTeam",note:"Shared team for the discharge"},
+      {id:hospital,name:"City hospital",kind:"Organization",note:""},
+      {id:socialService,name:"Social work service",kind:"Organization",note:""},
+      {id:housing,name:"Municipal housing office",kind:"Organization",note:""}
+    ] : [
+      {id:dischargeTeam,name:"Elbocsátást koordináló csapat",kind:"CareTeam",note:"Közös csapat az elbocsátáshoz"},
+      {id:hospital,name:"Városi kórház",kind:"Organization",note:""},
+      {id:socialService,name:"Szociális szolgálat",kind:"Organization",note:""},
+      {id:housing,name:"Önkormányzati lakhatási iroda",kind:"Organization",note:""}
+    ],
+    parts: [
+      {id:pPatient,personId:janos,teamId:dischargeTeam,role:"PatientRole",context:"ClinicalCareContext"},
+      {id:pClient,personId:janos,teamId:socialService,role:"ClientRole",context:"SocialCareContext"},
+      {id:pResident,personId:janos,teamId:housing,role:"ResidentRole",context:"HousingContext"},
+      {id:uid("participation"),personId:doctor,teamId:hospital,role:"ProviderRole",context:"ClinicalCareContext"},
+      {id:uid("participation"),personId:social,teamId:dischargeTeam,role:"CoordinatorRole",context:"SocialCareContext"},
+      {id:uid("participation"),personId:officer,teamId:housing,role:"ProviderRole",context:"HousingContext"}
+    ],
+    consents: [
+      {id:uid("consent"),partId:pPatient,recipientTeamId:dischargeTeam,covers:"ClinicalStatement",purpose:"care-coordination",validFrom:isoDate(-2),validTo:isoDate(90),status:"active"},
+      {id:uid("consent"),partId:pClient,recipientTeamId:socialService,covers:"SocialCareStatement",purpose:"care-coordination",validFrom:isoDate(-2),validTo:isoDate(90),status:"active"},
+      {id:uid("consent"),partId:pResident,recipientTeamId:housing,covers:"HousingStatement",purpose:"housing-support",validFrom:isoDate(-2),validTo:isoDate(180),status:"active"},
+      {id:uid("consent"),partId:pPatient,recipientTeamId:hospital,covers:"ClinicalStatement",purpose:"treatment",validFrom:isoDate(-14),validTo:isoDate(30),status:"active"}
+    ]
+  };
+  /* The housing officer coordinates the flat — but János never consented
+     to sharing his diagnosis with the housing office. */
+  checker = { partId:pPatient, teamId:housing, info:"DiagnosisStatement", purpose:"care-coordination" };
+}
+
+/* -------------------------------------------------------------- helpers */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function byId(list,id){ for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i]; return null; }
+function lab(dict,key){ return (LABELS[lang][dict]||{})[key] || key; }
+var PLURALS_EN = {ClinicalStatement:"clinical statements",DiagnosisStatement:"diagnoses",
+  SocialCareStatement:"social care statements",HousingStatement:"housing statements",
+  CareCoordinationStatement:"care coordination statements",ObservationStatement:"observations"};
+function infoPlural(key){
+  if(lang==="en") return PLURALS_EN[key] || (lab("statements",key).toLowerCase()+"s");
+  return lab("statements",key);
+}
+function consentState(c){
+  var t = todayIso();
+  if(c.status==="revoked") return "revoked";
+  if(c.validFrom && t < c.validFrom) return "future";
+  if(c.validTo && t > c.validTo) return "expired";
+  return "active";
+}
+/* DiagnosisStatement is a subclass of ClinicalStatement in the ontology. */
+function coversMatches(covers,info){
+  return covers===info || (covers==="ClinicalStatement" && info==="DiagnosisStatement");
+}
+function partLabel(p){
+  var person = byId(state.persons,p.personId), team = byId(state.teams,p.teamId);
+  return (person?person.name:"?")+" — "+lab("roles",p.role)+" @ "+(team?team.name:"?");
+}
+
+function checkAccess(){
+  var s = STR[lang];
+  var part = byId(state.parts,checker.partId);
+  var team = byId(state.teams,checker.teamId);
+  if(!part || !team) return null;
+  var person = byId(state.persons,part.personId);
+  var relevant = state.consents.filter(function(c){
+    return c.partId===part.id && c.recipientTeamId===team.id; });
+  var grant = null;
+  relevant.forEach(function(c){
+    if(consentState(c)==="active" && coversMatches(c.covers,checker.info) && c.purpose===checker.purpose) grant = c;
+  });
+  var infoLabel = infoPlural(checker.info), purposeLabel = lab("purposes",checker.purpose);
+  if(grant){
+    return { allowed:true,
+      verdict:s.verdict(team.name,true,person?person.name:"?",infoLabel,purposeLabel),
+      detail:s.basis(grant.covers,grant.purpose,grant.validTo,
+        grant.covers==="ClinicalStatement" && checker.info==="DiagnosisStatement") };
+  }
+  var reasons = [];
+  if(relevant.length===0) reasons.push(s.noConsent);
+  relevant.forEach(function(c){
+    var st = consentState(c);
+    if(st==="revoked") reasons.push(s.blockerRevoked);
+    else if(st==="expired") reasons.push(s.blockerExpired(c.validTo));
+    else if(st==="future") reasons.push(s.blockerFuture(c.validFrom));
+    else if(!coversMatches(c.covers,checker.info)) reasons.push(s.blockerCovers(infoPlural(c.covers)));
+    else if(c.purpose!==checker.purpose) reasons.push(s.blockerPurpose(lab("purposes",c.purpose),purposeLabel));
+  });
+  return { allowed:false,
+    verdict:s.verdict(team.name,false,person?person.name:"?",infoLabel,purposeLabel),
+    detail: relevant.length===0 ? reasons[0] : s.reason(reasons.join("; ")) };
+}
+
+function jsonLd(){
+  var graph = [];
+  state.persons.forEach(function(p){
+    var o = {"@id":"#"+p.id,"@type":"Person",name:p.name};
+    if(p.note) o.description = p.note;
+    graph.push(o);
+  });
+  state.teams.forEach(function(t){
+    var o = {"@id":"#"+t.id,"@type":t.kind,name:t.name};
+    if(t.note) o.description = t.note;
+    graph.push(o);
+  });
+  state.parts.forEach(function(p){
+    graph.push({"@id":"#"+p.id,"@type":"Participation",
+      participatingEntity:{"@id":"#"+p.personId},
+      assumesRole:{"@id":"ucm:"+p.role},
+      participationContext:{"@id":"ucm:"+p.context},
+      memberOf:{"@id":"#"+p.teamId}});
+  });
+  state.consents.forEach(function(c){
+    var o = {"@id":"#"+c.id,"@type":"ConsentDirective",
+      consentSubject:{"@id":"#"+c.partId},
+      coversInformation:{"@id":"ucm:"+c.covers},
+      permitsPurpose:{"@id":"purpose:"+c.purpose},
+      permitsRecipient:{"@id":"#"+c.recipientTeamId},
+      status:c.status};
+    if(c.validFrom || c.validTo){
+      o.validDuring = {"@type":"TimeInterval"};
+      if(c.validFrom) o.validDuring.startDate = c.validFrom;
+      if(c.validTo) o.validDuring.endDate = c.validTo;
+    }
+    graph.push(o);
+  });
+  return JSON.stringify({
+    "@context":{ ucm:"https://www.w3.org/ns/ucm#", "@vocab":"https://www.w3.org/ns/ucm#",
+      purpose:"https://example.org/ucm-demo/purpose/", name:"http://schema.org/name",
+      description:"http://schema.org/description" },
+    "@graph":graph
+  }, null, 2);
+}
+
+/* Illustrative UCM -> FHIR mapping (see the mapping cards in the UI). */
+function fhirPersonType(personId){
+  var roles = state.parts.filter(function(p){return p.personId===personId;})
+    .map(function(p){return p.role;});
+  if(roles.indexOf("PatientRole")>=0 || roles.indexOf("ClientRole")>=0 ||
+     roles.indexOf("ResidentRole")>=0 || roles.indexOf("BeneficiaryRole")>=0) return "Patient";
+  if(roles.indexOf("ProviderRole")>=0 || roles.indexOf("CoordinatorRole")>=0 ||
+     roles.indexOf("CaregiverRole")>=0) return "Practitioner";
+  return "Person";
+}
+function fhirBundle(){
+  var entry = [];
+  function push(resource){ entry.push({fullUrl:"urn:ucm-demo:"+resource.id, resource:resource}); }
+  state.persons.forEach(function(p){
+    var r = {resourceType:fhirPersonType(p.id), id:p.id, active:true, name:[{text:p.name}]};
+    push(r);
+  });
+  state.teams.forEach(function(t){
+    if(t.kind==="Organization") push({resourceType:"Organization", id:t.id, active:true, name:t.name});
+    var team = {resourceType:"CareTeam", id:t.kind==="CareTeam" ? t.id : t.id+"-careteam",
+      status:"active", name:t.name, participant:[]};
+    if(t.kind==="Organization") team.managingOrganization = {reference:"Organization/"+t.id};
+    state.parts.filter(function(p){return p.teamId===t.id;}).forEach(function(p){
+      team.participant.push({
+        role:[{coding:[{system:"https://www.w3.org/ns/ucm#", code:p.role, display:lab("roles",p.role)}]}],
+        member:{reference:fhirPersonType(p.personId)+"/"+p.personId}
+      });
+    });
+    push(team);
+  });
+  state.consents.forEach(function(c){
+    var part = byId(state.parts,c.partId);
+    var recipient = byId(state.teams,c.recipientTeamId);
+    var st = consentState(c);
+    var provision = {type:"permit",
+      purpose:[{system:"https://example.org/ucm-demo/purpose/", code:c.purpose, display:lab("purposes",c.purpose)}]};
+    if(c.validFrom || c.validTo){
+      provision.period = {};
+      if(c.validFrom) provision.period.start = c.validFrom;
+      if(c.validTo) provision.period.end = c.validTo;
+    }
+    if(recipient){
+      provision.actor = [{
+        role:{coding:[{system:"http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+          code:"IRCP", display:"information recipient"}]},
+        reference:{reference:(recipient.kind==="CareTeam" ? "CareTeam/" : "Organization/")+recipient.id}
+      }];
+    }
+    push({
+      resourceType:"Consent", id:c.id,
+      status: st==="active" ? "active" : (st==="revoked" ? "rejected" : "inactive"),
+      scope:{coding:[{system:"http://terminology.hl7.org/CodeSystem/consentscope",
+        code:"patient-privacy", display:"Privacy Consent"}]},
+      category:[{coding:[{system:"http://loinc.org", code:"59284-0", display:"Consent Document"}]}],
+      patient:{reference: part ? fhirPersonType(part.personId)+"/"+part.personId : "Patient/unknown"},
+      extension:[{url:"https://www.w3.org/ns/ucm#coversInformation",
+        valueCoding:{system:"https://www.w3.org/ns/ucm#", code:c.covers, display:lab("statements",c.covers)}}],
+      provision:provision
+    });
+  });
+  return JSON.stringify({resourceType:"Bundle", type:"collection", entry:entry}, null, 2);
+}
+
+/* ----------------------------------------------------------------- view */
+function options(list, selected, labelFn){
+  return list.map(function(item){
+    var v = typeof item === "string" ? item : item.id;
+    var t = labelFn ? labelFn(item) : item;
+    return '<option value="'+esc(v)+'"'+(v===selected?" selected":"")+'>'+esc(t)+"</option>";
+  }).join("");
+}
+function vocabOptions(dict, selected){
+  return Object.keys(LABELS[lang][dict]).map(function(k){
+    return '<option value="'+esc(k)+'"'+(k===selected?" selected":"")+'>'+esc(lab(dict,k))+" ("+esc(k)+")</option>";
+  }).join("");
+}
+
+function render(){
+  var s = STR[lang];
+  document.documentElement.lang = lang;
+  var empty = state.persons.length===0 && state.teams.length===0;
+  var h = "";
+
+  h += '<div class="topbar"><div class="model-line">'+esc(s.model)+
+    ' <a href="https://github.com/w3c-cg/ucm" target="_blank" rel="noopener">w3c-cg/ucm</a> · '+
+    '<span class="code">unified-care-model.ttl</span></div>'+
+    '<div class="langtoggle" role="group" aria-label="Language / Nyelv">'+
+    '<button type="button" data-lang="hu" aria-pressed="'+(lang==="hu")+'">Magyar</button>'+
+    '<button type="button" data-lang="en" aria-pressed="'+(lang==="en")+'">English</button></div></div>';
+
+  h += "<h1>"+esc(s.headline)+"</h1><p class='intro'>"+esc(s.intro)+"</p>";
+  h += '<nav class="jumpnav"><a href="#timeline">'+esc(s.navTimeline)+'</a>'+
+    '<a href="#checker">'+esc(s.navChecker)+'</a><a href="#fhir">'+esc(s.navFhir)+'</a>'+
+    '<a href="#share">'+esc(s.navShare)+"</a></nav>";
+  if(notice) h += '<div class="notice" role="status">'+esc(notice)+"</div>";
+
+  var step = TIMELINE[timelineStep];
+  var stepText = step[lang] || step.en;
+  var reasonFor = {allowed:s.reasonAllowed,"no-consent":s.reasonNoConsent,
+    revoked:s.reasonRevoked,"no-participation":s.reasonNoPart,ended:s.reasonEnded};
+  h += '<section id="timeline"><h2>'+esc(s.timelineTitle)+"</h2><p class='intro'>"+esc(s.timelineIntro)+"</p>";
+  h += '<p class="sub" style="margin:0">'+esc(s.stepOf(timelineStep+1,TIMELINE.length))+"</p>";
+  h += "<h3 style='margin:4px 0 6px;font-size:19px'>"+esc(stepText.title)+"</h3><p>"+esc(stepText.body)+"</p>";
+  h += "<p style='font-weight:700;margin:14px 0 0'>"+esc(s.whoSeesNow)+'</p><div class="matrix">';
+  h += TIMELINE_QUERIES.map(function(q){
+    var g = step.grants[q.id];
+    var ok = g === "allowed";
+    return '<div class="matrix-row"><div><span class="who">'+esc(q.viewer[lang])+"</span>"+
+      '<div class="why">'+esc(infoPlural(q.info))+" · "+esc(lab("purposes",q.purpose))+"<br>"+esc(reasonFor[g])+"</div></div>"+
+      '<span class="chip '+(ok?"yes":"no")+'">'+(ok?"✓ ":"✗ ")+esc(ok?s.sees:s.seesNot)+"</span></div>";
+  }).join("");
+  h += "</div>";
+  h += '<div class="stepnav"><button type="button" class="btn" data-act="tl-prev"'+
+    (timelineStep===0?" disabled":"")+">"+esc(s.prevStep)+"</button>"+
+    '<span class="stepdots">'+TIMELINE.map(function(_,i){
+      return '<button type="button" data-tl-step="'+i+'"'+
+        (i===timelineStep?' aria-current="step"':"")+
+        ' aria-label="'+esc(s.stepOf(i+1,TIMELINE.length))+'">'+(i+1)+"</button>";
+    }).join("")+"</span>"+
+    '<button type="button" class="btn primary" data-act="tl-next"'+
+    (timelineStep===TIMELINE.length-1?" disabled":"")+">"+esc(s.nextStep)+"</button></div></section>";
+
+  if(empty){
+    h += "<section><h2>"+esc(s.emptyTitle)+"</h2><p class='intro'>"+esc(s.emptyBody)+"</p>"+
+      '<p class="intro">'+esc(s.dischargeHint)+"</p>"+
+      '<div class="row"><button type="button" class="btn primary" data-act="sample">'+esc(s.loadSample)+"</button>"+
+      '<button type="button" class="btn" data-act="discharge">'+esc(s.loadDischarge)+"</button></div></section>";
+  } else {
+    h += "<section><h2>"+esc(s.mapTitle)+'</h2><div class="grid cols3">';
+    h += '<div class="map-col"><h3>'+esc(s.colPersons)+"</h3>"+state.persons.map(function(p){
+      return '<div class="map-item"><strong>'+esc(p.name)+"</strong>"+
+        (p.note?'<div class="sub">'+esc(p.note)+"</div>":"")+"</div>";
+    }).join("")+"</div>";
+    h += '<div class="map-col"><h3>'+esc(s.colParts)+"</h3>"+state.parts.map(function(p){
+      var person=byId(state.persons,p.personId), team=byId(state.teams,p.teamId);
+      return '<div class="map-item part"><strong>'+esc(person?person.name:"?")+"</strong>"+
+        '<span class="badge role">'+esc(lab("roles",p.role))+"</span>"+
+        '<div class="sub">'+esc(lab("contexts",p.context))+" · "+esc(team?team.name:"?")+"</div></div>";
+    }).join("")+state.consents.map(function(c){
+      var part=byId(state.parts,c.partId), team=byId(state.teams,c.recipientTeamId);
+      var person=part?byId(state.persons,part.personId):null;
+      return '<div class="map-item consent" style="font-size:13.5px">🔒 '+
+        esc(person?person.name:"?")+" → "+esc(team?team.name:"?")+"<br>"+
+        '<span class="code">'+esc(c.covers)+"</span> · "+esc(lab("purposes",c.purpose))+
+        ' <span class="badge '+(consentState(c)==="active"?"ok":"bad")+'">'+esc(s.consentStates[consentState(c)])+"</span></div>";
+    }).join("")+"</div>";
+    h += '<div class="map-col"><h3>'+esc(s.colTeams)+"</h3>"+state.teams.map(function(t){
+      return '<div class="map-item"><strong>'+esc(t.name)+'</strong><span class="badge kind">'+
+        esc(t.kind==="CareTeam"?s.careTeam:s.organization)+"</span></div>";
+    }).join("")+"</div></div>";
+    h += '<p class="legend">'+esc(s.legend)+"</p></section>";
+
+    var verdict = checkAccess();
+    h += '<section id="checker"><h2>'+esc(s.checkerTitle)+"</h2><p class='intro'>"+esc(s.checkerIntro)+'</p><div class="grid cols4">';
+    h += "<div><label for='q-subject'>"+esc(s.qSubject)+"</label><select id='q-subject'>"+
+      options(state.parts,checker.partId,partLabel)+"</select></div>";
+    h += "<div><label for='q-viewer'>"+esc(s.qViewer)+"</label><select id='q-viewer'>"+
+      options(state.teams,checker.teamId,function(t){return t.name;})+"</select></div>";
+    h += "<div><label for='q-info'>"+esc(s.qInfo)+"</label><select id='q-info'>"+
+      vocabOptions("statements",checker.info)+"</select></div>";
+    h += "<div><label for='q-purpose'>"+esc(s.qPurpose)+"</label><select id='q-purpose'>"+
+      vocabOptions("purposes",checker.purpose)+"</select></div></div>";
+    if(verdict){
+      h += '<div class="verdict '+(verdict.allowed?"allowed":"denied")+'" role="status">'+
+        '<div class="big">'+(verdict.allowed?"✓ ":"✗ ")+esc(verdict.allowed?s.allowed:s.denied)+"</div>"+
+        "<p>"+esc(verdict.verdict)+"</p><p style='margin:0'>"+esc(verdict.detail)+"</p></div>";
+    }
+    h += "</section>";
+
+    h += '<section id="fhir"><h2>'+esc(s.fhirTitle)+"</h2><p class='intro'>"+esc(s.fhirIntro)+"</p>";
+    h += '<div class="row" style="margin-top:0"><button type="button" class="btn primary" data-act="fhir-toggle" aria-expanded="'+showFhir+'">'+
+      esc(showFhir?s.fhirHide:s.fhirShow)+"</button></div>";
+    if(showFhir){
+      h += '<div class="mapping">'+s.fhirMap.map(function(row){
+        return '<div class="card"><span class="code">'+esc(row[0])+'</span> <span class="arrow">→</span> '+
+          '<span class="code">'+esc(row[1])+'</span><div class="sub">'+esc(row[2])+"</div></div>";
+      }).join("")+"</div>";
+      h += '<pre id="fhirjson"><code>'+esc(fhirBundle())+"</code></pre>"+
+        '<div class="row"><button type="button" class="btn" data-act="fhir-copy">'+esc(s.fhirCopy)+"</button>"+
+        '<button type="button" class="btn" data-act="fhir-download">'+esc(s.fhirDownload)+"</button></div>";
+    }
+    h += "</section>";
+  }
+
+  h += "<section><h2>"+esc(s.personsTitle)+"</h2><p class='intro'>"+esc(s.personsIntro)+'</p><div class="grid cols2">';
+  h += state.persons.map(function(p){
+    return '<div class="card spread"><div><span class="name">'+esc(p.name)+"</span>"+
+      (p.note?'<div class="sub">'+esc(p.note)+"</div>":"")+
+      '</div><button type="button" class="btn small danger" data-del-person="'+esc(p.id)+'" aria-label="'+esc(s.del+": "+p.name)+'">'+esc(s.del)+"</button></div>";
+  }).join("")+"</div>";
+  h += '<form id="form-person"><div class="grid cols2"><div><label for="p-name">'+esc(s.newPersonName)+
+    '</label><input id="p-name" placeholder="'+esc(s.personPlaceholder)+'"></div>'+
+    '<div><label for="p-note">'+esc(s.noteOptional)+'</label><input id="p-note" placeholder="'+esc(s.notePlaceholder)+'"></div></div>'+
+    '<div class="error" id="p-error"></div><div class="row"><button type="submit" class="btn primary">'+esc(s.addPerson)+"</button></div></form></section>";
+
+  h += "<section><h2>"+esc(s.teamsTitle)+"</h2><p class='intro'>"+esc(s.teamsIntro)+'</p><div class="grid cols2">';
+  h += state.teams.map(function(t){
+    return '<div class="card spread"><div><span class="name">'+esc(t.name)+'</span><span class="badge kind">'+
+      esc(t.kind==="CareTeam"?s.careTeam:s.organization)+"</span>"+
+      (t.note?'<div class="sub">'+esc(t.note)+"</div>":"")+
+      '</div><button type="button" class="btn small danger" data-del-team="'+esc(t.id)+'" aria-label="'+esc(s.del+": "+t.name)+'">'+esc(s.del)+"</button></div>";
+  }).join("")+"</div>";
+  h += '<form id="form-team"><div class="grid cols2"><div><label for="t-name">'+esc(s.newTeamName)+
+    '</label><input id="t-name" placeholder="'+esc(s.teamPlaceholder)+'"></div>'+
+    '<div><label for="t-kind">'+esc(s.kind)+'</label><select id="t-kind">'+
+    '<option value="CareTeam">'+esc(s.kindCareTeam)+'</option><option value="Organization">'+esc(s.kindOrg)+"</option></select></div></div>"+
+    '<div class="error" id="t-error"></div><div class="row"><button type="submit" class="btn primary">'+esc(s.add)+"</button></div></form></section>";
+
+  h += "<section><h2>"+esc(s.partsTitle)+"</h2><p class='intro'>"+esc(s.partsIntro)+'</p><div class="grid cols2">';
+  h += state.parts.map(function(p){
+    var person=byId(state.persons,p.personId), team=byId(state.teams,p.teamId);
+    return '<div class="card spread"><div><span class="name">'+esc(person?person.name:"?")+'</span><span class="badge role">'+
+      esc(lab("roles",p.role))+'</span><div class="sub">'+esc(team?team.name:"?")+" · "+esc(lab("contexts",p.context))+
+      ' · <span class="code">'+esc(p.role)+"</span></div></div>"+
+      '<button type="button" class="btn small danger" data-del-part="'+esc(p.id)+'">'+esc(s.del)+"</button></div>";
+  }).join("")+"</div>";
+  if(state.persons.length && state.teams.length){
+    h += '<form id="form-part"><div class="grid cols2">'+
+      '<div><label for="part-person">'+esc(s.person)+'</label><select id="part-person">'+
+        options(state.persons,"",function(p){return p.name;})+"</select></div>"+
+      '<div><label for="part-team">'+esc(s.team)+'</label><select id="part-team">'+
+        options(state.teams,"",function(t){return t.name;})+"</select></div>"+
+      '<div><label for="part-role">'+esc(s.role)+'</label><select id="part-role">'+vocabOptions("roles","PatientRole")+"</select></div>"+
+      '<div><label for="part-context">'+esc(s.context)+'</label><select id="part-context">'+vocabOptions("contexts","ClinicalCareContext")+"</select></div></div>"+
+      '<div class="row"><button type="submit" class="btn primary">'+esc(s.addPart)+"</button></div></form>";
+  } else {
+    h += '<p class="empty">'+esc(s.partsNeedFirst)+"</p>";
+  }
+  h += "</section>";
+
+  h += "<section><h2>"+esc(s.consentsTitle)+"</h2><p class='intro'>"+esc(s.consentsIntro)+"</p>";
+  var sorted = state.consents.slice().sort(function(a,b){
+    return (consentState(a)==="active"?0:1)-(consentState(b)==="active"?0:1); });
+  h += sorted.map(function(c){
+    var part=byId(state.parts,c.partId), team=byId(state.teams,c.recipientTeamId);
+    var person=part?byId(state.persons,part.personId):null;
+    var st=consentState(c);
+    return '<div class="card" style="margin-bottom:10px"><div class="spread"><div>'+
+      s.consentSentence(esc(person?person.name:"?"), part?esc(lab("roles",part.role)):null,
+        esc(infoPlural(c.covers)), esc(team?team.name:"?"), esc(lab("purposes",c.purpose)))+
+      '<div class="sub"><span class="code">'+esc(c.covers)+"</span> · "+esc(c.purpose)+
+      (c.validFrom||c.validTo ? " · "+esc(c.validFrom||"…")+" – "+esc(c.validTo||"…") : "")+"</div></div>"+
+      '<span class="badge '+(st==="active"?"ok":"bad")+'">'+esc(s.consentStates[st])+"</span></div>"+
+      '<div class="row">'+(c.status!=="revoked"
+        ? '<button type="button" class="btn small" data-revoke="'+esc(c.id)+'">'+esc(s.revoke)+"</button>" : "")+
+      '<button type="button" class="btn small danger" data-del-consent="'+esc(c.id)+'">'+esc(s.del)+"</button></div></div>";
+  }).join("");
+  if(state.parts.length && state.teams.length){
+    h += '<form id="form-consent"><div class="grid cols2">'+
+      '<div><label for="c-subject">'+esc(s.consentSubject)+'</label><select id="c-subject">'+
+        options(state.parts,"",partLabel)+"</select></div>"+
+      '<div><label for="c-recipient">'+esc(s.consentRecipient)+'</label><select id="c-recipient">'+
+        options(state.teams,"",function(t){return t.name;})+"</select></div>"+
+      '<div><label for="c-covers">'+esc(s.consentCovers)+'</label><select id="c-covers">'+vocabOptions("statements","ClinicalStatement")+"</select></div>"+
+      '<div><label for="c-purpose">'+esc(s.consentPurpose)+'</label><select id="c-purpose">'+vocabOptions("purposes","care-coordination")+"</select></div>"+
+      '<div><label for="c-from">'+esc(s.validFrom)+'</label><input id="c-from" type="date"></div>'+
+      '<div><label for="c-to">'+esc(s.validTo)+'</label><input id="c-to" type="date"></div></div>'+
+      '<div class="error" id="c-error"></div><div class="row"><button type="submit" class="btn primary">'+esc(s.addConsent)+"</button></div></form>";
+  } else {
+    h += '<p class="empty">'+esc(s.consentsNeedFirst)+"</p>";
+  }
+  h += "</section>";
+
+  h += "<section><h2>"+esc(s.jsonTitle)+"</h2><p class='intro'>"+esc(s.jsonIntro)+"</p>"+
+    '<pre id="jsonld"><code>'+esc(jsonLd())+"</code></pre>"+
+    '<div class="row"><button type="button" class="btn" data-act="copy">'+esc(s.copyJson)+"</button>"+
+    '<button type="button" class="btn" data-act="download">'+esc(s.downloadJson)+"</button></div></section>";
+
+  h += '<section id="share"><h2>'+esc(s.qrTitle)+"</h2><p class='intro'>"+esc(s.qrIntro)+"</p>"+
+    '<div class="qrwrap"><div class="qrbox" id="qrcode" role="img" aria-label="QR: '+esc(qrUrl)+'"></div>'+
+    '<div class="qrform"><form id="form-qr"><label for="qr-url">'+esc(s.qrLabel)+"</label>"+
+    '<input id="qr-url" type="url" inputmode="url" value="'+esc(qrUrl)+'">'+
+    '<div class="error" id="qr-error">'+esc(qrError)+"</div>"+
+    '<div class="row"><button type="submit" class="btn primary">'+esc(s.qrGenerate)+"</button></div></form>"+
+    '<p class="qrurl" style="margin-top:12px"><a href="'+esc(qrUrl)+'" target="_blank" rel="noopener">'+esc(qrUrl)+"</a></p>"+
+    "</div></div></section>";
+
+  h += "<section><h2>"+esc(s.scenarioTitle)+"</h2><p class='intro'>"+esc(s.scenarioBody)+"</p>"+
+    '<p class="intro">'+esc(s.dischargeHint)+"</p>";
+  if(confirmAction){
+    h += "<p><strong>"+esc(confirmAction==="sample"?s.confirmSample:
+      confirmAction==="discharge"?s.confirmDischarge:s.confirmReset)+"</strong></p>"+
+      '<div class="row"><button type="button" class="btn primary" data-act="confirm-yes">'+esc(s.yesContinue)+"</button>"+
+      '<button type="button" class="btn" data-act="confirm-no">'+esc(s.cancel)+"</button></div>";
+  } else {
+    h += '<div class="row"><button type="button" class="btn" data-act="ask-sample">'+esc(s.reloadSample)+"</button>"+
+      '<button type="button" class="btn" data-act="ask-discharge">'+esc(s.reloadDischarge)+"</button>"+
+      '<button type="button" class="btn danger" data-act="ask-clear">'+esc(s.clearDemo)+"</button></div>";
+  }
+  h += "</section>";
+
+  h += "<footer><p>"+esc(s.footer)+'</p><p><a href="https://github.com/w3c-cg/ucm" target="_blank" rel="noopener">github.com/w3c-cg/ucm</a></p></footer>';
+
+  document.getElementById("app").innerHTML = h;
+  bind();
+}
+
+/* --------------------------------------------------------------- events */
+function drawQr(){
+  var el=document.getElementById("qrcode");
+  if(!el) return;
+  el.innerHTML="";
+  if(typeof QRCode==="undefined"){
+    el.innerHTML='<p style="line-height:1.5;max-width:220px;margin:0">'+esc(STR[lang].qrFallback)+"</p>";
+    return;
+  }
+  try{
+    new QRCode(el,{text:qrUrl,width:220,height:220,
+      colorDark:"#10222e",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+  }catch(err){
+    el.innerHTML='<p style="line-height:1.5;max-width:220px;margin:0">'+esc(STR[lang].qrError)+"</p>";
+  }
+}
+function val(id){ var el=document.getElementById(id); return el?el.value:""; }
+function on(id,ev,fn){ var el=document.getElementById(id); if(el) el.addEventListener(ev,fn); }
+
+function bind(){
+  var s = STR[lang];
+  Array.prototype.forEach.call(document.querySelectorAll("[data-lang]"),function(b){
+    b.addEventListener("click",function(){ lang=b.getAttribute("data-lang"); notice=""; render(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-act]"),function(b){
+    b.addEventListener("click",function(){
+      var act=b.getAttribute("data-act");
+      if(act==="sample"){ loadSample(lang); notice=s.sampleLoaded; render(); }
+      else if(act==="discharge"){ loadDischarge(lang); notice=s.dischargeLoaded; render(); }
+      else if(act==="ask-sample"){ confirmAction="sample"; render(); }
+      else if(act==="ask-discharge"){ confirmAction="discharge"; render(); }
+      else if(act==="ask-clear"){ confirmAction="clear"; render(); }
+      else if(act==="confirm-no"){ confirmAction=null; render(); }
+      else if(act==="confirm-yes"){
+        if(confirmAction==="sample"){ loadSample(lang); notice=s.sampleLoaded; }
+        else if(confirmAction==="discharge"){ loadDischarge(lang); notice=s.dischargeLoaded; }
+        else { state={persons:[],teams:[],parts:[],consents:[]}; notice=s.demoCleared; }
+        confirmAction=null; render();
+      }
+      else if(act==="tl-prev"){ if(timelineStep>0) timelineStep-=1; render(); }
+      else if(act==="tl-next"){ if(timelineStep<TIMELINE.length-1) timelineStep+=1; render(); }
+      else if(act==="fhir-toggle"){ showFhir=!showFhir; render(); }
+      else if(act==="fhir-copy"){
+        var ftext=fhirBundle();
+        function fdone(ok){ notice=ok?s.fhirCopied:s.copyFailed; render(); }
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(ftext).then(function(){fdone(true);},function(){fdone(false);});
+        } else fdone(false);
+      }
+      else if(act==="fhir-download"){
+        var fblob=new Blob([fhirBundle()],{type:"application/fhir+json"});
+        var fa=document.createElement("a");
+        fa.href=URL.createObjectURL(fblob); fa.download="ucm-scenario-fhir.json";
+        document.body.appendChild(fa); fa.click(); fa.remove();
+        setTimeout(function(){URL.revokeObjectURL(fa.href);},1000);
+      }
+      else if(act==="copy"){
+        var text=jsonLd();
+        function done(ok){ notice=ok?s.copied:s.copyFailed; render(); }
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);});
+        } else done(false);
+      }
+      else if(act==="download"){
+        var blob=new Blob([jsonLd()],{type:"application/ld+json"});
+        var a=document.createElement("a");
+        a.href=URL.createObjectURL(blob); a.download="ucm-scenario.jsonld";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+      }
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tl-step]"),function(b){
+    b.addEventListener("click",function(){
+      timelineStep=parseInt(b.getAttribute("data-tl-step"),10)||0; render();
+    });
+  });
+  on("qr-url","input",function(){ qrUrl=val("qr-url"); });
+  on("form-qr","submit",function(e){
+    e.preventDefault();
+    var url=val("qr-url").trim();
+    if(!/^https?:\/\/\S+$/.test(url)){ qrError=s.qrError; render(); return; }
+    qrUrl=url; qrError=""; render();
+  });
+  drawQr();
+
+  on("q-subject","change",function(){ checker.partId=val("q-subject"); render(); });
+  on("q-viewer","change",function(){ checker.teamId=val("q-viewer"); render(); });
+  on("q-info","change",function(){ checker.info=val("q-info"); render(); });
+  on("q-purpose","change",function(){ checker.purpose=val("q-purpose"); render(); });
+
+  on("form-person","submit",function(e){
+    e.preventDefault();
+    var name=val("p-name").trim();
+    if(!name){ document.getElementById("p-error").textContent=s.personNameError; return; }
+    state.persons.push({id:uid("person"),name:name,note:val("p-note").trim()});
+    notice=""; render();
+  });
+  on("form-team","submit",function(e){
+    e.preventDefault();
+    var name=val("t-name").trim();
+    if(!name){ document.getElementById("t-error").textContent=s.teamNameError; return; }
+    state.teams.push({id:uid("team"),name:name,kind:val("t-kind"),note:""});
+    notice=""; render();
+  });
+  on("form-part","submit",function(e){
+    e.preventDefault();
+    state.parts.push({id:uid("participation"),personId:val("part-person"),teamId:val("part-team"),
+      role:val("part-role"),context:val("part-context")});
+    notice=""; render();
+  });
+  on("form-consent","submit",function(e){
+    e.preventDefault();
+    var from=val("c-from")||null, to=val("c-to")||null;
+    if(from && to && from>to){ document.getElementById("c-error").textContent=s.dateError; return; }
+    state.consents.push({id:uid("consent"),partId:val("c-subject"),recipientTeamId:val("c-recipient"),
+      covers:val("c-covers"),purpose:val("c-purpose"),validFrom:from,validTo:to,status:"active"});
+    notice=""; render();
+  });
+
+  function del(attr,fn){
+    Array.prototype.forEach.call(document.querySelectorAll("["+attr+"]"),function(b){
+      b.addEventListener("click",function(){ fn(b.getAttribute(attr)); notice=""; render(); });
+    });
+  }
+  del("data-del-person",function(id){
+    var partIds=state.parts.filter(function(p){return p.personId===id;}).map(function(p){return p.id;});
+    state.consents=state.consents.filter(function(c){return partIds.indexOf(c.partId)<0;});
+    state.parts=state.parts.filter(function(p){return p.personId!==id;});
+    state.persons=state.persons.filter(function(p){return p.id!==id;});
+  });
+  del("data-del-team",function(id){
+    var partIds=state.parts.filter(function(p){return p.teamId===id;}).map(function(p){return p.id;});
+    state.consents=state.consents.filter(function(c){
+      return c.recipientTeamId!==id && partIds.indexOf(c.partId)<0; });
+    state.parts=state.parts.filter(function(p){return p.teamId!==id;});
+    state.teams=state.teams.filter(function(t){return t.id!==id;});
+  });
+  del("data-del-part",function(id){
+    state.consents=state.consents.filter(function(c){return c.partId!==id;});
+    state.parts=state.parts.filter(function(p){return p.id!==id;});
+  });
+  del("data-del-consent",function(id){
+    state.consents=state.consents.filter(function(c){return c.id!==id;});
+  });
+  del("data-revoke",function(id){
+    var c=byId(state.consents,id); if(c) c.status="revoked";
+  });
+}
+
+loadSample(lang);
+render();
+</script>
+</body>
+</html>
